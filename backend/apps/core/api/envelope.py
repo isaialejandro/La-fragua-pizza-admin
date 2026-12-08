@@ -21,8 +21,8 @@ __all__ = [
     "Envelope",
     "ErrorCode",
     "ErrorPayload",
-    "error",
     "envelope_schema",
+    "error",
     "is_enveloped",
     "success",
 ]
@@ -90,9 +90,7 @@ ENVELOPE_ERROR_SCHEMA: dict[str, Any] = {
     "properties": {
         "code": {
             "type": "string",
-            "description": (
-                "Stable machine identifier. Safe to branch on; it is never reworded."
-            ),
+            "description": ("Stable machine identifier. Safe to branch on; it is never reworded."),
             "example": "validation_failed",
         },
         "message": {

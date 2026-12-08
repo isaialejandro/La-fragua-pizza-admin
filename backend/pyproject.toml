@@ -106,6 +106,17 @@ ignore_errors = true
 module = ["apps.catalog.models"]
 disable_error_code = ["django-manager-missing"]
 
+# drf-spectacular ships no complete annotations, so calling into AutoSchema
+# internals or SchemaGenerator trips no-untyped-call / no-any-return. Scoped to
+# the three modules that touch them rather than relaxed project-wide.
+[[tool.mypy.overrides]]
+module = [
+    "apps.core.api.schema",
+    "apps.core.tests.test_schema_contract",
+    "apps.core.tests.test_schema_internals",
+]
+disable_error_code = ["no-untyped-call", "no-any-return"]
+
 # modeltranslation creates name_es / name_en at model-load time, so they are
 # invisible to static analysis by construction. Tests that assert on them are
 # exercising exactly that dynamism.
@@ -148,8 +159,10 @@ omit = [
 branch = true
 
 [tool.coverage.report]
-# The project standard is 80% minimum.
-fail_under = 80
+# The project standard is 80%; the backend is held to 98% because it is
+# already there and a floor is the only thing that keeps it there. Lower this
+# deliberately and in a commit of its own, never to make a red build pass.
+fail_under = 98
 show_missing = true
 exclude_also = [
     "if TYPE_CHECKING:",

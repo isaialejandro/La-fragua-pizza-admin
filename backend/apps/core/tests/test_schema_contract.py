@@ -133,9 +133,7 @@ class TestContractMatchesRuntime:
         api.force_authenticate(grant(user, "catalog.view_catalog"))
 
         actual = api.get("/api/v1/ingredients/").json()
-        declared = _resolve(
-            schema, _response_schema(schema, "/api/v1/ingredients/", "get")
-        )
+        declared = _resolve(schema, _response_schema(schema, "/api/v1/ingredients/", "get"))
 
         assert set(actual) == set(declared["properties"])
         assert isinstance(actual["data"], list)

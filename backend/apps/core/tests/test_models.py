@@ -12,7 +12,7 @@ import datetime as dt
 import pytest
 from django.db import IntegrityError, transaction
 
-from apps.core.models import DayExclusion, IdempotencyKey, Setting
+from apps.core.models import DayExclusion, IdempotencyKey, Setting, SystemPermission
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
@@ -117,3 +117,19 @@ class TestIdempotencyKey:
         reloaded = IdempotencyKey.objects.get(pk=record.pk)
         assert reloaded.response_body == {"id": 42, "folio": "T2-00042"}
         assert reloaded.response_status == 201
+
+
+class TestSystemPermission:
+    """A table-less permission holder (ADR-0007)."""
+
+    def test_has_no_database_table(self) -> None:
+        assert SystemPermission._meta.managed is False
+        assert SystemPermission._meta.default_permissions == ()
+
+    def test_declares_the_system_wide_actions(self) -> None:
+        codenames = {codename for codename, _label in SystemPermission._meta.permissions}
+
+        assert codenames == {"manage_settings", "manage_integrations", "trigger_infra_switch"}
+
+    def test_str_is_readable(self) -> None:
+        assert str(SystemPermission()) == "System permissions"

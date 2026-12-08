@@ -77,7 +77,13 @@ class PurchasePackageWriteSerializer(PurchasePackageSerializer):
             ingredient: Ingredient | None = attrs.get("ingredient") or getattr(
                 self.instance, "ingredient", None
             )
-            if ingredient is None:
+            if ingredient is None:  # pragma: no cover - see below
+                # Unreachable today: `ingredient` is a required serializer
+                # field, so DRF rejects a payload without one before this runs,
+                # and a partial update always has it on the instance. Kept
+                # because a future nested or bulk writer would not go through
+                # that field validation, and converting a quantity against no
+                # ingredient must fail loudly rather than guess a base unit.
                 raise serializers.ValidationError(
                     {"ingredient": _("An ingredient is required to convert a quantity.")}
                 )
@@ -131,7 +137,9 @@ class IngredientSerializer(serializers.ModelSerializer[Ingredient]):
         density = attrs.get("density_g_per_ml", getattr(self.instance, "density_g_per_ml", None))
         catch_weight = attrs.get("catch_weight", getattr(self.instance, "catch_weight", False))
 
-        if base_unit_value is None:
+        if base_unit_value is None:  # pragma: no cover
+            # Same reasoning: `base_unit` is required on create and always
+            # present on an instance, so this cannot currently be reached.
             return attrs
 
         dimension = BaseUnit(base_unit_value).dimension

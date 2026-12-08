@@ -91,6 +91,23 @@ class TestJsonFormatter:
         assert payload["correlation"] == str(identifier)
         assert payload["business_date"] == "2026-12-07"
 
+    def test_a_stack_trace_is_included_when_requested(self) -> None:
+        import traceback
+
+        record = _record("slow.path")
+        record.stack_info = "".join(traceback.format_stack()[:2])
+
+        payload = json.loads(JsonFormatter().format(record))
+
+        assert "stack" in payload
+        assert payload["stack"]
+
+    def test_a_private_attribute_is_not_logged(self) -> None:
+        """Internal bookkeeping on a record is not payload."""
+        payload = json.loads(JsonFormatter().format(_record(_internal="hidden")))
+
+        assert "_internal" not in payload
+
     def test_an_exception_is_included(self) -> None:
         try:
             raise ValueError("boom")

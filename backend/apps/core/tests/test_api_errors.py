@@ -197,3 +197,33 @@ def test_decimal_survives_the_envelope_without_becoming_a_float() -> None:
 
     assert envelope["data"]["cost"] == Decimal("0.0280")
     assert isinstance(envelope["data"]["cost"], Decimal)
+
+
+class TestDetailSplitting:
+    """How a DRF detail payload becomes message + per-field details."""
+
+    def test_a_single_detail_key_becomes_the_message(self) -> None:
+        response = _handle(drf_exceptions.PermissionDenied("Sin permiso."))
+
+        assert response.data["error"]["message"] == "Sin permiso."
+        assert response.data["error"]["details"] == {}
+
+    def test_a_list_detail_is_kept_under_errors(self) -> None:
+        response = _handle(drf_exceptions.ValidationError(["Primero.", "Segundo."]))
+
+        details = response.data["error"]["details"]
+        assert details["errors"] == ["Primero.", "Segundo."]
+        assert response.data["error"]["message"] == "The submitted data is not valid."
+
+    def test_an_unmapped_drf_exception_falls_back_to_internal_error(self) -> None:
+        """A DRF exception with no entry in the code map must still be handled."""
+
+        class Unmapped(drf_exceptions.APIException):
+            status_code = 418
+            default_detail = "Soy una tetera."
+
+        response = _handle(Unmapped())
+
+        assert response.status_code == 418
+        assert response.data["error"]["code"] == ErrorCode.INTERNAL_ERROR
+        assert response.data["error"]["message"] == "Soy una tetera."

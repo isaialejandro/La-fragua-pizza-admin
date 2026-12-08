@@ -13,6 +13,7 @@ import pytest
 from django.contrib.auth.models import Group, Permission
 from django.core.management import call_command
 
+from apps.accounts import permissions as permissions_module
 from apps.accounts.permissions import MATRIX, ROLE_PRESETS, all_codenames
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
@@ -119,3 +120,22 @@ class TestSeedRoles:
         _run()
 
         assert stray in Group.objects.get(name="Comprador").permissions.all()
+
+    def test_reports_success_when_every_permission_resolves(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Once every slice has shipped, the command should say so cleanly."""
+        monkeypatch.setattr(
+            permissions_module,
+            "ROLE_PRESETS",
+            {"Solo catalogo": ("catalog.view_catalog", "catalog.manage_products")},
+        )
+        monkeypatch.setattr(
+            "apps.accounts.management.commands.seed_roles.ROLE_PRESETS",
+            {"Solo catalogo": ("catalog.view_catalog", "catalog.manage_products")},
+        )
+
+        output = _run()
+
+        assert "Every matrix permission resolved" in output
+        assert "do not exist yet" not in output

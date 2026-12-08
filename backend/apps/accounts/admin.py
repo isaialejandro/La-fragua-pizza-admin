@@ -76,7 +76,10 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
 
     @admin.display(description=_("roles"))
     def role_names(self, obj: User) -> str:
-        return ", ".join(group.name for group in obj.groups.all()) or "-"
+        # Sorted, because Group declares no ordering: without this the column
+        # renders in whatever order the database returns, which varies between
+        # rows and makes the list hard to scan.
+        return ", ".join(sorted(group.name for group in obj.groups.all())) or "-"
 
     def get_queryset(self, request: HttpRequest) -> Any:
         return super().get_queryset(request).prefetch_related("groups")

@@ -33,7 +33,9 @@ Then:
 | `/api/v1/schema/` | The OpenAPI contract |
 | `/healthz/` · `/readyz/` | Liveness (no DB) · readiness (checks the DB) |
 
-`make help` lists everything else.
+`make help` lists everything else, and **[docs/DEV.md](docs/DEV.md)** is the
+day-to-day loop for reviewing changes live (short version: code changes need no
+rebuild).
 
 ### Before each working session
 
@@ -173,7 +175,8 @@ The frontend job additionally checks format, lint (`--max-warnings 0`),
 `tsc`, vitest at an 80% floor, a production build, and that the generated
 client still matches the contract.
 
-Current: **backend 183 tests at 94%, frontend 101 tests at 98%.**
+Current: **backend 244 tests at 98.7%, frontend 101 tests at 98%.** The
+backend coverage floor is set to 98 so it cannot regress.
 
 ```bash
 make check-all  # every gate, both halves
