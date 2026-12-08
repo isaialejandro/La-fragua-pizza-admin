@@ -1,5 +1,6 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down logs shell psql migrate migrations lint format types security test test-fast check schema seed superuser reset worker
+.PHONY: help setup up down logs shell psql migrate migrations lint format types security test test-fast check schema seed superuser reset worker \
+	fe-install fe-dev fe-check fe-test fe-build api-client dev check-all
 
 DC := docker compose
 RUN := $(DC) run --rm web
@@ -9,13 +10,14 @@ help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
-setup: ## First run: create .env, build, migrate, seed roles
+setup: ## First run: create .env, build, migrate, seed roles, install the frontend
 	@test -f .env || (cp .env.example .env && echo "Created .env -- review it before deploying anywhere")
 	$(DC) build
 	$(RUN) python manage.py migrate
 	$(RUN) python manage.py seed_roles
+	cd frontend && npm ci
 	@echo ""
-	@echo "Ready. Next: make superuser, then make up"
+	@echo "Ready. Next: make superuser, then make dev"
 
 up: ## Start the stack (http://localhost:8000)
 	$(DC) up
@@ -86,3 +88,38 @@ reset: ## Destroy the database and rebuild it from scratch
 	$(DC) down -v
 	$(RUN) python manage.py migrate
 	$(RUN) python manage.py seed_roles
+
+# --------------------------------------------------------------- frontend ----
+# The frontend runs on the host rather than in a container: bind-mounting
+# node_modules on macOS is slow enough to matter, and Vite's dev server wants
+# direct filesystem events.
+
+FE := cd frontend &&
+
+fe-install: ## Install frontend dependencies
+	$(FE) npm ci
+
+fe-dev: ## Vite dev server (http://localhost:5173, proxies /api to Django)
+	$(FE) npm run dev
+
+fe-test: ## Frontend tests with coverage
+	$(FE) npm run test:cov
+
+fe-check: ## Everything CI runs for the frontend
+	$(FE) npm run check
+
+fe-build: ## Production frontend build
+	$(FE) npm run build
+
+api-client: schema ## Regenerate the OpenAPI contract AND the typed TS client
+	$(FE) npm run api:generate
+	@echo "Wrote frontend/src/api/schema.d.ts"
+
+dev: ## Backend in Docker plus the Vite dev server
+	$(DC) up -d web
+	@echo "Backend: http://localhost:8000   Admin: http://localhost:8000/admin/"
+	$(FE) npm run dev
+
+check-all: check fe-check ## Every gate, backend and frontend
+	@echo ""
+	@echo "Backend and frontend gates passed."

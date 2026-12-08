@@ -71,7 +71,46 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Category'
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Category'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
           description: ''
   /api/v1/categories/{id}/:
     get:
@@ -101,7 +140,46 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Category'
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Category'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
           description: ''
     put:
       operationId: categories_update
@@ -141,7 +219,46 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Category'
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Category'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
           description: ''
     patch:
       operationId: categories_partial_update
@@ -180,7 +297,46 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Category'
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Category'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
           description: ''
     delete:
       operationId: categories_destroy
@@ -273,7 +429,46 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Ingredient'
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Ingredient'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
           description: ''
   /api/v1/ingredients/{id}/:
     get:
@@ -303,7 +498,46 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Ingredient'
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Ingredient'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
           description: ''
     put:
       operationId: ingredients_update
@@ -343,7 +577,46 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Ingredient'
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Ingredient'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
           description: ''
     patch:
       operationId: ingredients_partial_update
@@ -382,7 +655,46 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Ingredient'
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Ingredient'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
           description: ''
     delete:
       operationId: ingredients_destroy
@@ -475,7 +787,46 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PurchasePackageWrite'
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/PurchasePackageWrite'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
           description: ''
   /api/v1/purchase-packages/{id}/:
     get:
@@ -505,7 +856,46 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PurchasePackage'
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/PurchasePackage'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
           description: ''
     put:
       operationId: purchase_packages_update
@@ -545,7 +935,46 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PurchasePackageWrite'
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/PurchasePackageWrite'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
           description: ''
     patch:
       operationId: purchase_packages_partial_update
@@ -584,7 +1013,46 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PurchasePackageWrite'
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/PurchasePackageWrite'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
           description: ''
     delete:
       operationId: purchase_packages_destroy
@@ -905,6 +1373,23 @@ components:
         error:
           type: object
           nullable: true
+          required:
+          - code
+          - message
+          - details
+          properties:
+            code:
+              type: string
+              description: Stable machine identifier. Safe to branch on; it is never
+                reworded.
+              example: validation_failed
+            message:
+              type: string
+              description: Operator-facing and translated. Do not branch on this.
+            details:
+              type: object
+              additionalProperties: true
+              description: Per-field errors, keyed by field name.
         meta:
           type: object
           properties:
@@ -946,6 +1431,23 @@ components:
         error:
           type: object
           nullable: true
+          required:
+          - code
+          - message
+          - details
+          properties:
+            code:
+              type: string
+              description: Stable machine identifier. Safe to branch on; it is never
+                reworded.
+              example: validation_failed
+            message:
+              type: string
+              description: Operator-facing and translated. Do not branch on this.
+            details:
+              type: object
+              additionalProperties: true
+              description: Per-field errors, keyed by field name.
         meta:
           type: object
           properties:
@@ -987,6 +1489,23 @@ components:
         error:
           type: object
           nullable: true
+          required:
+          - code
+          - message
+          - details
+          properties:
+            code:
+              type: string
+              description: Stable machine identifier. Safe to branch on; it is never
+                reworded.
+              example: validation_failed
+            message:
+              type: string
+              description: Operator-facing and translated. Do not branch on this.
+            details:
+              type: object
+              additionalProperties: true
+              description: Per-field errors, keyed by field name.
         meta:
           type: object
           properties:

@@ -166,3 +166,53 @@ jobs:
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      # The generated client must match the committed contract. Without this,
+      # a backend schema change leaves the frontend typed against yesterday's
+      # API and still passing -- which is exactly how the envelope bug shipped.
+      - name: Typed client is current
+        run: |
+          # Generated inside the project, not /tmp: Prettier resolves
+          # .prettierrc.json by walking up from the file, so a temp-dir path
+          # would be formatted at the default 80 columns and diff against the
+          # committed 100-column file every time.
+          npx openapi-typescript ../backend/schema.yml -o src/api/schema.check.d.ts
+          npx prettier --write src/api/schema.check.d.ts >/dev/null
+          if ! diff -u src/api/schema.d.ts src/api/schema.check.d.ts; then
+            echo "::error::src/api/schema.d.ts is stale. Run: make api-client"
+            rm -f src/api/schema.check.d.ts
+            exit 1
+          fi
+          rm -f src/api/schema.check.d.ts
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Tests with coverage
+        run: npm run test:cov
+
+      - name: Production build
+        run: npm run build

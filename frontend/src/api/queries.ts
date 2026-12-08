@@ -1,0 +1,94 @@
+/**
+ * TanStack Query hooks over the typed client.
+ *
+ * Every type here is derived from the generated contract. There is not one
+ * hand-written field name in a response type, which is the whole point: when
+ * the backend adds a column, `npm run api:generate` surfaces it, and a wrong
+ * field name becomes a build failure rather than `undefined` at runtime.
+ */
+
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+
+import { client, resolve, resolvePage, type PageMeta } from "./client";
+import { ApiError } from "./errors";
+import type { components, operations } from "./schema";
+
+/**
+ * Every query and mutation in this app rejects with an {@link ApiError} -- the
+ * client converts transport failures into one too. Registering it here means
+ * `query.error` is typed everywhere without parameterising each hook, so a
+ * caller can read `error.code` directly.
+ */
+declare module "@tanstack/query-core" {
+  // Augments the declaring package, not @tanstack/react-query, which only
+  // re-exports Register -- augmenting the re-export has no effect.
+  interface Register {
+    defaultError: ApiError;
+  }
+}
+
+/** Row types, straight from the contract. */
+export type Ingredient = components["schemas"]["Ingredient"];
+export type Category = components["schemas"]["Category"];
+export type PurchasePackage = components["schemas"]["PurchasePackage"];
+export type BaseUnit = components["schemas"]["BaseUnitEnum"];
+
+/** Query parameters, also from the contract. */
+export type IngredientListParams = NonNullable<
+  operations["ingredients_list"]["parameters"]["query"]
+>;
+
+export interface Page<T> {
+  rows: T[];
+  meta: PageMeta;
+}
+
+export const queryKeys = {
+  ingredients: (params?: IngredientListParams) => ["ingredients", params ?? {}] as const,
+  ingredient: (id: number) => ["ingredients", id] as const,
+  categories: () => ["categories"] as const,
+} as const;
+
+/**
+ * Retry server faults and conflicts; never retry a refusal.
+ *
+ * The `error` parameter is typed `ApiError` rather than `unknown` on purpose:
+ * TanStack infers a query's error type partly from this callback, so a looser
+ * signature here would widen `query.error` back to `unknown` at every call
+ * site. The `instanceof` guard still runs, because a thrown non-ApiError is
+ * possible at runtime even though the type says otherwise.
+ */
+function retryPolicy(failureCount: number, error: ApiError): boolean {
+  if (error instanceof ApiError && !error.isRetryable) return false;
+  return failureCount < 2;
+}
+
+export function useIngredients(
+  params?: IngredientListParams,
+): UseQueryResult<Page<Ingredient>, ApiError> {
+  return useQuery({
+    queryKey: queryKeys.ingredients(params),
+    queryFn: () =>
+      resolvePage<Ingredient>(
+        client.GET("/api/v1/ingredients/", { params: { query: params ?? {} } }),
+      ),
+    retry: retryPolicy,
+  });
+}
+
+export function useIngredient(id: number): UseQueryResult<Ingredient, ApiError> {
+  return useQuery({
+    queryKey: queryKeys.ingredient(id),
+    queryFn: () =>
+      resolve<Ingredient>(client.GET("/api/v1/ingredients/{id}/", { params: { path: { id } } })),
+    retry: retryPolicy,
+  });
+}
+
+export function useCategories(): UseQueryResult<Page<Category>, ApiError> {
+  return useQuery({
+    queryKey: queryKeys.categories(),
+    queryFn: () => resolvePage<Category>(client.GET("/api/v1/categories/", {})),
+    retry: retryPolicy,
+  });
+}

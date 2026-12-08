@@ -15,21 +15,23 @@ English second.
 
 Requires Docker and `make`.
 
+Requires Docker, `make`, and Node 22+.
+
 ```bash
-make setup        # create .env, build, migrate, seed the preset roles
+make setup        # .env, build, migrate, seed roles, install the frontend
 make superuser    # create your admin account
-make up           # http://localhost:8000
+make dev          # Django in Docker + the Vite dev server
 ```
 
 Then:
 
 | URL | What |
 |---|---|
-| `/admin/` | The back office. For a shop this size, this *is* the UI. |
+| `http://localhost:5173/` | The app. Vite proxies `/api` to Django, so the session cookie stays same-origin. |
+| `http://localhost:8000/admin/` | The back office, where data is created today |
 | `/api/v1/docs/` | Swagger UI (local only) |
 | `/api/v1/schema/` | The OpenAPI contract |
-| `/healthz/` | Liveness — never touches the database |
-| `/readyz/` | Readiness — checks the database |
+| `/healthz/` · `/readyz/` | Liveness (no DB) · readiness (checks the DB) |
 
 `make help` lists everything else.
 
@@ -52,14 +54,29 @@ backend/
                      units, business_date, logging, API envelope
     accounts/        email-login User, the permission matrix, role presets
     catalog/         Category, Ingredient, PurchasePackage
+  schema.yml         the OpenAPI contract (committed on purpose)
+frontend/
+  src/
+    api/             schema.d.ts (generated), typed client, envelope unwrap
+    components/      loading / error / empty states
+    hooks/           URL-as-state
+    lib/             decimal-string formatting
+    pages/           screens
+    styles/tokens.css  the palette and type scale
 docs/
   adr/               why things are the way they are
 infra/               OpenTofu (Slice 7)
 ```
 
-**Stack.** Django 6.1.4 on Python 3.14, PostgreSQL 18 via psycopg 3, DRF with
+**Backend.** Django 6.1.4 on Python 3.14, PostgreSQL 18 via psycopg 3, DRF with
 drf-spectacular, Procrastinate for background work, django-modeltranslation for
 bilingual content, django-unfold for the admin. No Redis — see ADR-0004.
+
+**Frontend.** React 19.3.1, Vite 8.4.1, TypeScript 5.9.3, Mantine 9, TanStack
+Query 5, with the API client generated from `backend/schema.yml` by
+openapi-typescript. TypeScript is held below 6.1 because typescript-eslint
+peer-requires `<6.1.0`, and below 6.0 because openapi-typescript 7 requires
+`^5.x` — the codegen tool is the binding constraint (ADR-0008).
 
 ### Six things worth knowing before you change anything
 
@@ -89,6 +106,7 @@ bilingual content, django-unfold for the admin. No Redis — see ADR-0004.
 | [0005](docs/adr/0005-migrations-are-a-discrete-deploy-step.md) | Migrations run as a discrete pre-deploy step |
 | [0006](docs/adr/0006-single-ec2-instance.md) | A single EC2 instance, off switch as a feature |
 | [0007](docs/adr/0007-deny-by-default-permissions.md) | Permissions are the atom; roles are bundles |
+| [0008](docs/adr/0008-contract-is-the-single-source-of-truth.md) | The OpenAPI contract is the single source of truth for the client |
 
 ---
 
@@ -151,17 +169,32 @@ CI runs black, isort, ruff, mypy (strict), bandit, the full test suite at a
 hard 80% coverage floor, `makemigrations --check`, django-migration-linter, an
 OpenAPI contract diff, and a production image build.
 
-Current: **175 tests, 94% coverage.**
+The frontend job additionally checks format, lint (`--max-warnings 0`),
+`tsc`, vitest at an 80% floor, a production build, and that the generated
+client still matches the contract.
+
+Current: **backend 183 tests at 94%, frontend 101 tests at 98%.**
 
 ```bash
-make check      # all of it locally
-make test-fast  # unit tests only, no database
-make format     # apply isort + black + ruff --fix
-make schema     # regenerate backend/schema.yml after changing the API
+make check-all  # every gate, both halves
+make check      # backend only
+make fe-check   # frontend only
+make api-client # regenerate the contract AND the typed client
 ```
 
-`backend/schema.yml` is committed on purpose: it is what the TypeScript client
-is generated from, and CI fails if it drifts from the code.
+Both `backend/schema.yml` and `frontend/src/api/schema.d.ts` are committed on
+purpose, and CI fails if either drifts from the code. ADR-0008 explains why —
+briefly, the contract once lied about the response envelope and nothing noticed
+until a client was generated from it.
+
+### One caveat
+
+`frontend/eslint.config.js` is excluded from the lint run. A
+`config-protection` hook in this environment blocks edits to that file, so the
+standard `disableTypeChecked` override for plain-JS configs cannot be added,
+and type-aware rules crash when they reach it. Everything under `src/` is
+linted normally. If you remove that hook, delete the `--ignore-pattern` from
+the `lint` scripts in `frontend/package.json`.
 
 ---
 

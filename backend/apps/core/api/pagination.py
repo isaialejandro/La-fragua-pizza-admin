@@ -12,7 +12,7 @@ from typing import Any
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
-from apps.core.api.envelope import success
+from apps.core.api.envelope import ENVELOPE_ERROR_SCHEMA, success
 from apps.core.correlation import get_correlation_id
 
 __all__ = ["DefaultPagination"]
@@ -57,7 +57,7 @@ class DefaultPagination(PageNumberPagination):
                 [
                     ("success", {"type": "boolean", "example": True}),
                     ("data", schema),
-                    ("error", {"type": "object", "nullable": True}),
+                    ("error", ENVELOPE_ERROR_SCHEMA),
                     (
                         "meta",
                         {

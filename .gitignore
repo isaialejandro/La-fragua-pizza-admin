@@ -35,6 +35,9 @@ htmlcov/
 node_modules/
 /frontend/dist/
 /frontend/.vite/
+# vitest/istanbul output. The Python equivalents are htmlcov/ and coverage.xml
+# above; this is the JS convention and a different directory.
+coverage/
 npm-debug.log*
 
 # --- Tooling / OS ---

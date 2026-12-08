@@ -1,0 +1,87 @@
+/**
+ * Render helper.
+ *
+ * A fresh QueryClient per test, with retries off: a retrying query turns a
+ * deliberate failure assertion into a timeout, and shared cache between tests
+ * makes failures order-dependent.
+ */
+
+import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, type RenderOptions, type RenderResult } from "@testing-library/react";
+import type { ReactElement, ReactNode } from "react";
+
+import { theme } from "@/theme";
+
+export function createTestQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      // `retry: false` here would be overridden anyway: each hook sets its own
+      // retry policy, which is part of what the tests check. So retries stay
+      // enabled and the backoff delay is zeroed instead -- the policy is
+      // exercised, without seconds of wall-clock per retryable failure.
+      queries: { retryDelay: 0, gcTime: 0, staleTime: 0 },
+      mutations: { retry: false },
+    },
+  });
+}
+
+export function renderWithProviders(
+  ui: ReactElement,
+  options?: Omit<RenderOptions, "wrapper"> & { queryClient?: QueryClient },
+): RenderResult & { queryClient: QueryClient } {
+  const queryClient = options?.queryClient ?? createTestQueryClient();
+
+  function Wrapper({ children }: { children: ReactNode }) {
+    return (
+      <MantineProvider theme={theme} defaultColorScheme="light">
+        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      </MantineProvider>
+    );
+  }
+
+  return { ...render(ui, { wrapper: Wrapper, ...options }), queryClient };
+}
+
+/** Build a fetch Response carrying the project's success envelope. */
+export function envelopeResponse(
+  data: unknown,
+  init?: { status?: number; meta?: Record<string, unknown>; correlationId?: string },
+): Response {
+  const body = {
+    success: true,
+    data,
+    error: null,
+    meta: { correlation_id: init?.correlationId ?? "test-correlation", ...init?.meta },
+  };
+
+  return new Response(JSON.stringify(body), {
+    status: init?.status ?? 200,
+    headers: {
+      "Content-Type": "application/json",
+      "x-correlation-id": init?.correlationId ?? "test-correlation",
+    },
+  });
+}
+
+/** Build a fetch Response carrying the project's error envelope. */
+export function errorResponse(
+  code: string,
+  message: string,
+  init?: { status?: number; details?: Record<string, string[]>; correlationId?: string },
+): Response {
+  const body = {
+    success: false,
+    data: null,
+    error: { code, message, details: init?.details ?? {} },
+    meta: { correlation_id: init?.correlationId ?? "test-correlation" },
+  };
+
+  return new Response(JSON.stringify(body), {
+    status: init?.status ?? 400,
+    headers: {
+      "Content-Type": "application/json",
+      "x-correlation-id": init?.correlationId ?? "test-correlation",
+    },
+  });
+}
