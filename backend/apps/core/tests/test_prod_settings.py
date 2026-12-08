@@ -1,0 +1,98 @@
+"""Production settings guard rails.
+
+These assert that the production settings module *refuses to import* under a
+misconfiguration, rather than booting and serving traffic with a development
+secret key. Failing at import is the point: it turns a silent security hole
+into a deploy that visibly does not start.
+"""
+
+from __future__ import annotations
+
+import importlib
+import sys
+from collections.abc import Iterator
+from types import ModuleType
+
+import pytest
+from django.core.exceptions import ImproperlyConfigured
+
+pytestmark = pytest.mark.unit
+
+_MODULE = "config.settings.prod"
+
+_VALID_ENV = {
+    "DJANGO_SECRET_KEY": "a-real-looking-secret-key-for-this-test-only",
+    "DJANGO_ALLOWED_HOSTS": "admin.example.com",
+}
+
+
+@pytest.fixture(autouse=True)
+def _unload_prod_settings() -> Iterator[None]:
+    """Each test imports the module fresh; it has import-time side effects."""
+    sys.modules.pop(_MODULE, None)
+    yield
+    sys.modules.pop(_MODULE, None)
+
+
+def _import_prod(monkeypatch: pytest.MonkeyPatch, **env: str) -> ModuleType:
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    return importlib.import_module(_MODULE)
+
+
+def test_imports_cleanly_with_a_real_configuration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _import_prod(monkeypatch, **_VALID_ENV)
+
+    assert module.DEBUG is False
+    assert module.ALLOWED_HOSTS == ["admin.example.com"]
+
+
+def test_refuses_a_development_secret_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    with pytest.raises(ImproperlyConfigured, match="DJANGO_SECRET_KEY"):
+        _import_prod(
+            monkeypatch,
+            DJANGO_SECRET_KEY="dev-insecure-change-me",
+            DJANGO_ALLOWED_HOSTS="admin.example.com",
+        )
+
+
+def test_refuses_an_empty_secret_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    with pytest.raises(ImproperlyConfigured, match="DJANGO_SECRET_KEY"):
+        _import_prod(
+            monkeypatch,
+            DJANGO_SECRET_KEY="",
+            DJANGO_ALLOWED_HOSTS="admin.example.com",
+        )
+
+
+def test_refuses_empty_allowed_hosts(monkeypatch: pytest.MonkeyPatch) -> None:
+    with pytest.raises(ImproperlyConfigured, match="DJANGO_ALLOWED_HOSTS"):
+        _import_prod(
+            monkeypatch,
+            DJANGO_ALLOWED_HOSTS="",
+            **{"DJANGO_SECRET_KEY": _VALID_ENV["DJANGO_SECRET_KEY"]},
+        )
+
+
+class TestSecurityHeaders:
+    def test_tls_is_enforced(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        module = _import_prod(monkeypatch, **_VALID_ENV)
+
+        assert module.SECURE_SSL_REDIRECT is True
+        assert module.SECURE_HSTS_SECONDS == 31_536_000
+        assert module.SECURE_HSTS_INCLUDE_SUBDOMAINS is True
+        assert module.SECURE_HSTS_PRELOAD is True
+
+    def test_cookies_are_secure(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        module = _import_prod(monkeypatch, **_VALID_ENV)
+
+        assert module.SESSION_COOKIE_SECURE is True
+        assert module.CSRF_COOKIE_SECURE is True
+        assert module.SESSION_COOKIE_HTTPONLY is True
+
+    def test_email_verification_becomes_mandatory(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        module = _import_prod(monkeypatch, **_VALID_ENV)
+
+        assert module.ACCOUNT_EMAIL_VERIFICATION == "mandatory"

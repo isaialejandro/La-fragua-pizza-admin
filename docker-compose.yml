@@ -1,0 +1,79 @@
+# Local development stack. Production runs a single EC2 instance (ADR-0006),
+# not this compose file.
+#
+# No Redis and no Celery worker: Procrastinate puts the task queue in Postgres,
+# which is what buys transactional enqueue. See ADR-0004.
+
+name: lafragua
+
+services:
+  db:
+    image: postgres:18-trixie
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lafragua}
+      POSTGRES_USER: ${POSTGRES_USER:-lafragua}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lafragua_dev}
+      # Deterministic collation so ORDER BY matches production exactly.
+      POSTGRES_INITDB_ARGS: "--locale=C.UTF-8 --encoding=UTF8"
+    volumes:
+      # Postgres 18+ images want a single mount at /var/lib/postgresql, NOT at
+      # .../data. The data lands in a major-version subdirectory so that
+      # `pg_upgrade --link` has no mount-point boundary to cross. Mounting the
+      # old pre-18 path makes the container refuse to start.
+      - pgdata:/var/lib/postgresql
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lafragua} -d ${POSTGRES_DB:-lafragua}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  web:
+    build:
+      context: ./backend
+      target: dev
+    command: python manage.py runserver 0.0.0.0:8000
+    env_file:
+      - .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      POSTGRES_HOST: db
+    volumes:
+      # Bind-mount for live reload.
+      - ./backend:/app
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/healthz/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Background task worker. Same image, different entrypoint.
+  # Opt in with: docker compose --profile worker up
+  worker:
+    build:
+      context: ./backend
+      target: dev
+    command: python manage.py procrastinate worker
+    env_file:
+      - .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      POSTGRES_HOST: db
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles:
+      - worker
+
+volumes:
+  pgdata:

@@ -1,0 +1,328 @@
+"""Settings shared by every environment.
+
+Environment-specific modules (``local``, ``prod``, ``test``) import everything
+from here and override. Nothing in this file may depend on DEBUG.
+"""
+
+from pathlib import Path
+
+import environ
+
+# backend/config/settings/base.py -> backend/
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+env = environ.Env()
+
+# Read .env when present. In containers the values arrive as real env vars, so
+# a missing file is not an error.
+_env_file = BASE_DIR.parent / ".env"
+if _env_file.exists():
+    env.read_env(str(_env_file))
+
+
+# ---------------------------------------------------------------- core ----
+
+SECRET_KEY = env("DJANGO_SECRET_KEY", default="dev-insecure-change-me")
+DEBUG = env.bool("DJANGO_DEBUG", default=False)
+ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
+
+ROOT_URLCONF = "config.urls"
+WSGI_APPLICATION = "config.wsgi.application"
+
+# Phase 0: client-minted UUID primary keys are declared per-model on anything
+# created offline (see apps.core.models.UuidPrimaryKeyModel). Reference and
+# configuration tables keep BigAutoField.
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+AUTH_USER_MODEL = "accounts.User"
+
+SITE_ID = 1
+
+
+# ------------------------------------------------------------ installed ----
+
+INSTALLED_APPS = [
+    # modeltranslation must precede django.contrib.admin so its admin
+    # integration can wrap ModelAdmin classes.
+    "modeltranslation",
+    # unfold must precede django.contrib.admin so it can override templates.
+    "unfold",
+    "unfold.contrib.filters",
+    "unfold.contrib.forms",
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.sites",
+    "django.contrib.staticfiles",
+    "django.contrib.postgres",
+    # Third party
+    "rest_framework",
+    "drf_spectacular",
+    "corsheaders",
+    "allauth",
+    "allauth.account",
+    "allauth.headless",
+    "procrastinate.contrib.django",
+    # Local
+    "apps.core",
+    "apps.accounts",
+    "apps.catalog",
+]
+
+MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Assigns a correlation id to every request and binds it to the log record.
+    "apps.core.middleware.CorrelationIdMiddleware",
+    # allauth requires this after AuthenticationMiddleware.
+    "allauth.account.middleware.AccountMiddleware",
+]
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "django.template.context_processors.i18n",
+            ],
+        },
+    },
+]
+
+
+# ------------------------------------------------------------ database ----
+
+# lock_timeout MUST be strictly smaller than statement_timeout or it never
+# fires. Set per session here, never in postgresql.conf. The pre-deploy
+# migration step overrides these with its own PGOPTIONS, because a long
+# migration legitimately needs more than a web request does (see ADR-0005).
+_STATEMENT_TIMEOUT_MS = 30_000
+_LOCK_TIMEOUT_MS = 5_000
+_IDLE_IN_TXN_TIMEOUT_MS = 60_000
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": env("POSTGRES_DB", default="lafragua"),
+        "USER": env("POSTGRES_USER", default="lafragua"),
+        "PASSWORD": env("POSTGRES_PASSWORD", default="lafragua_dev"),
+        "HOST": env("POSTGRES_HOST", default="localhost"),
+        "PORT": env.int("POSTGRES_PORT", default=5432),
+        "ATOMIC_REQUESTS": False,
+        "CONN_MAX_AGE": 60,
+        "CONN_HEALTH_CHECKS": True,
+        "OPTIONS": {
+            "options": (
+                f"-c statement_timeout={_STATEMENT_TIMEOUT_MS}"
+                f" -c lock_timeout={_LOCK_TIMEOUT_MS}"
+                f" -c idle_in_transaction_session_timeout={_IDLE_IN_TXN_TIMEOUT_MS}"
+            ),
+        },
+    }
+}
+
+# Sessions in the database, cache in local memory. Procrastinate keeps the task
+# queue in Postgres, so there is nothing left for Redis to do (ADR-0004).
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "lafragua-default",
+    }
+}
+
+
+# -------------------------------------------------------------- auth ----
+
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 10},
+    },
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# Email is the login identifier; there is no separate username.
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+ACCOUNT_EMAIL_VERIFICATION = "optional"
+ACCOUNT_UNIQUE_EMAIL = True
+
+# Session cookies, not JWT: HttpOnly beats a token in localStorage and
+# revocation is immediate (simplejwt was dropped, see plan section 2).
+HEADLESS_ONLY = False
+
+
+# ------------------------------------------------------------- i18n ----
+
+LANGUAGE_CODE = env("DJANGO_LANGUAGE_CODE", default="es-mx")
+TIME_ZONE = env("DJANGO_TIME_ZONE", default="America/Mexico_City")
+USE_I18N = True
+USE_TZ = True
+
+# Two content languages, fixed. A third would require a migration -- that is
+# the accepted cost of django-modeltranslation's real-column approach (ADR-0003).
+LANGUAGES = [
+    ("es", "Espanol"),
+    ("en", "English"),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+
+# LANGUAGE_CODE is a regional variant (es-mx) that is not itself in LANGUAGES,
+# so modeltranslation's default must be stated explicitly.
+MODELTRANSLATION_DEFAULT_LANGUAGE = "es"
+MODELTRANSLATION_LANGUAGES = ("es", "en")
+MODELTRANSLATION_FALLBACK_LANGUAGES = ("es", "en")
+
+
+# ------------------------------------------------------------ static ----
+
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "mediafiles"
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+
+
+# --------------------------------------------------------------- api ----
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    # Deny by default. Every endpoint states its own permission explicitly.
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_PAGINATION_CLASS": "apps.core.api.pagination.DefaultPagination",
+    "PAGE_SIZE": 50,
+    "EXCEPTION_HANDLER": "apps.core.api.exceptions.exception_handler",
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "TEST_REQUEST_DEFAULT_FORMAT": "json",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "La Fragua Pizza Admin API",
+    "DESCRIPTION": "Inventory, recipes, production and sales for a single pizzeria.",
+    "VERSION": "0.1.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SCHEMA_PATH_PREFIX": "/api/v1",
+    # The generated TypeScript client is built from this contract.
+    "SORT_OPERATIONS": True,
+}
+
+CORS_ALLOWED_ORIGINS = env.list(
+    "CORS_ALLOWED_ORIGINS",
+    default=[env("FRONTEND_ORIGIN", default="http://localhost:5173")],
+)
+CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = env.list(
+    "CSRF_TRUSTED_ORIGINS",
+    default=[env("FRONTEND_ORIGIN", default="http://localhost:5173")],
+)
+
+
+# ---------------------------------------------------------- business ----
+
+# A restaurant day is not a calendar day. Operational rows carry an explicit
+# business_date; this is the hour (local time) at which it rolls over.
+# Overridable at runtime through the Setting singleton.
+BUSINESS_DAY_CUTOVER_HOUR = env.int("BUSINESS_DAY_CUTOVER_HOUR", default=5)
+
+# Idempotency-Key records older than this are prunable; the window must exceed
+# the longest plausible offline stretch for a device.
+IDEMPOTENCY_RETENTION_DAYS = env.int("IDEMPOTENCY_RETENTION_DAYS", default=30)
+
+
+# ----------------------------------------------------------- logging ----
+
+LOG_LEVEL = env("DJANGO_LOG_LEVEL", default="INFO")
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "correlation_id": {
+            "()": "apps.core.logging.CorrelationIdFilter",
+        },
+    },
+    "formatters": {
+        "json": {
+            "()": "apps.core.logging.JsonFormatter",
+        },
+        "console": {
+            "format": "%(asctime)s %(levelname)-8s %(name)s [%(correlation_id)s] %(message)s",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "json",
+            "filters": ["correlation_id"],
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": LOG_LEVEL,
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": LOG_LEVEL,
+            "propagate": False,
+        },
+        "django.db.backends": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+        "apps": {
+            "handlers": ["console"],
+            "level": LOG_LEVEL,
+            "propagate": False,
+        },
+    },
+}
+
+
+# ---------------------------------------------------------- security ----
+# Hardened in prod.py. Defaults here are the safe-everywhere subset.
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_HTTPONLY = False  # the SPA must read it to echo the header
+CSRF_COOKIE_SAMESITE = "Lax"

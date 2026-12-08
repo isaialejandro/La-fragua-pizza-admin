@@ -1,0 +1,1366 @@
+openapi: 3.0.3
+info:
+  title: La Fragua Pizza Admin API
+  version: 0.1.0
+  description: Inventory, recipes, production and sales for a single pizzeria.
+paths:
+  /api/v1/categories/:
+    get:
+      operationId: categories_list
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: List categories
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      tags:
+      - categories
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCategoryList'
+          description: ''
+    post:
+      operationId: categories_create
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      tags:
+      - categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/categories/{id}/:
+    get:
+      operationId: categories_retrieve
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: Retrieve a category
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este category.
+        required: true
+      tags:
+      - categories
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    put:
+      operationId: categories_update
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este category.
+        required: true
+      tags:
+      - categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    patch:
+      operationId: categories_partial_update
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este category.
+        required: true
+      tags:
+      - categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    delete:
+      operationId: categories_destroy
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este category.
+        required: true
+      tags:
+      - categories
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/ingredients/:
+    get:
+      operationId: ingredients_list
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: List ingredients
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      tags:
+      - ingredients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedIngredientList'
+          description: ''
+    post:
+      operationId: ingredients_create
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      tags:
+      - ingredients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngredientRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IngredientRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IngredientRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ingredient'
+          description: ''
+  /api/v1/ingredients/{id}/:
+    get:
+      operationId: ingredients_retrieve
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: Retrieve an ingredient
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este ingredient.
+        required: true
+      tags:
+      - ingredients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ingredient'
+          description: ''
+    put:
+      operationId: ingredients_update
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este ingredient.
+        required: true
+      tags:
+      - ingredients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngredientRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IngredientRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IngredientRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ingredient'
+          description: ''
+    patch:
+      operationId: ingredients_partial_update
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este ingredient.
+        required: true
+      tags:
+      - ingredients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedIngredientRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedIngredientRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedIngredientRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ingredient'
+          description: ''
+    delete:
+      operationId: ingredients_destroy
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este ingredient.
+        required: true
+      tags:
+      - ingredients
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/purchase-packages/:
+    get:
+      operationId: purchase_packages_list
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: List purchase packages
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      tags:
+      - purchase-packages
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPurchasePackageList'
+          description: ''
+    post:
+      operationId: purchase_packages_create
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      tags:
+      - purchase-packages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchasePackageWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PurchasePackageWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchasePackageWriteRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchasePackageWrite'
+          description: ''
+  /api/v1/purchase-packages/{id}/:
+    get:
+      operationId: purchase_packages_retrieve
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: Retrieve a purchase package
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este purchase package.
+        required: true
+      tags:
+      - purchase-packages
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchasePackage'
+          description: ''
+    put:
+      operationId: purchase_packages_update
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este purchase package.
+        required: true
+      tags:
+      - purchase-packages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchasePackageWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PurchasePackageWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchasePackageWriteRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchasePackageWrite'
+          description: ''
+    patch:
+      operationId: purchase_packages_partial_update
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este purchase package.
+        required: true
+      tags:
+      - purchase-packages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPurchasePackageWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPurchasePackageWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPurchasePackageWriteRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchasePackageWrite'
+          description: ''
+    delete:
+      operationId: purchase_packages_destroy
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este purchase package.
+        required: true
+      tags:
+      - purchase-packages
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    BaseUnitEnum:
+      enum:
+      - g
+      - ml
+      - each
+      type: string
+      description: |-
+        * `g` - g
+        * `ml` - ml
+        * `each` - each
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nombre
+          maxLength: 100
+        name_es:
+          type: string
+          nullable: true
+          title: Nombre [es]
+          maxLength: 100
+        name_en:
+          type: string
+          nullable: true
+          title: Nombre [en]
+          maxLength: 100
+        slug:
+          type: string
+          maxLength: 120
+          pattern: ^[-a-zA-Z0-9_]+$
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        active:
+          type: boolean
+          title: Activo
+      required:
+      - id
+      - name
+      - slug
+    CategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Nombre
+          maxLength: 100
+        name_es:
+          type: string
+          nullable: true
+          minLength: 1
+          title: Nombre [es]
+          maxLength: 100
+        name_en:
+          type: string
+          nullable: true
+          title: Nombre [en]
+          maxLength: 100
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: ^[-a-zA-Z0-9_]+$
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        active:
+          type: boolean
+          title: Activo
+      required:
+      - name
+      - slug
+    CountFrequencyEnum:
+      enum:
+      - daily
+      - weekly
+      - never
+      type: string
+      description: |-
+        * `daily` - Daily
+        * `weekly` - Weekly
+        * `never` - Never
+    DueTypeEnum:
+      enum:
+      - best_before
+      - expiry
+      type: string
+      description: |-
+        * `best_before` - Best before
+        * `expiry` - Expiry
+    Ingredient:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nombre
+          maxLength: 150
+        name_es:
+          type: string
+          nullable: true
+          title: Nombre [es]
+          maxLength: 150
+        name_en:
+          type: string
+          nullable: true
+          title: Nombre [en]
+          maxLength: 150
+        category:
+          type: integer
+          nullable: true
+        base_unit:
+          allOf:
+          - $ref: '#/components/schemas/BaseUnitEnum'
+          description: |-
+            Immutable once any stock movement references this ingredient.
+
+            * `g` - g
+            * `ml` - ml
+            * `each` - each
+        dimension:
+          type: string
+          readOnly: true
+        density_g_per_ml:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,5})?$
+          nullable: true
+          title: Density (g/ml)
+          description: Required only to convert between weight and volume. One ratio
+            suffices.
+        catch_weight:
+          type: boolean
+          description: Sold by the piece but priced by weight, so each piece differs.
+        current_unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          description: Cost of one base unit, in MXN.
+        is_tracked:
+          type: boolean
+          title: Tracked
+          description: Untracked items are costed but hold no stock balance.
+        is_produced:
+          type: boolean
+          title: Produced in house
+          description: Output of a prep recipe rather than a purchase.
+        default_shelf_life_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+          title: Default shelf life (days)
+        due_type:
+          $ref: '#/components/schemas/DueTypeEnum'
+        count_frequency:
+          $ref: '#/components/schemas/CountFrequencyEnum'
+        par_qty_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          title: Par quantity
+          description: Target quantity to hold, in base units.
+        min_on_hand_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          title: Minimum on hand
+          description: Reorder threshold, in base units.
+        active:
+          type: boolean
+          title: Activo
+        purchase_packages:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchasePackage'
+          readOnly: true
+      required:
+      - base_unit
+      - dimension
+      - id
+      - name
+      - purchase_packages
+    IngredientRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Nombre
+          maxLength: 150
+        name_es:
+          type: string
+          nullable: true
+          minLength: 1
+          title: Nombre [es]
+          maxLength: 150
+        name_en:
+          type: string
+          nullable: true
+          title: Nombre [en]
+          maxLength: 150
+        category:
+          type: integer
+          nullable: true
+        base_unit:
+          allOf:
+          - $ref: '#/components/schemas/BaseUnitEnum'
+          description: |-
+            Immutable once any stock movement references this ingredient.
+
+            * `g` - g
+            * `ml` - ml
+            * `each` - each
+        density_g_per_ml:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,5})?$
+          nullable: true
+          title: Density (g/ml)
+          description: Required only to convert between weight and volume. One ratio
+            suffices.
+        catch_weight:
+          type: boolean
+          description: Sold by the piece but priced by weight, so each piece differs.
+        current_unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          description: Cost of one base unit, in MXN.
+        is_tracked:
+          type: boolean
+          title: Tracked
+          description: Untracked items are costed but hold no stock balance.
+        is_produced:
+          type: boolean
+          title: Produced in house
+          description: Output of a prep recipe rather than a purchase.
+        default_shelf_life_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+          title: Default shelf life (days)
+        due_type:
+          $ref: '#/components/schemas/DueTypeEnum'
+        count_frequency:
+          $ref: '#/components/schemas/CountFrequencyEnum'
+        par_qty_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          title: Par quantity
+          description: Target quantity to hold, in base units.
+        min_on_hand_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          title: Minimum on hand
+          description: Reorder threshold, in base units.
+        active:
+          type: boolean
+          title: Activo
+      required:
+      - base_unit
+      - name
+    PaginatedCategoryList:
+      type: object
+      required:
+      - success
+      - data
+      - error
+      - meta
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+        error:
+          type: object
+          nullable: true
+        meta:
+          type: object
+          properties:
+            correlation_id:
+              type: string
+            total:
+              type: integer
+              example: 137
+            page:
+              type: integer
+              example: 1
+            pages:
+              type: integer
+              example: 3
+            page_size:
+              type: integer
+              example: 50
+            next:
+              type: string
+              nullable: true
+            previous:
+              type: string
+              nullable: true
+    PaginatedIngredientList:
+      type: object
+      required:
+      - success
+      - data
+      - error
+      - meta
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ingredient'
+        error:
+          type: object
+          nullable: true
+        meta:
+          type: object
+          properties:
+            correlation_id:
+              type: string
+            total:
+              type: integer
+              example: 137
+            page:
+              type: integer
+              example: 1
+            pages:
+              type: integer
+              example: 3
+            page_size:
+              type: integer
+              example: 50
+            next:
+              type: string
+              nullable: true
+            previous:
+              type: string
+              nullable: true
+    PaginatedPurchasePackageList:
+      type: object
+      required:
+      - success
+      - data
+      - error
+      - meta
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchasePackage'
+        error:
+          type: object
+          nullable: true
+        meta:
+          type: object
+          properties:
+            correlation_id:
+              type: string
+            total:
+              type: integer
+              example: 137
+            page:
+              type: integer
+              example: 1
+            pages:
+              type: integer
+              example: 3
+            page_size:
+              type: integer
+              example: 50
+            next:
+              type: string
+              nullable: true
+            previous:
+              type: string
+              nullable: true
+    PatchedCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Nombre
+          maxLength: 100
+        name_es:
+          type: string
+          nullable: true
+          minLength: 1
+          title: Nombre [es]
+          maxLength: 100
+        name_en:
+          type: string
+          nullable: true
+          title: Nombre [en]
+          maxLength: 100
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: ^[-a-zA-Z0-9_]+$
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        active:
+          type: boolean
+          title: Activo
+    PatchedIngredientRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Nombre
+          maxLength: 150
+        name_es:
+          type: string
+          nullable: true
+          minLength: 1
+          title: Nombre [es]
+          maxLength: 150
+        name_en:
+          type: string
+          nullable: true
+          title: Nombre [en]
+          maxLength: 150
+        category:
+          type: integer
+          nullable: true
+        base_unit:
+          allOf:
+          - $ref: '#/components/schemas/BaseUnitEnum'
+          description: |-
+            Immutable once any stock movement references this ingredient.
+
+            * `g` - g
+            * `ml` - ml
+            * `each` - each
+        density_g_per_ml:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,5})?$
+          nullable: true
+          title: Density (g/ml)
+          description: Required only to convert between weight and volume. One ratio
+            suffices.
+        catch_weight:
+          type: boolean
+          description: Sold by the piece but priced by weight, so each piece differs.
+        current_unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          description: Cost of one base unit, in MXN.
+        is_tracked:
+          type: boolean
+          title: Tracked
+          description: Untracked items are costed but hold no stock balance.
+        is_produced:
+          type: boolean
+          title: Produced in house
+          description: Output of a prep recipe rather than a purchase.
+        default_shelf_life_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+          title: Default shelf life (days)
+        due_type:
+          $ref: '#/components/schemas/DueTypeEnum'
+        count_frequency:
+          $ref: '#/components/schemas/CountFrequencyEnum'
+        par_qty_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          title: Par quantity
+          description: Target quantity to hold, in base units.
+        min_on_hand_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          title: Minimum on hand
+          description: Reorder threshold, in base units.
+        active:
+          type: boolean
+          title: Activo
+    PatchedPurchasePackageWriteRequest:
+      type: object
+      description: |-
+        Accepts a package size in a human unit and converts it once, here.
+
+        "25 kg" is what somebody types. ``qty_in_base`` is what gets stored. The
+        conversion is the only place a non-base unit exists.
+      properties:
+        ingredient:
+          type: integer
+        label:
+          type: string
+          minLength: 1
+          description: For example "25 kg sack".
+          maxLength: 120
+        qty_in_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          title: Quantity in base units
+          description: How many base units one package contains.
+        last_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          nullable: true
+          description: Most recent price paid for one package, in MXN.
+        supplier_name:
+          type: string
+          title: Supplier
+          maxLength: 120
+        active:
+          type: boolean
+          title: Activo
+        qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          writeOnly: true
+        unit:
+          allOf:
+          - $ref: '#/components/schemas/UnitEnum'
+          writeOnly: true
+    PurchasePackage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ingredient:
+          type: integer
+        label:
+          type: string
+          description: For example "25 kg sack".
+          maxLength: 120
+        qty_in_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          title: Quantity in base units
+          description: How many base units one package contains.
+        last_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          nullable: true
+          description: Most recent price paid for one package, in MXN.
+        supplier_name:
+          type: string
+          title: Supplier
+          maxLength: 120
+        active:
+          type: boolean
+          title: Activo
+        unit_cost_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          readOnly: true
+          description: 'Derived: last_price / qty_in_base.'
+      required:
+      - id
+      - ingredient
+      - label
+      - qty_in_base
+      - unit_cost_base
+    PurchasePackageRequest:
+      type: object
+      properties:
+        ingredient:
+          type: integer
+        label:
+          type: string
+          minLength: 1
+          description: For example "25 kg sack".
+          maxLength: 120
+        qty_in_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          title: Quantity in base units
+          description: How many base units one package contains.
+        last_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          nullable: true
+          description: Most recent price paid for one package, in MXN.
+        supplier_name:
+          type: string
+          title: Supplier
+          maxLength: 120
+        active:
+          type: boolean
+          title: Activo
+      required:
+      - ingredient
+      - label
+      - qty_in_base
+    PurchasePackageWrite:
+      type: object
+      description: |-
+        Accepts a package size in a human unit and converts it once, here.
+
+        "25 kg" is what somebody types. ``qty_in_base`` is what gets stored. The
+        conversion is the only place a non-base unit exists.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ingredient:
+          type: integer
+        label:
+          type: string
+          description: For example "25 kg sack".
+          maxLength: 120
+        qty_in_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          title: Quantity in base units
+          description: How many base units one package contains.
+        last_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          nullable: true
+          description: Most recent price paid for one package, in MXN.
+        supplier_name:
+          type: string
+          title: Supplier
+          maxLength: 120
+        active:
+          type: boolean
+          title: Activo
+        unit_cost_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          readOnly: true
+          description: 'Derived: last_price / qty_in_base.'
+      required:
+      - id
+      - ingredient
+      - label
+      - unit_cost_base
+    PurchasePackageWriteRequest:
+      type: object
+      description: |-
+        Accepts a package size in a human unit and converts it once, here.
+
+        "25 kg" is what somebody types. ``qty_in_base`` is what gets stored. The
+        conversion is the only place a non-base unit exists.
+      properties:
+        ingredient:
+          type: integer
+        label:
+          type: string
+          minLength: 1
+          description: For example "25 kg sack".
+          maxLength: 120
+        qty_in_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          title: Quantity in base units
+          description: How many base units one package contains.
+        last_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          nullable: true
+          description: Most recent price paid for one package, in MXN.
+        supplier_name:
+          type: string
+          title: Supplier
+          maxLength: 120
+        active:
+          type: boolean
+          title: Activo
+        qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          writeOnly: true
+        unit:
+          allOf:
+          - $ref: '#/components/schemas/UnitEnum'
+          writeOnly: true
+      required:
+      - ingredient
+      - label
+    UnitEnum:
+      enum:
+      - mg
+      - g
+      - kg
+      - oz
+      - lb
+      - ml
+      - cl
+      - l
+      - fl_oz
+      - each
+      - dozen
+      type: string
+      description: |-
+        * `mg` - mg
+        * `g` - g
+        * `kg` - kg
+        * `oz` - oz
+        * `lb` - lb
+        * `ml` - ml
+        * `cl` - cl
+        * `l` - l
+        * `fl_oz` - fl_oz
+        * `each` - each
+        * `dozen` - dozen
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
