@@ -5,7 +5,7 @@ migrations. Only speed-only concessions are made.
 """
 
 from .base import *
-from .base import LOGGING
+from .base import LOGGING, STORAGES
 
 DEBUG = False
 
@@ -19,6 +19,16 @@ ALLOWED_HOSTS = ["testserver", "localhost", "127.0.0.1"]
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+
+# The manifest storage production uses resolves every {% static %} against
+# staticfiles.json, which only exists after collectstatic -- so rendering any
+# admin template in a test raises "Missing staticfiles manifest entry". Plain
+# storage here. What production's manifest actually needs to be right is that
+# collectstatic ran, and the image build is where that is asserted.
+STORAGES = {
+    **STORAGES,
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
 
 # Keep test output readable: warnings and above only.
 LOGGING = {

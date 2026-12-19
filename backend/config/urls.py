@@ -20,11 +20,13 @@ urlpatterns = [
     # healthcheck and the deploy health gate both call them.
     path("healthz/", healthz, name="healthz"),
     path("readyz/", readyz, name="readyz"),
-    path("admin/", admin.site.urls),
+    # Not a literal path: see DJANGO_ADMIN_PATH in config.settings.base.
+    path(settings.DJANGO_ADMIN_PATH, admin.site.urls),
     # Session-cookie auth for the SPA.
     path("_allauth/", include("allauth.headless.urls")),
     # OpenAPI contract.
     path("api/v1/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("api/v1/", include("apps.accounts.urls")),
     path("api/v1/", include("apps.catalog.urls")),
 ]
 

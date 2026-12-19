@@ -104,3 +104,20 @@ class TestNaming:
 def test_username_field_is_email() -> None:
     assert User.USERNAME_FIELD == "email"
     assert User.REQUIRED_FIELDS == []
+
+
+class TestLanguagePreference:
+    """The interface language follows the person, not the browser."""
+
+    def test_defaults_to_spanish(self, user: User) -> None:
+        assert user.language == "es"
+
+    def test_only_the_languages_we_ship_validate(self, user: User) -> None:
+        user.language = "fr"
+
+        with pytest.raises(ValidationError):
+            user.full_clean()
+
+    def test_english_validates(self, user: User) -> None:
+        user.language = "en"
+        user.full_clean()  # does not raise

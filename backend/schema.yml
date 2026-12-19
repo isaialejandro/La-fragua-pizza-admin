@@ -720,6 +720,132 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/me/:
+    get:
+      operationId: me_retrieve
+      description: |-
+        Read and edit yourself. There is no PUT: a partial update is the only
+        sensible shape for a profile, and a full replace invites a client to send
+        stale values for fields it does not manage.
+      summary: The signed-in user, their roles and permissions
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Me'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+    patch:
+      operationId: me_partial_update
+      description: |-
+        Read and edit yourself. There is no PUT: a partial update is the only
+        sensible shape for a profile, and a full replace invites a client to send
+        stale values for fields it does not manage.
+      summary: Update your own profile
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMeRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Me'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
   /api/v1/purchase-packages/:
     get:
       operationId: purchase_packages_list
@@ -1355,6 +1481,67 @@ components:
       required:
       - base_unit
       - name
+    LanguageEnum:
+      enum:
+      - es
+      - en
+      type: string
+      description: |-
+        * `es` - Espanol
+        * `en` - English
+    Me:
+      type: object
+      description: |-
+        Identity plus capability.
+
+        ``permissions`` is the flattened set of dotted codenames the user holds,
+        by role or directly, and for a superuser it is every permission that
+        exists -- because that is what the server will actually allow. The client
+        hides what is not in this list; the server still checks every request.
+        Hiding a button is courtesy, not a control (ADR-0007).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Dirección de correo electrónico
+        full_name:
+          type: string
+          maxLength: 150
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          title: Interface language
+          description: |-
+            Which language the app is shown in. Does not affect stored content.
+
+            * `es` - Espanol
+            * `en` - English
+        is_superuser:
+          type: boolean
+          readOnly: true
+          title: Es superusuario
+          description: Indica que este usuario posee todos los permisos sin que sea
+            necesario asignarle los mismos en forma explícita.
+        roles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        permissions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - email
+      - id
+      - is_superuser
+      - permissions
+      - roles
     PaginatedCategoryList:
       type: object
       required:
@@ -1640,6 +1827,29 @@ components:
         active:
           type: boolean
           title: Activo
+    PatchedMeRequest:
+      type: object
+      description: |-
+        Identity plus capability.
+
+        ``permissions`` is the flattened set of dotted codenames the user holds,
+        by role or directly, and for a superuser it is every permission that
+        exists -- because that is what the server will actually allow. The client
+        hides what is not in this list; the server still checks every request.
+        Hiding a button is courtesy, not a control (ADR-0007).
+      properties:
+        full_name:
+          type: string
+          maxLength: 150
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          title: Interface language
+          description: |-
+            Which language the app is shown in. Does not affect stored content.
+
+            * `es` - Espanol
+            * `en` - English
     PatchedPurchasePackageWriteRequest:
       type: object
       description: |-

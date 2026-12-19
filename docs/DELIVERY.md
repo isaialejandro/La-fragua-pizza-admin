@@ -120,6 +120,7 @@ SSM Parameter Store, Standard tier, free:
 /lafragua/prod/django_secret_key      SecureString
 /lafragua/prod/postgres_password      SecureString
 /lafragua/prod/anthropic_api_key      SecureString
+/lafragua/prod/django_admin_path      SecureString   # obscurity, kept with the secrets
 /lafragua/qa/...                      separate values, separate prefix
 ```
 

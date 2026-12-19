@@ -1,0 +1,51 @@
+"""Account serializers.
+
+One serializer, two jobs: describe the signed-in user to the UI, and accept
+the two fields that user is allowed to change about themselves.
+"""
+
+from __future__ import annotations
+
+from rest_framework import serializers
+
+from apps.accounts.models import User
+
+__all__ = ["MeSerializer"]
+
+
+class MeSerializer(serializers.ModelSerializer[User]):
+    """Identity plus capability.
+
+    ``permissions`` is the flattened set of dotted codenames the user holds,
+    by role or directly, and for a superuser it is every permission that
+    exists -- because that is what the server will actually allow. The client
+    hides what is not in this list; the server still checks every request.
+    Hiding a button is courtesy, not a control (ADR-0007).
+    """
+
+    roles = serializers.SerializerMethodField()
+    permissions = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "email",
+            "full_name",
+            "language",
+            "is_superuser",
+            "roles",
+            "permissions",
+        ]
+        # Everything a user must not grant themselves. `email` is read-only
+        # because it is the login identifier: changing it is an account
+        # operation for someone with `accounts.manage_users`, not a profile edit.
+        read_only_fields = ["id", "email", "is_superuser"]
+
+    def get_roles(self, obj: User) -> list[str]:
+        # Sorted: Group declares no ordering, and an unstable list makes the
+        # response needlessly different between identical requests.
+        return sorted(group.name for group in obj.groups.all())
+
+    def get_permissions(self, obj: User) -> list[str]:
+        return sorted(obj.get_all_permissions())

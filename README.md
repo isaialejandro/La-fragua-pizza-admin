@@ -30,7 +30,7 @@ Then:
 | URL | What |
 |---|---|
 | `http://localhost:5173/` | **The app.** Vite proxies `/api` to Django, so the session cookie stays same-origin. |
-| `http://localhost:8000/admin/` | The back office, where data is created today |
+| `http://localhost:8000/admin/` | Django admin — superuser-only emergency exit, not the back office (ADR-0010). Path set by `DJANGO_ADMIN_PATH`. |
 | `/api/v1/docs/` | Swagger UI (local only) |
 | `/api/v1/schema/` | The OpenAPI contract |
 | `/healthz/` · `/readyz/` | Liveness (no DB) · readiness (checks the DB) |
@@ -116,6 +116,7 @@ peer-requires `<6.1.0`, and below 6.0 because openapi-typescript 7 requires
 | [0007](docs/adr/0007-deny-by-default-permissions.md) | Permissions are the atom; roles are bundles |
 | [0008](docs/adr/0008-contract-is-the-single-source-of-truth.md) | The OpenAPI contract is the single source of truth for the client |
 | [0009](docs/adr/0009-three-environments-ephemeral-qa.md) | Three environments, one artifact, and a QA that does not exist most of the time |
+| [0010](docs/adr/0010-react-app-is-the-system-of-record.md) | The React app is the system of record; Django admin is an emergency exit |
 
 ---
 

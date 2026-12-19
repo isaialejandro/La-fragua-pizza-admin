@@ -134,6 +134,13 @@ exclude_dirs = ["tests", "migrations", ".venv"]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py", "tests.py"]
 addopts = [
+    # Not only DJANGO_SETTINGS_MODULE above: pytest-django lets a real
+    # environment variable win over the ini value, and docker compose sets
+    # DJANGO_SETTINGS_MODULE=config.settings.local for the web service. So
+    # `make test` silently ran the suite against local settings -- DEBUG on,
+    # browsable renderer, the migration linter installed -- while CI ran it
+    # against test settings. The command line beats both.
+    "--ds=config.settings.test",
     "--strict-markers",
     "--strict-config",
     "-ra",

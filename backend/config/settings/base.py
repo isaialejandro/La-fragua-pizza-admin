@@ -38,6 +38,13 @@ AUTH_USER_MODEL = "accounts.User"
 
 SITE_ID = 1
 
+# Where the Django admin is mounted. Deployed environments read a long random
+# value from SSM; locally the default keeps the familiar URL. Obscurity only
+# -- the gate is is_superuser (apps.core.admin_site). Normalised to exactly
+# one trailing slash and no leading one, because the URL conf needs that shape
+# and the value is typed by a person.
+DJANGO_ADMIN_PATH = env("DJANGO_ADMIN_PATH", default="admin").strip("/") + "/"
+
 
 # ------------------------------------------------------------ installed ----
 
@@ -46,10 +53,17 @@ INSTALLED_APPS = [
     # integration can wrap ModelAdmin classes.
     "modeltranslation",
     # unfold must precede django.contrib.admin so it can override templates.
-    "unfold",
+    # BasicAppConfig, not plain "unfold": unfold's default AppConfig replaces
+    # admin.site in ready() with its own instance, which would silently throw
+    # away the superuser-only site below. The basic config leaves the site
+    # alone and SuperuserOnlyAdminSite inherits UnfoldAdminSite instead.
+    "unfold.apps.BasicAppConfig",
     "unfold.contrib.filters",
     "unfold.contrib.forms",
-    "django.contrib.admin",
+    # Not "django.contrib.admin": this AppConfig swaps in the superuser-only
+    # site, so every @admin.register in the project lands on the guarded one
+    # (apps.core.admin_site, ADR-0010).
+    "apps.core.admin_site.LaFraguaAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",

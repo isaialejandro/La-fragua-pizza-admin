@@ -180,6 +180,34 @@ export interface paths {
     patch: operations["ingredients_partial_update"];
     trace?: never;
   };
+  "/api/v1/me/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The signed-in user, their roles and permissions
+     * @description Read and edit yourself. There is no PUT: a partial update is the only
+     *     sensible shape for a profile, and a full replace invites a client to send
+     *     stale values for fields it does not manage.
+     */
+    get: operations["me_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update your own profile
+     * @description Read and edit yourself. There is no PUT: a partial update is the only
+     *     sensible shape for a profile, and a full replace invites a client to send
+     *     stale values for fields it does not manage.
+     */
+    patch: operations["me_partial_update"];
+    trace?: never;
+  };
   "/api/v1/purchase-packages/": {
     parameters: {
       query?: never;
@@ -436,6 +464,45 @@ export interface components {
       /** Activo */
       active?: boolean;
     };
+    /**
+     * @description * `es` - Espanol
+     *     * `en` - English
+     * @enum {string}
+     */
+    LanguageEnum: "es" | "en";
+    /**
+     * @description Identity plus capability.
+     *
+     *     ``permissions`` is the flattened set of dotted codenames the user holds,
+     *     by role or directly, and for a superuser it is every permission that
+     *     exists -- because that is what the server will actually allow. The client
+     *     hides what is not in this list; the server still checks every request.
+     *     Hiding a button is courtesy, not a control (ADR-0007).
+     */
+    Me: {
+      readonly id: number;
+      /**
+       * Dirección de correo electrónico
+       * Format: email
+       */
+      readonly email: string;
+      full_name?: string;
+      /**
+       * Interface language
+       * @description Which language the app is shown in. Does not affect stored content.
+       *
+       *     * `es` - Espanol
+       *     * `en` - English
+       */
+      language?: components["schemas"]["LanguageEnum"];
+      /**
+       * Es superusuario
+       * @description Indica que este usuario posee todos los permisos sin que sea necesario asignarle los mismos en forma explícita.
+       */
+      readonly is_superuser: boolean;
+      readonly roles: string[];
+      readonly permissions: string[];
+    };
     PaginatedCategoryList: {
       /** @example true */
       success: boolean;
@@ -598,6 +665,26 @@ export interface components {
       min_on_hand_base?: string;
       /** Activo */
       active?: boolean;
+    };
+    /**
+     * @description Identity plus capability.
+     *
+     *     ``permissions`` is the flattened set of dotted codenames the user holds,
+     *     by role or directly, and for a superuser it is every permission that
+     *     exists -- because that is what the server will actually allow. The client
+     *     hides what is not in this list; the server still checks every request.
+     *     Hiding a button is courtesy, not a control (ADR-0007).
+     */
+    PatchedMeRequest: {
+      full_name?: string;
+      /**
+       * Interface language
+       * @description Which language the app is shown in. Does not affect stored content.
+       *
+       *     * `es` - Espanol
+       *     * `en` - English
+       */
+      language?: components["schemas"]["LanguageEnum"];
     };
     /**
      * @description Accepts a package size in a human unit and converts it once, here.
@@ -1201,6 +1288,92 @@ export interface operations {
             /** @example true */
             success: boolean;
             data: components["schemas"]["Ingredient"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  me_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["Me"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  me_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["PatchedMeRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["PatchedMeRequest"];
+        "multipart/form-data": components["schemas"]["PatchedMeRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["Me"];
             error: {
               /**
                * @description Stable machine identifier. Safe to branch on; it is never reworded.
