@@ -22,7 +22,14 @@ if not ALLOWED_HOSTS:
 SECURE_SSL_REDIRECT = True
 SECURE_HSTS_SECONDS = 31_536_000  # one year
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-SECURE_HSTS_PRELOAD = True
+# Deliberately False. The host is a subdomain of a public suffix
+# (`duckdns.org` is on the Public Suffix List), so a preload submission is both
+# inappropriate -- the entry would be held by whoever controls the suffix, not
+# us -- and effectively permanent: removal from the preload list takes months
+# to reach browsers, which would strand us if the hostname ever changes. HSTS
+# itself still applies on every response; only the browser-shipped list is
+# declined. Revisit if we move to a domain we own (ADR-0009).
+SECURE_HSTS_PRELOAD = False
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 SESSION_COOKIE_SECURE = True

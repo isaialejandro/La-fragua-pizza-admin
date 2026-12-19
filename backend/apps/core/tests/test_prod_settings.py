@@ -83,7 +83,17 @@ class TestSecurityHeaders:
         assert module.SECURE_SSL_REDIRECT is True
         assert module.SECURE_HSTS_SECONDS == 31_536_000
         assert module.SECURE_HSTS_INCLUDE_SUBDOMAINS is True
-        assert module.SECURE_HSTS_PRELOAD is True
+
+    def test_hsts_preload_is_declined(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Asserted as False on purpose, so nobody "fixes" it to True.
+
+        The production host is a subdomain of a public suffix, which makes a
+        preload submission inappropriate and practically irreversible. See the
+        comment in prod.py and ADR-0009.
+        """
+        module = _import_prod(monkeypatch, **_VALID_ENV)
+
+        assert module.SECURE_HSTS_PRELOAD is False
 
     def test_cookies_are_secure(self, monkeypatch: pytest.MonkeyPatch) -> None:
         module = _import_prod(monkeypatch, **_VALID_ENV)
