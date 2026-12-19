@@ -39,7 +39,9 @@ Then:
 | `/api/v1/schema/` | The OpenAPI contract |
 | `/healthz/` · `/readyz/` | Liveness (no DB) · readiness (checks the DB) |
 
-`make help` lists everything else. **[docs/DEV.md](docs/DEV.md)** is the
+`make help` lists everything else.
+**[docs/frontend/](docs/frontend/README.md)** is how to run and use the client
+app, with a spec for each of its modules; **[docs/DEV.md](docs/DEV.md)** is the
 day-to-day loop for reviewing changes live (short version: code changes need no
 rebuild); **[docs/DELIVERY.md](docs/DELIVERY.md)** is how a change reaches the
 shop — `local` → ephemeral `qa` → `prod`, one image promoted by digest.
@@ -70,11 +72,16 @@ backend/
 frontend/
   src/
     api/             schema.d.ts (generated), typed client, envelope unwrap
+    app/             the route tree
+    auth/            login, session gate, permission checks
     components/      loading / error / empty states
     hooks/           URL-as-state
+    i18n/            interface language, both message catalogues
     lib/             decimal-string formatting
     pages/           screens
+    shell/           header, nav, language, theme, account menu
     styles/tokens.css  the palette and type scale
+    theme.ts         the Mantine theme, mirroring the tokens
 docs/
   adr/               why things are the way they are
 infra/               OpenTofu (Slice 7)

@@ -133,13 +133,18 @@ is correctly refused with `403 permission_denied`.
 make superuser    # a superuser holds every permission
 ```
 
-Sign in at http://localhost:8000/admin/, then open http://localhost:5173 — the
-session cookie is shared because Vite proxies `/api` to Django, keeping both on
-one origin.
+Sign in at **http://localhost:5173/login** — the app has its own login screen
+now; you no longer sign in through the Django admin (ADR-0010). The session
+cookie works in both places either way, because Vite proxies `/api` and
+`/_allauth` to Django and keeps everything on one origin.
 
-Add ingredients under **Admin → Catalog → Ingredients**. Your local database
-already has four demo ingredients and a `demo@example.com` user left over from
-the Slice 0 verification run.
+Add ingredients under **Admin → Catalog → Ingredients**: the app's list is
+still read-only until the catalog retrofit lands. Your local database already
+has four demo ingredients and a `demo@example.com` user left over from the
+Slice 0 verification run.
+
+**[docs/frontend/](frontend/README.md)** is the guide to the app itself — what
+each screen does, how the shell behaves, and a spec per module.
 
 ---
 

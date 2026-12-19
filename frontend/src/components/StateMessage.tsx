@@ -41,7 +41,7 @@ export function ErrorState({ error, onRetry }: ErrorStateProps) {
 
   return (
     <Alert
-      color={isRefusal ? "iron" : "ember"}
+      color={isRefusal ? "basalt" : "red"}
       variant="light"
       title={isRefusal ? "Sin permiso" : "No se pudo cargar"}
       role="alert"
@@ -78,9 +78,9 @@ export function EmptyState({ title, hint, action }: EmptyStateProps) {
       gap="sm"
       py="var(--space-12)"
       style={{
-        border: "1px dashed var(--color-border-strong)",
+        border: "1px dashed var(--border-interactive)",
         borderRadius: "var(--radius-lg)",
-        background: "var(--color-surface-sunken)",
+        background: "var(--surface-sunken)",
       }}
     >
       <Title order={3} fw={600}>

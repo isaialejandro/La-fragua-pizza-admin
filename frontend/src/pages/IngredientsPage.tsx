@@ -80,7 +80,7 @@ export function IngredientRows({ rows }: IngredientRowsProps) {
 
                 <Table.Td>
                   <Group gap={6} wrap="nowrap">
-                    <Badge variant="light" color="iron" radius="sm">
+                    <Badge variant="light" color="basalt" radius="sm">
                       {row.base_unit}
                     </Badge>
                     <Text size="xs" c="dimmed">
