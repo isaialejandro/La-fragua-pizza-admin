@@ -5,7 +5,18 @@ import { defineConfig } from "vitest/config";
 // The Django container. Proxying rather than pointing the browser straight at
 // :8000 keeps the session cookie same-origin in development, which is what
 // makes cookie auth and CSRF behave the same locally as in production.
+//
+// Running in Docker this is http://web:8000 -- the compose service name, since
+// inside the container "localhost" is the container itself. Running on the
+// host it is the published port. Compose sets the variable; the default keeps
+// `npm run dev` working outside Docker.
 const BACKEND = process.env.VITE_BACKEND_ORIGIN ?? "http://localhost:8000";
+
+// macOS does not forward filesystem events into a Linux container, so a
+// watcher on a bind mount sees nothing and hot reload silently stops working.
+// Polling fixes it and costs CPU, so compose opts in rather than it being on
+// for everyone.
+const USE_POLLING = process.env.VITE_USE_POLLING === "true";
 
 export default defineConfig({
   plugins: [react()],
@@ -18,8 +29,11 @@ export default defineConfig({
 
   server: {
     port: 5173,
-    // Reachable from a tablet on the same network, which is half the point.
+    // Reachable from a tablet on the same network, which is half the point --
+    // and required in a container, where binding to localhost would make the
+    // published port unreachable.
     host: true,
+    watch: USE_POLLING ? { usePolling: true, interval: 300 } : undefined,
     proxy: {
       "/api": { target: BACKEND, changeOrigin: false },
       "/_allauth": { target: BACKEND, changeOrigin: false },

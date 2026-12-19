@@ -13,29 +13,35 @@ English second.
 
 ## Quick start
 
-Requires Docker and `make`.
-
-Requires Docker, `make`, and Node 22+.
+Requires Docker and `make`. Node 22+ is needed only to run the frontend tests,
+lint and client generator on the host — not to run the app.
 
 ```bash
-make setup        # .env, build, migrate, seed roles, install the frontend
+make setup        # .env, build, migrate, seed roles, start the whole stack
 make superuser    # create your admin account
-make dev          # Django in Docker + the Vite dev server
 ```
+
+`setup` leaves Postgres, Django and the Vite dev server running in the
+background, so after those two commands the app is already up. Later sessions:
+`make up` (background) or `make dev` (logs in the foreground).
 
 Then:
 
 | URL | What |
 |---|---|
-| `http://localhost:5173/` | The app. Vite proxies `/api` to Django, so the session cookie stays same-origin. |
+| `http://localhost:5173/` | **The app.** Vite proxies `/api` to Django, so the session cookie stays same-origin. |
 | `http://localhost:8000/admin/` | The back office, where data is created today |
 | `/api/v1/docs/` | Swagger UI (local only) |
 | `/api/v1/schema/` | The OpenAPI contract |
 | `/healthz/` · `/readyz/` | Liveness (no DB) · readiness (checks the DB) |
 
-`make help` lists everything else, and **[docs/DEV.md](docs/DEV.md)** is the
+`make help` lists everything else. **[docs/DEV.md](docs/DEV.md)** is the
 day-to-day loop for reviewing changes live (short version: code changes need no
-rebuild).
+rebuild); **[docs/DELIVERY.md](docs/DELIVERY.md)** is how a change reaches the
+shop — `local` → ephemeral `qa` → `prod`, one image promoted by digest.
+
+> **Not deployed yet.** Slice 0.5 builds the delivery path (OpenTofu, TLS,
+> GHCR, backups, E2E). Until then `prod` and `qa` exist on paper only.
 
 ### Before each working session
 
@@ -109,6 +115,7 @@ peer-requires `<6.1.0`, and below 6.0 because openapi-typescript 7 requires
 | [0006](docs/adr/0006-single-ec2-instance.md) | A single EC2 instance, off switch as a feature |
 | [0007](docs/adr/0007-deny-by-default-permissions.md) | Permissions are the atom; roles are bundles |
 | [0008](docs/adr/0008-contract-is-the-single-source-of-truth.md) | The OpenAPI contract is the single source of truth for the client |
+| [0009](docs/adr/0009-three-environments-ephemeral-qa.md) | Three environments, one artifact, and a QA that does not exist most of the time |
 
 ---
 

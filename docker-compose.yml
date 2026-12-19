@@ -55,6 +55,51 @@ services:
       retries: 5
       start_period: 30s
 
+  # The React dev server. In a container so that one command brings the whole
+  # app up, and so a reviewer does not need Node installed to look at it.
+  #
+  # It proxies /api, /_allauth, /admin and /static to `web`, which keeps the
+  # browser on a single origin. That is what makes the session cookie and CSRF
+  # behave in development exactly as they do in production.
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    # --host here rather than in the image: binding 0.0.0.0 is what makes the
+    # published port reachable, and a one-off `run` should not need it.
+    command: npm run dev -- --host 0.0.0.0
+    environment:
+      # The compose service name, not localhost: inside this container
+      # localhost is this container.
+      VITE_BACKEND_ORIGIN: http://web:8000
+      VITE_USE_POLLING: "true"
+    volumes:
+      - ./frontend:/app
+      # Keeps the image's Linux node_modules. The host tree is built for
+      # darwin-arm64, and bind-mounting it over this path hands the container
+      # a Rollup binary it cannot execute.
+      - frontend_node_modules:/app/node_modules
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      # service_started, not service_healthy: Vite boots in a second and
+      # Django's health gate has a 30s start period. Waiting for it would add
+      # half a minute to every `make dev` to avoid a couple of proxy errors on
+      # a page you have not loaded yet.
+      web:
+        condition: service_started
+    healthcheck:
+      # node rather than curl, so the slim image needs no extra packages.
+      test:
+        - CMD-SHELL
+        - >-
+          node -e "fetch('http://localhost:5173/').then(r =>
+          process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
   # Background task worker. Same image, different entrypoint.
   # Opt in with: docker compose --profile worker up
   worker:
@@ -77,3 +122,4 @@ services:
 
 volumes:
   pgdata:
+  frontend_node_modules:

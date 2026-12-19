@@ -1,0 +1,7 @@
+# node_modules is installed inside the image for the container's own platform.
+# Copying the host tree in would ship darwin-arm64 binaries to a Linux image.
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store

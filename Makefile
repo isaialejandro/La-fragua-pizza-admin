@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 .PHONY: help setup up down logs shell psql migrate migrations lint format types security test test-fast check schema seed superuser reset worker \
-	fe-install fe-dev fe-check fe-test fe-build api-client dev check-all
+	fe-install fe-dev fe-dev-host fe-deps fe-logs fe-shell fe-check fe-test fe-build api-client dev urls check-all
 
 DC := docker compose
 RUN := $(DC) run --rm web
@@ -10,23 +10,42 @@ help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
-setup: ## First run: create .env, build, migrate, seed roles, install the frontend
+# Ends with `up -d` on purpose: `compose run` starts only db and then exits, so
+# without it a first run leaves you with a database and no app.
+setup: ## First run: create .env, build, migrate, seed roles, start everything
 	@test -f .env || (cp .env.example .env && echo "Created .env -- review it before deploying anywhere")
 	$(DC) build
 	$(RUN) python manage.py migrate
 	$(RUN) python manage.py seed_roles
 	cd frontend && npm ci
 	@echo ""
-	@echo "Ready. Next: make superuser, then make dev"
+	@echo "(The host npm ci above is for lint, tests and the client generator."
+	@echo " The dev server uses the container's own node_modules.)"
+	@echo ""
+	$(DC) up -d
+	@$(MAKE) --no-print-directory urls
+	@echo "  Next: make superuser"
+	@echo ""
 
-up: ## Start the stack (http://localhost:8000)
-	$(DC) up
+up: ## Start the whole stack in the background (app on :5173)
+	$(DC) up -d
+	@$(MAKE) --no-print-directory urls
 
 down: ## Stop the stack, keeping data
 	$(DC) down
 
-logs: ## Tail the web logs
+logs: ## Tail the backend logs
 	$(DC) logs -f web
+
+fe-logs: ## Tail the frontend (Vite) logs
+	$(DC) logs -f frontend
+
+urls: ## Print where everything is
+	@echo ""
+	@echo "  App     http://localhost:$${FRONTEND_PORT:-5173}"
+	@echo "  Admin   http://localhost:$${WEB_PORT:-8000}/admin/"
+	@echo "  Docs    http://localhost:$${WEB_PORT:-8000}/api/v1/docs/"
+	@echo ""
 
 shell: ## Django shell
 	$(RUN) python manage.py shell
@@ -46,8 +65,9 @@ migrations: ## Generate migrations for our apps
 seed: ## Create or update the preset roles
 	$(RUN) python manage.py seed_roles
 
-superuser: ## Create an admin account
-	$(RUN) python manage.py createsuperuser
+superuser: ## Create an admin account (starts the stack if it is not up)
+	@$(DC) up -d db web
+	$(DC) exec web python manage.py createsuperuser
 
 # ---------------------------------------------------------------- quality ----
 
@@ -67,7 +87,7 @@ types: ## mypy, strict
 security: ## bandit
 	$(RUN_NODB) bandit -c pyproject.toml -r apps config
 
-test: ## Full suite with coverage (fails under 80%)
+test: ## Full suite with coverage (fails under 98%)
 	$(RUN) pytest --cov --cov-report=term-missing
 
 test-fast: ## Unit tests only, no database
@@ -90,17 +110,33 @@ reset: ## Destroy the database and rebuild it from scratch
 	$(RUN) python manage.py seed_roles
 
 # --------------------------------------------------------------- frontend ----
-# The frontend runs on the host rather than in a container: bind-mounting
-# node_modules on macOS is slow enough to matter, and Vite's dev server wants
-# direct filesystem events.
+# Two node_modules trees, deliberately:
+#
+#   container  runs the dev server. Linux binaries, its own named volume, so
+#              the whole app comes up with one command and a reviewer needs no
+#              Node installed.
+#   host       runs lint, typecheck, tests and the client generator. These are
+#              called constantly and in CI; a container round-trip per run is
+#              latency for no benefit.
+#
+# After changing package.json, update both: `make fe-install` and `make fe-deps`.
 
 FE := cd frontend &&
 
 fe-install: ## Install frontend dependencies
 	$(FE) npm ci
 
-fe-dev: ## Vite dev server (http://localhost:5173, proxies /api to Django)
+fe-dev: ## Vite dev server in the container, in the foreground
+	$(DC) up frontend
+
+fe-dev-host: ## Vite dev server on the host instead (needs Node 22+)
 	$(FE) npm run dev
+
+fe-deps: ## Reinstall the container's dependencies after a package.json change
+	$(DC) run --rm --no-deps frontend npm ci
+
+fe-shell: ## Shell inside the frontend container
+	$(DC) run --rm --no-deps frontend bash
 
 fe-test: ## Frontend tests with coverage
 	$(FE) npm run test:cov
@@ -115,10 +151,9 @@ api-client: schema ## Regenerate the OpenAPI contract AND the typed TS client
 	$(FE) npm run api:generate
 	@echo "Wrote frontend/src/api/schema.d.ts"
 
-dev: ## Backend in Docker plus the Vite dev server
-	$(DC) up -d web
-	@echo "Backend: http://localhost:8000   Admin: http://localhost:8000/admin/"
-	$(FE) npm run dev
+dev: ## The whole app in Docker, logs in the foreground (Ctrl+C to stop)
+	@$(MAKE) --no-print-directory urls
+	$(DC) up
 
 check-all: check fe-check ## Every gate, backend and frontend
 	@echo ""
