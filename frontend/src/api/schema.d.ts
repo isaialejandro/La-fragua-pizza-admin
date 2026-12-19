@@ -92,6 +92,26 @@ export interface paths {
     patch: operations["categories_partial_update"];
     trace?: never;
   };
+  "/api/v1/csrf/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Obtain a CSRF cookie
+     * @description Call once before the first unsafe request. Sets `csrftoken`; returns no body.
+     */
+    get: operations["csrf_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/ingredients/": {
     parameters: {
       query?: never;
@@ -1075,6 +1095,24 @@ export interface operations {
             } | null;
           };
         };
+      };
+    };
+  };
+  csrf_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Cookie set. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

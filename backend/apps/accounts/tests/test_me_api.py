@@ -152,3 +152,25 @@ class TestMethods:
         api.force_authenticate(user)
 
         assert api.delete(ME).status_code == 403
+
+
+class TestCsrfBootstrap:
+    """The SPA cannot log in without a CSRF cookie, and nothing else sets one.
+
+    Django only sends ``csrftoken`` from a view that asked for it. The login
+    POST is the SPA's first unsafe request, so without this endpoint there is
+    no token to echo back and the first thing a user does is a 403.
+    """
+
+    def test_sets_the_csrf_cookie(self, api: APIClient) -> None:
+        response = api.get("/api/v1/csrf/")
+
+        assert response.status_code == 204
+        assert "csrftoken" in response.cookies
+
+    def test_is_reachable_while_signed_out(self, api: APIClient) -> None:
+        """It has to be: it is what makes signing in possible."""
+        assert api.get("/api/v1/csrf/").status_code == 204
+
+    def test_does_not_leak_a_body(self, api: APIClient) -> None:
+        assert api.get("/api/v1/csrf/").content == b""

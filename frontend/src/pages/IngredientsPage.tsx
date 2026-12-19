@@ -19,6 +19,7 @@ import { Badge, Group, Pagination, Stack, Table, Text, Title } from "@mantine/co
 import type { BaseUnit, Ingredient } from "@/api/queries";
 import { useIngredients } from "@/api/queries";
 import { EmptyState, ErrorState, TableSkeleton } from "@/components/StateMessage";
+import { usePageParam } from "@/hooks/useSearchParam";
 import { formatDecimalString, formatMoney } from "@/lib/format";
 
 /** How the three base units read to a human. */
@@ -177,4 +178,17 @@ export function IngredientsPage({ page, onPageChange }: IngredientsPageProps) {
       ) : null}
     </Stack>
   );
+}
+
+/**
+ * The route-level wrapper.
+ *
+ * The page keeps taking `page`/`onPageChange` as props so it stays testable
+ * without a router; this binds them to the URL. When the list framework
+ * arrives the parameter moves to the router's typed search params and this
+ * wrapper is where that change lands.
+ */
+export function IngredientsRoutePage() {
+  const [page, setPage] = usePageParam();
+  return <IngredientsPage page={page} onPageChange={setPage} />;
 }

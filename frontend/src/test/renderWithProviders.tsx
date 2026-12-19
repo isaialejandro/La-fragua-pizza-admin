@@ -11,6 +11,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, type RenderOptions, type RenderResult } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 
+import { AuthProvider } from "@/auth/AuthProvider";
+import { I18nProvider } from "@/i18n/I18nProvider";
+import type { Locale } from "@/i18n/messages";
 import { theme } from "@/theme";
 
 export function createTestQueryClient(): QueryClient {
@@ -28,14 +31,18 @@ export function createTestQueryClient(): QueryClient {
 
 export function renderWithProviders(
   ui: ReactElement,
-  options?: Omit<RenderOptions, "wrapper"> & { queryClient?: QueryClient },
+  options?: Omit<RenderOptions, "wrapper"> & { queryClient?: QueryClient; locale?: Locale },
 ): RenderResult & { queryClient: QueryClient } {
   const queryClient = options?.queryClient ?? createTestQueryClient();
 
   function Wrapper({ children }: { children: ReactNode }) {
     return (
       <MantineProvider theme={theme} defaultColorScheme="light">
-        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        <QueryClientProvider client={queryClient}>
+          <I18nProvider initialLocale={options?.locale ?? "es"}>
+            <AuthProvider>{children}</AuthProvider>
+          </I18nProvider>
+        </QueryClientProvider>
       </MantineProvider>
     );
   }

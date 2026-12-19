@@ -7,7 +7,13 @@
  * field name becomes a build failure rather than `undefined` at runtime.
  */
 
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseMutationResult,
+  type UseQueryResult,
+} from "@tanstack/react-query";
 
 import { client, resolve, resolvePage, type PageMeta } from "./client";
 import { ApiError } from "./errors";
@@ -28,6 +34,8 @@ declare module "@tanstack/query-core" {
 }
 
 /** Row types, straight from the contract. */
+export type Me = components["schemas"]["Me"];
+export type MePatch = components["schemas"]["PatchedMeRequest"];
 export type Ingredient = components["schemas"]["Ingredient"];
 export type Category = components["schemas"]["Category"];
 export type PurchasePackage = components["schemas"]["PurchasePackage"];
@@ -44,6 +52,7 @@ export interface Page<T> {
 }
 
 export const queryKeys = {
+  me: () => ["me"] as const,
   ingredients: (params?: IngredientListParams) => ["ingredients", params ?? {}] as const,
   ingredient: (id: number) => ["ingredients", id] as const,
   categories: () => ["categories"] as const,
@@ -90,5 +99,36 @@ export function useCategories(): UseQueryResult<Page<Category>, ApiError> {
     queryKey: queryKeys.categories(),
     queryFn: () => resolvePage<Category>(client.GET("/api/v1/categories/", {})),
     retry: retryPolicy,
+  });
+}
+
+/**
+ * Who is signed in, and what they may do.
+ *
+ * Never retried: the answer to "am I signed in" is either yes or no, and
+ * retrying a 403 three times only delays the login screen. `staleTime` is
+ * Infinity because permissions do not change mid-session -- when they do, the
+ * server refuses the request and the error path handles it, which is the only
+ * trustworthy signal anyway.
+ */
+export function useMe(): UseQueryResult<Me, ApiError> {
+  return useQuery({
+    queryKey: queryKeys.me(),
+    queryFn: () => resolve<Me>(client.GET("/api/v1/me/", {})),
+    retry: false,
+    staleTime: Infinity,
+  });
+}
+
+/** Update your own profile: language and full name, nothing else. */
+export function useUpdateMe(): UseMutationResult<Me, ApiError, MePatch> {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (patch: MePatch) => resolve<Me>(client.PATCH("/api/v1/me/", { body: patch })),
+    // Write the server's answer straight into the cache rather than
+    // invalidating: the response IS the new state, so a refetch would be a
+    // second round trip to learn what we were just told.
+    onSuccess: (updated) => queryClient.setQueryData(queryKeys.me(), updated),
   });
 }

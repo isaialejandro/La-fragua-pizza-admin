@@ -185,9 +185,22 @@ ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 ACCOUNT_EMAIL_VERIFICATION = "optional"
 ACCOUNT_UNIQUE_EMAIL = True
 
+# This User has no `username` field -- email is the identifier. allauth has
+# to be told, or its default display name does `getattr(user, "username")`
+# and every successful login 500s on the way out. Found by the first real
+# login against a running stack; `apps/accounts/tests/test_login_flow.py`
+# now covers it.
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None
+ACCOUNT_USER_MODEL_EMAIL_FIELD = "email"
+
 # Session cookies, not JWT: HttpOnly beats a token in localStorage and
 # revocation is immediate (simplejwt was dropped, see plan section 2).
-HEADLESS_ONLY = False
+#
+# HEADLESS_ONLY: the SPA is the only client, so allauth's server-rendered
+# pages are not mounted. With it False, allauth reverses URL names like
+# `account_inactive` that do not exist here, and a deactivated user's login
+# attempt raises NoReverseMatch instead of being refused.
+HEADLESS_ONLY = True
 
 
 # ------------------------------------------------------------- i18n ----

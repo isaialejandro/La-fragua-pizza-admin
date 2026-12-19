@@ -1,77 +1,206 @@
-import { screen } from "@testing-library/react";
+/**
+ * The app end to end: routing, the session gate, the shell, and the two
+ * preferences in the header.
+ *
+ * These go through <App />, router and all, rather than rendering the shell
+ * directly. The bugs this slice exists to prevent -- a login screen flashing
+ * at a signed-in user, a nav link to a page they may not open, an empty table
+ * where a refusal belongs -- only appear once those pieces are assembled.
+ */
+
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
 
 import { renderWithProviders } from "@/test/renderWithProviders";
+import { API, makeMe, notAuthenticated, okJson, server } from "@/test/server";
 
 import { App } from "./App";
 
 describe("App", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/");
+    localStorage.clear();
   });
 
-  it("exposes semantic landmarks a screen reader can jump between", async () => {
-    renderWithProviders(<App />);
+  describe("when nobody is signed in", () => {
+    beforeEach(() => {
+      server.use(http.get(API.me, () => notAuthenticated()));
+    });
 
-    await screen.findByText("Harina 000");
+    it("shows the login screen", async () => {
+      renderWithProviders(<App />);
 
-    expect(screen.getByRole("banner")).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Navegación principal" })).toBeInTheDocument();
-    expect(screen.getByRole("main")).toBeInTheDocument();
+      expect(
+        await screen.findByRole("heading", { level: 1, name: "Iniciar sesión" }),
+      ).toBeInTheDocument();
+    });
+
+    it("does not render the shell navigation", async () => {
+      renderWithProviders(<App />);
+
+      await screen.findByRole("heading", { level: 1, name: "Iniciar sesión" });
+
+      expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    });
+
+    it("reports a rejected sign-in without saying which half was wrong", async () => {
+      server.use(
+        http.post(API.login, () =>
+          HttpResponse.json({ status: 401, errors: [{ code: "invalid" }] }, { status: 401 }),
+        ),
+      );
+      renderWithProviders(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Iniciar sesión" });
+
+      // Mantine appends " *" to a required field's label, so the accessible
+      // name is "Correo electrónico *" -- matched loosely rather than pinning
+      // the test to that detail.
+      await userEvent.type(screen.getByLabelText(/Correo electrónico/), "ana@lafragua.mx");
+      await userEvent.type(screen.getByLabelText(/Contraseña/), "wrong-password");
+      await userEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
+
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent("Correo o contraseña incorrectos.");
+    });
+
+    it("has no detectable accessibility violations", async () => {
+      const { container } = renderWithProviders(<App />);
+
+      await screen.findByRole("heading", { level: 1, name: "Iniciar sesión" });
+
+      expect(await axe(container)).toHaveNoViolations();
+    });
   });
 
-  it("renders the brand and the current section", async () => {
-    renderWithProviders(<App />);
+  describe("when a session exists", () => {
+    it("lands on the ingredients list rather than an empty dashboard", async () => {
+      renderWithProviders(<App />);
 
-    expect(screen.getByText("La Fragua")).toBeInTheDocument();
-    expect(
-      await screen.findByRole("heading", { level: 1, name: "Ingredientes" }),
-    ).toBeInTheDocument();
-  });
+      expect(await screen.findByText("Harina 000")).toBeInTheDocument();
+      expect(window.location.pathname).toBe("/catalog/ingredients");
+    });
 
-  it("marks the active nav link with aria-current", () => {
-    renderWithProviders(<App />);
+    it("exposes semantic landmarks a screen reader can jump between", async () => {
+      renderWithProviders(<App />);
 
-    const active = screen.getByRole("link", { name: "Ingredientes" });
+      await screen.findByText("Harina 000");
 
-    expect(active).toHaveAttribute("aria-current", "page");
-  });
+      expect(screen.getByRole("banner")).toBeInTheDocument();
+      expect(screen.getByRole("navigation", { name: "Navegación principal" })).toBeInTheDocument();
+      expect(screen.getByRole("main")).toBeInTheDocument();
+    });
 
-  it("declares a minimum touch target on every nav link", () => {
-    renderWithProviders(<App />);
+    it("puts a skip link first, for a keyboard user", async () => {
+      renderWithProviders(<App />);
+      await screen.findByText("Harina 000");
 
-    for (const name of ["Ingredientes", "Panel"]) {
-      const link = screen.getByRole("link", { name });
+      const skip = screen.getByRole("link", { name: "Saltar al contenido" });
+
+      expect(skip).toHaveAttribute("href", "#main");
+    });
+
+    it("hides a nav link the user has no permission to open", async () => {
+      server.use(http.get(API.me, () => okJson(makeMe({ permissions: [], roles: [] }))));
+      renderWithProviders(<App />);
+
+      await screen.findByRole("navigation", { name: "Navegación principal" });
+
+      expect(screen.queryByRole("link", { name: "Ingredientes" })).not.toBeInTheDocument();
+    });
+
+    it("marks the active nav link with aria-current", async () => {
+      renderWithProviders(<App />);
+
+      const link = await screen.findByRole("link", { name: "Ingredientes" });
+
+      await waitFor(() => expect(link).toHaveAttribute("aria-current", "page"));
+    });
+
+    it("declares a minimum touch target on the nav link", async () => {
+      renderWithProviders(<App />);
+
+      const link = await screen.findByRole("link", { name: "Ingredientes" });
+
       // jsdom does not resolve CSS custom properties, so a computed-style
-      // assertion here would pass against an empty string and prove nothing.
-      // This checks the declaration is present; the rendered 44px geometry
-      // needs a real browser, which belongs in a Playwright run.
+      // assertion would pass against an empty string and prove nothing. This
+      // checks the declaration is present; the rendered 44px geometry needs a
+      // real browser, which belongs in a Playwright run.
       expect(link.getAttribute("style")).toContain("min-height: var(--touch-min)");
-    }
+    });
+
+    it("renders an unknown address as a 404 inside the shell", async () => {
+      window.history.replaceState(null, "", "/catalog/nope");
+
+      renderWithProviders(<App />);
+
+      expect(
+        await screen.findByRole("heading", { level: 1, name: "Esta página no existe" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("navigation", { name: "Navegación principal" })).toBeInTheDocument();
+    });
+
+    it("has no detectable accessibility violations", async () => {
+      const { container } = renderWithProviders(<App />);
+
+      await screen.findByText("Harina 000");
+
+      expect(await axe(container)).toHaveNoViolations();
+    });
   });
 
-  it("renders the ingredients screen inside main", async () => {
-    renderWithProviders(<App />);
+  describe("preferences in the header", () => {
+    it("starts in the language stored on the user, not the browser's", async () => {
+      localStorage.setItem("lafragua.locale", "es");
+      server.use(http.get(API.me, () => okJson(makeMe({ language: "en" }))));
 
-    expect(await screen.findByText("Harina 000")).toBeInTheDocument();
-    expect(screen.getByRole("main")).toContainElement(screen.getByText("Harina 000"));
-  });
+      renderWithProviders(<App />);
 
-  it("reads the initial page from the URL", async () => {
-    window.history.replaceState(null, "", "/?page=2");
+      expect(await screen.findByRole("link", { name: "Ingredients" })).toBeInTheDocument();
+    });
 
-    renderWithProviders(<App />);
+    it("switches language instantly and saves it to the user", async () => {
+      let patched: unknown;
+      server.use(
+        http.patch(API.me, async ({ request }) => {
+          patched = await request.json();
+          return okJson(makeMe({ language: "en" }));
+        }),
+      );
+      renderWithProviders(<App />);
+      await screen.findByText("Harina 000");
 
-    await screen.findByText("Harina 000");
-    expect(window.location.search).toBe("?page=2");
-  });
+      await userEvent.click(screen.getByRole("radio", { name: "English" }));
 
-  it("has no detectable accessibility violations", async () => {
-    const { container } = renderWithProviders(<App />);
+      expect(await screen.findByRole("link", { name: "Ingredients" })).toBeInTheDocument();
+      await waitFor(() => expect(patched).toEqual({ language: "en" }));
+    });
 
-    await screen.findByText("Harina 000");
+    it("offers a theme toggle labelled with what it will do", async () => {
+      renderWithProviders(<App />);
+      await screen.findByText("Harina 000");
 
-    expect(await axe(container)).toHaveNoViolations();
+      const toggle = screen.getByRole("button", { name: "Cambiar a tema oscuro" });
+      await userEvent.click(toggle);
+
+      expect(
+        await screen.findByRole("button", { name: "Cambiar a tema claro" }),
+      ).toBeInTheDocument();
+    });
+
+    it("signs out and returns to the login screen", async () => {
+      renderWithProviders(<App />);
+      await screen.findByText("Harina 000");
+
+      await userEvent.click(screen.getByRole("button", { name: "Cuenta" }));
+      await userEvent.click(await screen.findByRole("menuitem", { name: "Cerrar sesión" }));
+
+      // The cache was cleared, so /me is asked again -- as nobody this time.
+      server.use(http.get(API.me, () => notAuthenticated()));
+
+      await waitFor(() => expect(window.location.pathname).toBe("/login"));
+    });
   });
 });

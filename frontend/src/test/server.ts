@@ -11,9 +11,13 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
-import type { Ingredient } from "@/api/queries";
+import type { Ingredient, Me } from "@/api/queries";
 
 export const API = {
+  me: "/api/v1/me/",
+  csrf: "/api/v1/csrf/",
+  login: "/_allauth/browser/v1/auth/login",
+  session: "/_allauth/browser/v1/auth/session",
   ingredients: "/api/v1/ingredients/",
   ingredient: "/api/v1/ingredients/:id/",
   categories: "/api/v1/categories/",
@@ -100,8 +104,37 @@ export function makeIngredient(overrides: Partial<Ingredient> = {}): Ingredient 
   };
 }
 
+/** A signed-in user, shaped exactly as the contract declares it. */
+export function makeMe(overrides: Partial<Me> = {}): Me {
+  return {
+    id: 1,
+    email: "ana@lafragua.mx",
+    full_name: "Ana Ruiz",
+    language: "es",
+    is_superuser: false,
+    roles: ["Gerente de Inventario"],
+    permissions: ["catalog.view_catalog"],
+    ...overrides,
+  };
+}
+
+/** The refusal the API returns to an anonymous caller. */
+export function notAuthenticated() {
+  return failJson(403, "not_authenticated", "Las credenciales de autenticación no se proveyeron.");
+}
+
 /** Defaults. Individual tests override with `server.use(...)`. */
 export const handlers = [
+  // Signed in by default. A test that wants the anonymous case says so, which
+  // keeps the common path short and the exceptional one explicit.
+  http.get(API.me, () => okJson(makeMe())),
+  http.patch(API.me, async ({ request }) => {
+    const patch = (await request.json()) as Partial<Me>;
+    return okJson(makeMe(patch));
+  }),
+  http.get(API.csrf, () => new HttpResponse(null, { status: 204 })),
+  http.post(API.login, () => HttpResponse.json({ status: 200 })),
+  http.delete(API.session, () => HttpResponse.json({ status: 401 }, { status: 401 })),
   http.get(API.ingredients, () =>
     okJson([makeIngredient()], { total: 1, page: 1, pages: 1, page_size: 50 }),
   ),

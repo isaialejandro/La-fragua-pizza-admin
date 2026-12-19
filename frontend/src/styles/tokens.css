@@ -1,56 +1,107 @@
 /* Design tokens.
  *
- * Direction: editorial-industrial. "La Fragua" is the forge, so the palette is
- * cold iron and hot ember rather than the usual restaurant-app red. Character
- * comes from scale contrast, weight and tabular numerals, not decoration.
+ * The palette is given, not derived (Slice 0.75). Travertine and basalt for
+ * surfaces, a Mediterranean mineral teal for actions, and olive / olive-oil /
+ * Calabrian chili for state. Every value below was measured against WCAG 2.2
+ * AA and the ratio is written next to it, because a contrast claim nobody can
+ * check is a contrast claim nobody maintains.
  *
- * Typography is a deliberate omission: no webfont is loaded. The shop runs on
- * a tablet with unreliable connectivity and the app must work offline from
- * Slice 5, so a font that may not arrive is a liability. The system UI stack
- * renders instantly and natively at every size; hierarchy is carried by scale,
- * weight and letter-spacing instead.
+ * Two rules hold the system together:
+ *
+ *   1. A component never holds a raw hex. It reads a semantic token --
+ *      `--surface`, `--text`, `--action`, `--state-*`. That is what makes the
+ *      dark theme a token file rather than an audit.
+ *   2. The three state colours pass as FILLS and fail as TEXT. Chips, bars,
+ *      dots and badges use `--state-*`; coloured words use `--state-*-text`,
+ *      which are separate darker variants that clear 4.5:1.
+ *
+ * Typography is deliberately unspecified: no webfont is loaded. The shop runs
+ * on a tablet with unreliable connectivity and the app must work offline from
+ * Slice 5, so a font that may not arrive is a liability. Hierarchy comes from
+ * scale, weight and letter-spacing. Numeric columns are tabular everywhere --
+ * a column of quantities read by scanning is unreadable with proportional
+ * figures.
  */
 
+:root,
+[data-mantine-color-scheme="light"] {
+  color-scheme: light;
+
+  /* ---- Surfaces ---- */
+  --canvas: #f5f7f6; /* cool travertine */
+  --surface: #e8ecea; /* frosted glass */
+  --surface-raised: #ffffff;
+  --surface-sunken: #dfe4e2;
+
+  /* ---- Ink ---- */
+  --text: #1e2424; /* basalt ink -- 14.6 on canvas, 13.2 on surface */
+  --text-muted: #606b6b; /* river pebble -- 5.1 on canvas, 4.6 on surface */
+
+  /* ---- Action ---- */
+  --action: #2f6f73; /* Mediterranean mineral -- 5.4 on canvas */
+  --action-hover: #255b5e;
+  --action-contrast: #f5f7f6; /* canvas on action -- 5.4 */
+  --action-wash: #dde9e9;
+
+  /* ---- State, as fills only ---- */
+  --state-ok: #568a6b; /* young olive leaf -- 3.7 on canvas: fill, never text */
+  --state-warn: #d69640; /* cold-pressed olive oil -- 2.4: fill, never alone */
+  --state-err: #c24e4e; /* Calabrian chili -- 4.3: fill, never text */
+
+  /* ---- State, as words ---- */
+  --state-ok-text: #4c795e; /* 4.64 on canvas */
+  --state-warn-text: #976420; /* 4.69 */
+  --state-err-text: #bf4646; /* 4.67 */
+
+  /* ---- Lines ---- */
+  /* 3:1 against both themes (4.07 light, 3.25 dark), so inputs, checkboxes
+     and anything whose boundary carries meaning keep one token. */
+  --border-interactive: #687472;
+  /* Decorative only. Exempt from 3:1 by WCAG, and kept quiet on purpose. */
+  --border: #dde3e1;
+
+  --shadow-raised: 0 1px 2px rgb(30 36 36 / 0.06), 0 2px 8px rgb(30 36 36 / 0.05);
+  --shadow-overlay: 0 8px 32px rgb(30 36 36 / 0.18);
+}
+
+/* Derived from the same hues, and reusing them across the boundary: the dark
+ * surface IS the light theme's ink, and the dark text IS its card colour. That
+ * is what makes the two themes read as one system instead of two palettes. */
+[data-mantine-color-scheme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #141918;
+  --surface: #1e2424; /* the light theme's Primary Ink */
+  --surface-raised: #27302f;
+  --surface-sunken: #0f1413;
+
+  --text: #e8ecea; /* the light theme's Surface Card -- 14.9 / 13.2 */
+  --text-muted: #7f8d8d; /* 5.2 / 4.6 */
+
+  --action: #40979c; /* 5.2 / 4.6 */
+  --action-hover: #55aeb3;
+  --action-contrast: #141918;
+  --action-wash: #1d3334;
+
+  --state-ok: #5d9574; /* 5.1 / 4.5 */
+  --state-warn: #d69640; /* unchanged -- 7.0 / 6.2, it already passes here */
+  --state-err: #cd6e6e; /* 5.1 / 4.5 */
+
+  /* In dark the state fills already clear 4.5:1, so the text variants are the
+     same colours. Kept as distinct tokens so components need no branching. */
+  --state-ok-text: #5d9574;
+  --state-warn-text: #d69640;
+  --state-err-text: #cd6e6e;
+
+  --border-interactive: #687472; /* 3.25 here */
+  --border: #2e3836;
+
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 2px 8px rgb(0 0 0 / 0.3);
+  --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.55);
+}
+
 :root {
-  /* ---- Iron: surfaces, coldest to warmest ---- */
-  --iron-950: oklch(17% 0.008 40);
-  --iron-900: oklch(23% 0.009 40);
-  --iron-800: oklch(31% 0.01 40);
-  --iron-700: oklch(42% 0.011 40);
-  --iron-500: oklch(58% 0.009 40);
-  --iron-300: oklch(76% 0.007 45);
-  --iron-200: oklch(87% 0.006 50);
-  --iron-100: oklch(94% 0.005 55);
-  --iron-50: oklch(97.5% 0.004 60);
-
-  /* ---- Ember: the accent, hot metal ---- */
-  --ember-700: oklch(43% 0.16 32);
-  --ember-600: oklch(52% 0.19 33);
-  --ember-500: oklch(60% 0.2 36);
-  --ember-400: oklch(70% 0.17 48);
-  --ember-100: oklch(93% 0.05 55);
-
-  /* ---- Brass: the secondary, for emphasis that is not an action ---- */
-  --brass-600: oklch(60% 0.11 80);
-  --brass-400: oklch(76% 0.11 85);
-  --brass-100: oklch(95% 0.04 90);
-
-  /* ---- Semantic, not decorative ---- */
-  --color-bg: var(--iron-50);
-  --color-surface: #fff;
-  --color-surface-sunken: var(--iron-100);
-  --color-border: var(--iron-200);
-  --color-border-strong: var(--iron-300);
-  --color-text: var(--iron-900);
-  --color-text-muted: var(--iron-700);
-  --color-text-faint: var(--iron-500);
-  --color-accent: var(--ember-600);
-  --color-accent-hover: var(--ember-700);
-  --color-accent-wash: var(--ember-100);
-  --color-danger: var(--ember-700);
-  --color-warning: var(--brass-600);
-
-  /* ---- Scale contrast is where the character lives ---- */
+  /* ---- Type scale ---- */
   --text-micro: 0.6875rem;
   --text-small: 0.8125rem;
   --text-body: 0.9375rem;
@@ -59,14 +110,12 @@
   --text-display: clamp(2.25rem, 1.6rem + 2.8vw, 3.5rem);
 
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  /* Tabular numerals: an inventory table is read by scanning a column of
-     figures, and proportional digits make that materially harder. */
   --font-numeric: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --tracking-tight: -0.021em;
   --tracking-wide: 0.08em;
 
-  /* ---- Rhythm: intentionally uneven, not uniform padding ---- */
+  /* ---- Rhythm ---- */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -82,13 +131,15 @@
   --radius-md: 6px;
   --radius-lg: 10px;
 
-  /* Layering, so surfaces read as stacked metal rather than flat cards. */
-  --shadow-raised: 0 1px 2px oklch(20% 0.01 40 / 0.07), 0 2px 8px oklch(20% 0.01 40 / 0.05);
-  --shadow-overlay: 0 8px 32px oklch(20% 0.01 40 / 0.16);
-
-  --duration-fast: 120ms;
-  --duration-normal: 220ms;
+  /* ---- Motion: enter unhurried, leave quickly ---- */
+  --duration-enter: 200ms;
+  --duration-exit: 140ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* ---- Breakpoints, for reference in media queries ---- */
+  --bp-tablet: 600px;
+  --bp-desktop: 1024px;
 }
 
 *,
@@ -104,15 +155,16 @@ html {
 
 body {
   margin: 0;
-  background: var(--color-bg);
-  color: var(--color-text);
+  background: var(--canvas);
+  color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--text-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Honour the OS setting rather than animating regardless. */
+/* Honour the OS setting rather than animating regardless. The row-highlight
+ * below is the deliberate exception: it is information, not decoration. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -126,7 +178,7 @@ body {
 
 /* A visible focus ring everywhere. Keyboard users are not an edge case. */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--action);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -149,4 +201,47 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* Skip link: the first thing in the tab order, visible only when focused. */
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: calc(-1 * var(--touch-min) - var(--space-4));
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  background: var(--surface-raised);
+  color: var(--text);
+  border: 1px solid var(--border-interactive);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: top var(--duration-enter) var(--ease-out);
+}
+
+.skip-link:focus {
+  top: var(--space-3);
+}
+
+/* A row that was just created or edited settles back over 600ms, so the list
+ * shows you what changed. Kept under prefers-reduced-motion on purpose. */
+@keyframes row-settle {
+  from {
+    background-color: var(--action-wash);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+.row-settle {
+  animation: row-settle 600ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-settle {
+    animation-duration: 600ms !important;
+  }
 }

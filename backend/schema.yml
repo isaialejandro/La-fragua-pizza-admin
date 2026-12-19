@@ -362,6 +362,19 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/csrf/:
+    get:
+      operationId: csrf_retrieve
+      description: Call once before the first unsafe request. Sets `csrftoken`; returns
+        no body.
+      summary: Obtain a CSRF cookie
+      tags:
+      - csrf
+      security:
+      - {}
+      responses:
+        '204':
+          description: Cookie set.
   /api/v1/ingredients/:
     get:
       operationId: ingredients_list

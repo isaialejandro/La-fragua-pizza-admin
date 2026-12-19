@@ -18,8 +18,12 @@ lint and client generator on the host — not to run the app.
 
 ```bash
 make setup        # .env, build, migrate, seed roles, start the whole stack
-make superuser    # create your admin account
+make superuser    # create your account
 ```
+
+Then open `http://localhost:5173/` and sign in with that account. The React
+app is where data is entered; Django admin is a superuser-only escape hatch
+(ADR-0010).
 
 `setup` leaves Postgres, Django and the Vite dev server running in the
 background, so after those two commands the app is already up. Later sessions:
@@ -29,7 +33,7 @@ Then:
 
 | URL | What |
 |---|---|
-| `http://localhost:5173/` | **The app.** Vite proxies `/api` to Django, so the session cookie stays same-origin. |
+| `http://localhost:5173/` | **The app.** Sign in here. Vite proxies `/api` to Django, so the session cookie stays same-origin. |
 | `http://localhost:8000/admin/` | Django admin — superuser-only emergency exit, not the back office (ADR-0010). Path set by `DJANGO_ADMIN_PATH`. |
 | `/api/v1/docs/` | Swagger UI (local only) |
 | `/api/v1/schema/` | The OpenAPI contract |
