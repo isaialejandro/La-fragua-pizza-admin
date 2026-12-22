@@ -6,7 +6,8 @@ wrong. If you are changing code, the companions are
 [DEV.md](DEV.md) (container workflow) and
 [frontend/README.md](frontend/README.md) (a spec per module).
 
-**What exists today:** signing in, the ingredient catalogue (read-only),
+**What exists today:** signing in, the ingredient and category catalogue
+(create, edit, delete, search, filter and sort),
 language and theme, and the account menu. Stock, recipes, batches and sales are
 later slices — they are not broken, they have not been built yet.
 
@@ -92,7 +93,7 @@ the navigation, and three controls on the right.
 | **Navigation** | One link per module you may see. | — |
 | **Language** (Español / English) | Switches the interface at once, no reload. | On your **user record**, so it follows you to another device |
 | **Theme** (☀ / ☾) | Light or dark. | In **this browser**, because it belongs to the screen you are looking at |
-| **Your name** | Your roles underneath, and **Sign out**. | — |
+| **Your name** | Your roles underneath, the **Django admin** link if your account may open it, and **Sign out**. | — |
 
 The two preferences are stored differently on purpose: a kitchen tablet is
 shared between people, so the language belongs to the person, while the
@@ -105,6 +106,12 @@ looking for English should not have to read Spanish to find it.
 that is your role, not a fault. It is courtesy rather than security: typing the
 URL by hand lands on the same refusal, because the server checks every request
 whatever the client chose to show.
+
+**The role line is a label, not a button.** Your role names are shown dimmed
+because they state what you are, and there is nothing to click. The *Django
+admin* item below them is a real link, and it appears only for an account the
+server says may open the admin — for everybody else it is not drawn at all,
+rather than drawn and disabled.
 
 **Sign out** clears everything the app had cached before sending you to the
 login screen — on a shared tablet the next person never sees a frame of your
@@ -132,7 +139,8 @@ data.
 | `/forgot-password` | Ask for a reset link. Public |
 | `/reset-password/<key>` | Set a new password, from the emailed link. Public, and good for 15 minutes |
 | `/` | Redirects to the ingredients list — there is no dashboard yet |
-| `/catalog/ingredients` | The catalogue, read-only. See below |
+| `/catalog/ingredients` | Ingredients: list, search, filter, sort, and the forms. See below |
+| `/catalog/categories` | The groups ingredients belong to. Same controls, fewer columns |
 | `/403` | You do not hold the permission |
 | anything else | 404, rendered **inside** the shell, so the navigation is still there to leave with |
 
@@ -159,10 +167,36 @@ Everything the kitchen buys and uses, one row each:
 | **Par** | The level you want to keep on hand |
 | **Min** | The level that should trigger a purchase |
 | **Unit cost** | The current cost of one base unit |
+| **Status** | Active, or retired from new use without losing its history |
+| **Packages** | Opens that ingredient's purchase presentations |
 
-Long lists are paginated, and the page number is part of the address — a link
-copied from the browser bar opens on the same page for whoever you send it to,
-and survives a reload.
+**The list controls live in the address.** The page number, the search box, the
+category and status filters and the sort column are all part of the URL — a link
+copied from the browser bar reopens exactly the view you were looking at, for
+whoever you send it to, and survives a reload. Clearing a filter takes it back
+out of the address rather than leaving it there set to "all".
+
+**Who sees the buttons.** *New*, *Edit* and *Delete* appear only for a role that
+holds the matching permission (`catalog.manage_products` for ingredients,
+`catalog.manage_categories` for categories). A role without it sees the data and
+no buttons at all, rather than buttons that refuse. The server refuses the write
+either way; hiding them only saves you the dead end.
+
+**Deleting.** You are asked first, and the row is named in the question. If
+something else already depends on the row — a recipe using an ingredient, an
+ingredient in a category — the server refuses and the reason is shown. Setting
+the row inactive is usually what you want instead: it stops new use and keeps
+the history.
+
+### Purchase presentations
+
+Each ingredient's *Packages* button opens the shapes you actually buy it in:
+"Costal 25 kg", "Caja 12 pzas". Each carries a size, the last price paid and the
+supplier, and the app shows the cost per base unit it works out from them.
+
+You type the size in a human unit — 25, kg — and the server converts it once.
+When you edit a package and leave the size blank, the size is simply left
+unchanged; the app will not guess what unit the stored number was in.
 
 **Base units, and why you rarely type them.** Everything is stored as grams,
 millilitres or countable units, and an ingredient's base unit cannot change once
@@ -176,11 +210,11 @@ never multiply by hand.
 
 The platform was built before the features. As of today:
 
-- **Nothing can be created or edited in the app.** The ingredients list is
-  read-only; adding an ingredient still means Django admin. The form framework
-  and the catalog retrofit are next.
-- **No search, filters, sort or saved views.** Pagination is the only list
-  control.
+- **Only the catalogue can be managed.** Ingredients, categories and purchase
+  presentations have their forms; inventory, recipes, production and sales have
+  no screens yet, and no backend either.
+- **No saved views.** Search, filters and sort live in the address, so a link is
+  the way to keep one.
 - **No settings screen.** Language is changed from the header; the business-day
   cutoff and day exclusions are admin-only.
 - **No second factor.** A deliberate deferral; TOTP on privileged roles is

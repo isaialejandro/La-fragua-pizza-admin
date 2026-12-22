@@ -8,8 +8,13 @@ import { API, failJson, makeIngredient, makeMe, okJson, server } from "@/test/se
 
 import { IngredientsPage } from "./IngredientsPage";
 
-function renderPage(page = 1) {
-  return renderWithProviders(<IngredientsPage page={page} onPageChange={vi.fn()} />);
+/** The URL state this screen reads, with everything at its default. */
+const DEFAULT_VIEW = { page: 1, search: "", category: "", status: "", ordering: "" };
+
+function renderPage(page = 1, onViewChange = vi.fn()) {
+  return renderWithProviders(
+    <IngredientsPage view={{ ...DEFAULT_VIEW, page }} onViewChange={onViewChange} />,
+  );
 }
 
 describe("IngredientsPage in English", () => {
@@ -22,7 +27,7 @@ describe("IngredientsPage in English", () => {
   // the assertion race that response.
   function renderInEnglish() {
     server.use(http.get(API.me, () => okJson(makeMe({ language: "en" }))));
-    return renderWithProviders(<IngredientsPage page={1} onPageChange={vi.fn()} />, {
+    return renderWithProviders(<IngredientsPage view={DEFAULT_VIEW} onViewChange={vi.fn()} />, {
       locale: "en",
     });
   }

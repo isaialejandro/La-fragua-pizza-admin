@@ -10,7 +10,8 @@ rootRoute                        Outlet, plus a notFoundComponent
 ├── /login                       public — LoginPage
 └── shellRoute (id: "shell")     RequireSession > AppShell
     ├── /                        redirect -> /catalog/ingredients
-    ├── /catalog/ingredients     IngredientsRoutePage
+    ├── /catalog/ingredients     IngredientsRoute
+    ├── /catalog/categories      CategoriesRoute
     ├── /403                     ForbiddenPage
     └── $                        NotFoundPage
 ```
@@ -96,10 +97,12 @@ rendered. Use `/403` when you need to send someone there explicitly.
 
 ## Known gaps
 
-- Search params are not yet typed by the router. `usePageParam` reads
-  `window.location.search` directly — see [state.md](state.md). When the list
-  framework lands, that moves to the router's typed search params, and
-  `IngredientsRoutePage` is where the change goes.
+- The two catalogue routes share one `validateListSearch`, which accepts
+  `page`, `search`, `category`, `status` and `ordering` and drops anything it
+  cannot read rather than passing it to the API. A default is written as the
+  absence of the parameter, so a cleared filter leaves the URL clean. Note that
+  the router parses a numeric value into a number, so a validator must accept
+  both `3` and `"3"`.
 - No route-level code splitting. The app is small enough that it costs
   nothing yet; `chunkSizeWarningLimit` is set to 600 to notice when it stops
   being true.

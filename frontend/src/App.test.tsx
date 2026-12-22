@@ -8,7 +8,7 @@
  * where a refusal belongs -- only appear once those pieces are assembled.
  */
 
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -296,6 +296,116 @@ describe("App", () => {
     });
   });
 
+  describe("the account menu", () => {
+    it("links to the Django admin when the server says this account may open it", async () => {
+      // The link is drawn from `admin_url`, which the server sends only to a
+      // staff account. The admin enforces that itself; this is the courtesy.
+      server.use(http.get(API.me, () => okJson(makeMe({ admin_url: "/admin/" }))));
+      renderWithProviders(<App />);
+      await screen.findByRole("navigation");
+
+      await userEvent.click(screen.getByRole("button", { name: "Cuenta" }));
+
+      const link = await screen.findByRole("menuitem", { name: /Panel de Django/ });
+      expect(link).toHaveAttribute("href", "/admin/");
+    });
+
+    it("draws no admin link at all for an account without it", async () => {
+      /** Not a disabled item: an action that cannot be used is not drawn. */
+      server.use(http.get(API.me, () => okJson(makeMe({ admin_url: null }))));
+      renderWithProviders(<App />);
+      await screen.findByRole("navigation");
+
+      await userEvent.click(screen.getByRole("button", { name: "Cuenta" }));
+
+      await screen.findByRole("menuitem", { name: "Cerrar sesión" });
+      expect(screen.queryByRole("menuitem", { name: /Panel de Django/ })).not.toBeInTheDocument();
+    });
+
+    it("shows the roles as a label rather than as something clickable", async () => {
+      server.use(
+        http.get(API.me, () => okJson(makeMe({ roles: ["Administrador"], admin_url: null }))),
+      );
+      renderWithProviders(<App />);
+      await screen.findByRole("navigation");
+
+      await userEvent.click(screen.getByRole("button", { name: "Cuenta" }));
+
+      expect(await screen.findByText("Administrador")).toBeInTheDocument();
+      expect(screen.queryByRole("menuitem", { name: "Administrador" })).not.toBeInTheDocument();
+    });
+  });
+
+  describe("the navigation", () => {
+    it("lists both catalogue screens for a user who may read the catalogue", async () => {
+      renderWithProviders(<App />);
+
+      const nav = await screen.findByRole("navigation");
+      expect(within(nav).getByRole("link", { name: "Ingredientes" })).toBeInTheDocument();
+      expect(within(nav).getByRole("link", { name: "Categorías" })).toBeInTheDocument();
+    });
+
+    it("lists neither for a user who may not", async () => {
+      server.use(http.get(API.me, () => okJson(makeMe({ permissions: [] }))));
+      renderWithProviders(<App />);
+
+      const nav = await screen.findByRole("navigation");
+      expect(within(nav).queryByRole("link")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("the list controls in the URL", () => {
+    function recordQuery(): URLSearchParams[] {
+      const seen: URLSearchParams[] = [];
+      server.use(
+        http.get(API.ingredients, ({ request }) => {
+          seen.push(new URL(request.url).searchParams);
+          return okJson([makeIngredient()], { total: 1, pages: 1 });
+        }),
+      );
+      return seen;
+    }
+
+    it("sends search, category, status and ordering from the URL", async () => {
+      const seen = recordQuery();
+      window.history.replaceState(
+        null,
+        "",
+        "/catalog/ingredients?search=harina&category=3&status=inactive&ordering=-current_unit_cost",
+      );
+
+      renderWithProviders(<App />);
+      await screen.findByText("Harina 000");
+
+      const query = seen[seen.length - 1];
+      expect(query?.get("search")).toBe("harina");
+      expect(query?.get("category")).toBe("3");
+      expect(query?.get("active")).toBe("false");
+      expect(query?.get("ordering")).toBe("-current_unit_cost");
+    });
+
+    it("drops a category that is not an id instead of asking the API for it", async () => {
+      /** A hand-edited URL should not produce a 400 the user cannot fix. */
+      const seen = recordQuery();
+      window.history.replaceState(null, "", "/catalog/ingredients?category=abc");
+
+      renderWithProviders(<App />);
+      await screen.findByText("Harina 000");
+
+      expect(seen[seen.length - 1]?.has("category")).toBe(false);
+    });
+
+    it("puts a sort into the URL when a column header is clicked", async () => {
+      recordQuery();
+      renderWithProviders(<App />);
+      await screen.findByText("Harina 000");
+
+      await userEvent.click(screen.getByRole("button", { name: "Ordenar por Costo / unidad" }));
+
+      await waitFor(() => expect(window.location.search).toContain("ordering=current_unit_cost"));
+    });
+  });
+
   describe("the page number in the URL", () => {
     // This lived in a hand-rolled usePageParam hook until the router took it
     // over. The behaviour it guaranteed has to survive the move.
@@ -320,6 +430,8 @@ describe("App", () => {
       expect(seen).toEqual(["3"]);
     });
 
+    // Page one travels as *no* parameter: it is the default, and a bare
+    // `/catalog/ingredients` should not become a longer URL meaning the same.
     it("falls back to the first page when the URL is nonsense", async () => {
       const seen = recordPages();
       window.history.replaceState(null, "", "/catalog/ingredients?page=abc");
@@ -327,7 +439,7 @@ describe("App", () => {
       renderWithProviders(<App />);
 
       await screen.findByText("Harina 000");
-      expect(seen).toEqual(["1"]);
+      expect(seen).toEqual([""]);
     });
 
     it("falls back to the first page for zero and negative numbers", async () => {
@@ -337,7 +449,7 @@ describe("App", () => {
       renderWithProviders(<App />);
 
       await screen.findByText("Harina 000");
-      expect(seen).toEqual(["1"]);
+      expect(seen).toEqual([""]);
     });
 
     it("writes the page to the URL when the operator turns the page", async () => {

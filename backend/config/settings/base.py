@@ -75,6 +75,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "corsheaders",
+    "django_filters",
     "allauth",
     "allauth.account",
     "allauth.headless",
@@ -298,6 +299,15 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_SCHEMA_CLASS": "apps.core.api.schema.EnvelopeAutoSchema",
     "DEFAULT_PAGINATION_CLASS": "apps.core.api.pagination.DefaultPagination",
+    # Declared once here rather than per viewset: every list endpoint gets the
+    # same three controls, and a viewset opts in by naming its
+    # `filterset_fields`, `search_fields` or `ordering_fields`. A viewset that
+    # names none is unfiltered, which is the safe default.
+    "DEFAULT_FILTER_BACKENDS": [
+        "django_filters.rest_framework.DjangoFilterBackend",
+        "rest_framework.filters.SearchFilter",
+        "rest_framework.filters.OrderingFilter",
+    ],
     "PAGE_SIZE": 50,
     "EXCEPTION_HANDLER": "apps.core.api.exceptions.exception_handler",
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],

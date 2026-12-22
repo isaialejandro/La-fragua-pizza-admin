@@ -1,9 +1,17 @@
 /**
- * The signed-in user, and the way out.
+ * The signed-in user, their roles, the admin door if it is theirs, and the way
+ * out.
  *
- * Shows the name rather than the email where there is one: a shared tablet in
- * a kitchen is read at arm's length, and "Ana Ruiz" is legible where an email
- * address is not.
+ * Shows the name rather than the username where there is one: a shared tablet
+ * in a kitchen is read at arm's length, and "Ana Ruiz" is legible where a
+ * login is not.
+ *
+ * The roles line is a `Menu.Label` -- dimmed and unclickable, because it is a
+ * statement and not an action. The Django admin link underneath it *is* an
+ * action, and it appears only when the server said this account may open the
+ * admin (`admin_url`, null for everybody else). It is a real link to a real
+ * path rather than a disabled item: an item that cannot be used should not be
+ * drawn at all (ADR-0010).
  */
 
 import { Button, Menu, Text } from "@mantine/core";
@@ -41,6 +49,18 @@ export function UserMenu({ onSignedOut }: { onSignedOut: () => void }) {
           </Text>
         </Menu.Label>
         <Menu.Divider />
+        {me.admin_url ? (
+          <Menu.Item
+            component="a"
+            href={me.admin_url}
+            // A full page load on purpose: the Django admin is a separate
+            // application served by Django, not a route in this router.
+            target="_blank"
+            rel="noopener"
+          >
+            {t("user.adminSite")}
+          </Menu.Item>
+        ) : null}
         <Menu.Item
           onClick={() => {
             // Fire and forget is wrong here: if the request fails the session

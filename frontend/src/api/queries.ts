@@ -45,6 +45,10 @@ export type BaseUnit = components["schemas"]["BaseUnitEnum"];
 export type IngredientListParams = NonNullable<
   operations["ingredients_list"]["parameters"]["query"]
 >;
+export type CategoryListParams = NonNullable<operations["categories_list"]["parameters"]["query"]>;
+export type PackageListParams = NonNullable<
+  operations["purchase_packages_list"]["parameters"]["query"]
+>;
 
 export interface Page<T> {
   rows: T[];
@@ -55,7 +59,8 @@ export const queryKeys = {
   me: () => ["me"] as const,
   ingredients: (params?: IngredientListParams) => ["ingredients", params ?? {}] as const,
   ingredient: (id: number) => ["ingredients", id] as const,
-  categories: () => ["categories"] as const,
+  categories: (params?: CategoryListParams) => ["categories", params ?? {}] as const,
+  packages: (params?: PackageListParams) => ["purchase-packages", params ?? {}] as const,
 } as const;
 
 /**
@@ -92,10 +97,39 @@ export function useIngredient(id: number): UseQueryResult<Ingredient, ApiError> 
   });
 }
 
-export function useCategories(): UseQueryResult<Page<Category>, ApiError> {
+export function useCategories(
+  params?: CategoryListParams,
+): UseQueryResult<Page<Category>, ApiError> {
   return useQuery({
-    queryKey: queryKeys.categories(),
-    queryFn: () => resolvePage<Category>(client.GET("/api/v1/categories/", {})),
+    queryKey: queryKeys.categories(params),
+    queryFn: () =>
+      resolvePage<Category>(client.GET("/api/v1/categories/", { params: { query: params ?? {} } })),
+    // Categories are a short, slow-moving list that every ingredient form
+    // needs for its picker. Keeping it fresh for a minute stops a modal from
+    // refetching it on every open.
+    staleTime: 60_000,
+  });
+}
+
+/**
+ * The packages of one ingredient.
+ *
+ * `enabled` rather than a conditional hook: the packages drawer mounts before
+ * an ingredient is chosen, and calling the endpoint with no filter would fetch
+ * every package in the catalogue to show one ingredient's three.
+ */
+export function usePackages(
+  ingredientId?: number,
+): UseQueryResult<Page<PurchasePackage>, ApiError> {
+  const params = { ingredient: ingredientId } as PackageListParams;
+
+  return useQuery({
+    queryKey: queryKeys.packages(params),
+    queryFn: () =>
+      resolvePage<PurchasePackage>(
+        client.GET("/api/v1/purchase-packages/", { params: { query: params } }),
+      ),
+    enabled: ingredientId !== undefined,
   });
 }
 

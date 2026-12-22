@@ -25,8 +25,9 @@ import { ForgotPasswordPage } from "@/auth/ForgotPasswordPage";
 import { LoginPage } from "@/auth/LoginPage";
 import { RequireSession } from "@/auth/RequireSession";
 import { ResetPasswordPage } from "@/auth/ResetPasswordPage";
+import { CategoriesPage } from "@/pages/catalog/CategoriesPage";
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
-import { IngredientsPage } from "@/pages/IngredientsPage";
+import { IngredientsPage, type IngredientsView } from "@/pages/IngredientsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { AppShell } from "@/shell/AppShell";
 
@@ -100,35 +101,111 @@ const indexRoute = createRoute({
 });
 
 /**
- * The page number lives in the URL, so a page is linkable and the back button
- * steps through pages.
+ * Every list control lives in the URL, so a filtered, sorted view is linkable
+ * and survives a reload.
  *
- * Page 1 is written as no parameter at all rather than `?page=1`: it is the
- * default, and a bare `/catalog/ingredients` should not redirect to a longer
- * URL that means the same thing. Anything unparseable or out of range falls
- * back to the default instead of throwing -- a hand-edited URL should not
- * blank the screen.
+ * A default is written as no parameter at all rather than spelled out: page 1
+ * is `?` not `?page=1`, and a bare `/catalog/ingredients` should not redirect
+ * to a longer URL that means the same thing. Anything unparseable falls back
+ * to the default instead of throwing -- a hand-edited URL should not blank
+ * the screen.
+ *
+ * Shared by both catalogue lists, because "what the URL may carry" is one
+ * rule, not one per screen.
  */
-function validatePage(search: Record<string, unknown>): { page?: number } {
-  const parsed = Number(search.page);
-  // `page: undefined`, not an empty object: a route's search is merged with
-  // what it inherits from its ancestors, so omitting the key leaves the raw
-  // `?page=abc` from the URL in place instead of replacing it.
-  return { page: Number.isInteger(parsed) && parsed > 1 ? parsed : undefined };
+interface ListSearch {
+  page?: number;
+  search?: string;
+  category?: string;
+  status?: string;
+  ordering?: string;
+}
+
+/** `undefined`, never an empty object: a route's search is merged with what it
+ * inherits, so omitting a key leaves the raw `?page=abc` in place instead of
+ * replacing it. */
+function validateListSearch(raw: Record<string, unknown>): ListSearch {
+  const page = Number(raw.page);
+  const text = (value: unknown): string | undefined => {
+    const asString = typeof value === "string" ? value.trim() : "";
+    return asString === "" ? undefined : asString;
+  };
+  const status = text(raw.status);
+
+  return {
+    page: Number.isInteger(page) && page > 1 ? page : undefined,
+    search: text(raw.search),
+    // A category is an id. A hand-typed `?category=abc` is dropped rather than
+    // sent on to the API, which would answer 400 for something the user cannot
+    // see or fix.
+    // The router parses `?category=3` into a number, so both forms arrive.
+    category: /^\d+$/.test(
+      typeof raw.category === "number" ? String(raw.category) : (text(raw.category) ?? ""),
+    )
+      ? String(raw.category)
+      : undefined,
+    status: status === "active" || status === "inactive" ? status : undefined,
+    ordering: text(raw.ordering),
+  };
+}
+
+/** The URL's optional keys, widened into the shape a page component wants. */
+function toView(search: ListSearch): IngredientsView {
+  return {
+    page: search.page ?? 1,
+    search: search.search ?? "",
+    category: search.category ?? "",
+    status: search.status ?? "",
+    ordering: search.ordering ?? "",
+  };
+}
+
+/** Blank back to `undefined`, so a cleared filter leaves the URL clean. */
+function toSearch(view: IngredientsView): ListSearch {
+  return {
+    page: view.page > 1 ? view.page : undefined,
+    search: view.search === "" ? undefined : view.search,
+    category: view.category === "" ? undefined : view.category,
+    status: view.status === "" ? undefined : view.status,
+    ordering: view.ordering === "" ? undefined : view.ordering,
+  };
 }
 
 const ingredientsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/catalog/ingredients",
-  validateSearch: validatePage,
+  validateSearch: validateListSearch,
   component: function IngredientsRoute() {
-    const { page } = ingredientsRoute.useSearch();
+    const search = ingredientsRoute.useSearch();
     const navigate = ingredientsRoute.useNavigate();
+    const view = toView(search);
 
     return (
       <IngredientsPage
-        page={page ?? 1}
-        onPageChange={(next) => void navigate({ search: { page: next > 1 ? next : undefined } })}
+        view={view}
+        onViewChange={(next) => void navigate({ search: toSearch({ ...view, ...next }) })}
+      />
+    );
+  },
+});
+
+const categoriesRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/catalog/categories",
+  validateSearch: validateListSearch,
+  component: function CategoriesRoute() {
+    const search = categoriesRoute.useSearch();
+    const navigate = categoriesRoute.useNavigate();
+    const view = toView(search);
+
+    return (
+      <CategoriesPage
+        page={view.page}
+        search={view.search}
+        onPageChange={(page) => void navigate({ search: toSearch({ ...view, page }) })}
+        onSearchChange={(text) =>
+          void navigate({ search: toSearch({ ...view, search: text, page: 1 }) })
+        }
       />
     );
   },
@@ -150,7 +227,13 @@ export const routeTree = rootRoute.addChildren([
   loginRoute,
   forgotPasswordRoute,
   resetPasswordRoute,
-  shellRoute.addChildren([indexRoute, ingredientsRoute, forbiddenRoute, notFoundRoute]),
+  shellRoute.addChildren([
+    indexRoute,
+    ingredientsRoute,
+    categoriesRoute,
+    forbiddenRoute,
+    notFoundRoute,
+  ]),
 ]);
 
 export function createAppRouter(): Router<typeof routeTree, "never", boolean> {

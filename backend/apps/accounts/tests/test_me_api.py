@@ -96,6 +96,55 @@ class TestPermissions:
         assert permissions == sorted(permissions)
 
 
+class TestAdminLink:
+    """Who is told where the Django admin lives, and who is not.
+
+    The admin enforces `is_staff` itself; this field only decides whether the
+    app draws a link. It is null for everyone else because the path is
+    configurable, and telling every signed-in user where it is tells them where
+    to point a password guesser (ADR-0010).
+    """
+
+    def test_a_superuser_is_told_where_the_admin_is(self, api: APIClient, user: User) -> None:
+        user.is_staff = True
+        user.is_superuser = True
+        user.save(update_fields=["is_staff", "is_superuser"])
+        api.force_authenticate(user)
+
+        assert api.get(ME).json()["data"]["admin_url"] == "/admin/"
+
+    def test_an_ordinary_user_is_not(self, api: APIClient, user: User) -> None:
+        api.force_authenticate(user)
+
+        assert api.get(ME).json()["data"]["admin_url"] is None
+
+    def test_a_role_alone_does_not_open_the_admin(
+        self, api: APIClient, user: User, role: Callable[[str, list[str]], Group]
+    ) -> None:
+        """Administrador is a bundle of app permissions, not admin-site access."""
+        user.groups.add(role("Administrador", ["accounts.manage_users"]))
+        api.force_authenticate(User.objects.get(pk=user.pk))
+
+        assert api.get(ME).json()["data"]["admin_url"] is None
+
+    def test_a_deactivated_staff_user_is_not(self, api: APIClient, user: User) -> None:
+        user.is_staff = True
+        user.is_active = False
+        user.save(update_fields=["is_staff", "is_active"])
+        api.force_authenticate(user)
+
+        assert api.get(ME).json()["data"]["admin_url"] is None
+
+    def test_it_cannot_be_granted_by_patching_yourself(self, api: APIClient, user: User) -> None:
+        api.force_authenticate(user)
+
+        api.patch(ME, {"admin_url": "/admin/", "is_superuser": True}, format="json")
+
+        user.refresh_from_db()
+        assert user.is_superuser is False
+        assert api.get(ME).json()["data"]["admin_url"] is None
+
+
 class TestLanguage:
     def test_defaults_to_spanish(self, api: APIClient, user: User) -> None:
         api.force_authenticate(user)

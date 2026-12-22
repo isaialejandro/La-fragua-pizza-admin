@@ -33,6 +33,7 @@ interface NavItem {
 /** One canonical, untranslated route set: labels translate, paths do not. */
 const NAV: readonly NavItem[] = [
   { to: "/catalog/ingredients", labelKey: "nav.ingredients", permission: "catalog.view_catalog" },
+  { to: "/catalog/categories", labelKey: "nav.categories", permission: "catalog.view_catalog" },
 ];
 
 function NavLink({ item }: { item: NavItem }) {

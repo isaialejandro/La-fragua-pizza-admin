@@ -528,6 +528,7 @@ export interface components {
       readonly is_superuser: boolean;
       readonly roles: string[];
       readonly permissions: string[];
+      readonly admin_url: string | null;
     };
     PaginatedCategoryList: {
       /** @example true */
@@ -875,10 +876,15 @@ export interface operations {
   categories_list: {
     parameters: {
       query?: {
+        active?: boolean;
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
         /** @description Un número de página dentro del conjunto de resultados paginado. */
         page?: number;
         /** @description Número de resultados a devolver por página. */
         page_size?: number;
+        /** @description Un término de búsqueda. */
+        search?: string;
       };
       header?: never;
       path?: never;
@@ -1125,10 +1131,26 @@ export interface operations {
   ingredients_list: {
     parameters: {
       query?: {
+        active?: boolean;
+        /**
+         * @description Immutable once any stock movement references this ingredient.
+         *
+         *     * `g` - g
+         *     * `ml` - ml
+         *     * `each` - each
+         */
+        base_unit?: "each" | "g" | "ml";
+        category?: number;
+        is_produced?: boolean;
+        is_tracked?: boolean;
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
         /** @description Un número de página dentro del conjunto de resultados paginado. */
         page?: number;
         /** @description Número de resultados a devolver por página. */
         page_size?: number;
+        /** @description Un término de búsqueda. */
+        search?: string;
       };
       header?: never;
       path?: never;
@@ -1443,10 +1465,16 @@ export interface operations {
   purchase_packages_list: {
     parameters: {
       query?: {
+        active?: boolean;
+        ingredient?: number;
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
         /** @description Un número de página dentro del conjunto de resultados paginado. */
         page?: number;
         /** @description Número de resultados a devolver por página. */
         page_size?: number;
+        /** @description Un término de búsqueda. */
+        search?: string;
       };
       header?: never;
       path?: never;

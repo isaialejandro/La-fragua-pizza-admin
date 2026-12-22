@@ -26,23 +26,26 @@ anything refetches.
 A view an operator can send to someone else, or reload without losing, is a
 view whose state is in the address bar.
 
-`usePageParam` subscribes to the URL with `useSyncExternalStore` rather than
-mirroring it into component state — mirroring breaks the moment the back
-button is used:
+The router owns that state. Each catalogue route declares a `validateSearch`,
+and the page component receives the whole view as props and reports changes
+back through one `onViewChange` callback:
 
-```ts
-const [page, setPage] = usePageParam();   // defaults to 1
+```tsx
+<IngredientsPage view={view} onViewChange={(next) => navigate({ search: … })} />
 ```
 
-- Anything unparseable or out of range falls back to the default rather than
-  throwing. A hand-edited URL should not crash the screen.
-- `page=1` is removed from the query string, not written as `?page=1`.
-- Writes use `pushState` so Back steps through pages, then dispatch
-  `popstate` by hand, because `pushState` alone notifies no listeners.
+- Anything unparseable falls back to the default rather than throwing. A
+  hand-edited URL should not crash the screen, and a bad `?category=abc` is
+  dropped rather than forwarded to the API as a guaranteed 400.
+- A default is the **absence** of the parameter: page one is `?`, not `?page=1`,
+  and clearing a filter removes its key instead of writing `all`.
+- The search box debounces 300 ms before it writes, so typing does not push a
+  history entry per keystroke, and it follows the URL when the value changes
+  from outside (Back, or *Clear filters*) by adjusting state during render
+  rather than in an effect.
 
-> This hook is a **seam**, written when there was no router. When the list
-> framework lands it is replaced by the router's typed search params, and
-> `IngredientsRoutePage` is the only place that has to change.
+> This replaced a hand-rolled `usePageParam` hook written before the router
+> existed.
 
 ## Decimal strings, never numbers
 

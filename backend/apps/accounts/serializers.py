@@ -6,6 +6,8 @@ the two fields that user is allowed to change about themselves.
 
 from __future__ import annotations
 
+from django.urls import reverse
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.accounts.models import User
@@ -25,6 +27,7 @@ class MeSerializer(serializers.ModelSerializer[User]):
 
     roles = serializers.SerializerMethodField()
     permissions = serializers.SerializerMethodField()
+    admin_url = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -37,13 +40,14 @@ class MeSerializer(serializers.ModelSerializer[User]):
             "is_superuser",
             "roles",
             "permissions",
+            "admin_url",
         ]
         # Everything a user must not grant themselves. `username` is the
         # login identifier and `email` the recovery channel; changing either
         # is an account operation for someone with `accounts.manage_users`,
         # not a profile edit. Letting a user move their own recovery address
         # would turn one stolen session into a permanent takeover.
-        read_only_fields = ["id", "username", "email", "is_superuser"]
+        read_only_fields = ["id", "username", "email", "is_superuser", "admin_url"]
 
     def get_roles(self, obj: User) -> list[str]:
         # Sorted: Group declares no ordering, and an unstable list makes the
@@ -52,3 +56,17 @@ class MeSerializer(serializers.ModelSerializer[User]):
 
     def get_permissions(self, obj: User) -> list[str]:
         return sorted(obj.get_all_permissions())
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_admin_url(self, obj: User) -> str | None:
+        """Where the Django admin lives, for the few who may open it.
+
+        Null for everyone else, and deliberately not a constant in the client:
+        the path is configurable (``DJANGO_ADMIN_PATH``) and telling every
+        signed-in user where it is tells them where to point a password
+        guesser. The admin enforces ``is_staff`` itself -- this only decides
+        whether the app draws a link to it (ADR-0010).
+        """
+        if not (obj.is_staff and obj.is_active):
+            return None
+        return reverse("admin:index")

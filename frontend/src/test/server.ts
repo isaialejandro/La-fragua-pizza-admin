@@ -11,7 +11,7 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
-import type { Ingredient, Me } from "@/api/queries";
+import type { Category, Ingredient, Me, PurchasePackage } from "@/api/queries";
 
 export const API = {
   me: "/api/v1/me/",
@@ -23,7 +23,9 @@ export const API = {
   ingredients: "/api/v1/ingredients/",
   ingredient: "/api/v1/ingredients/:id/",
   categories: "/api/v1/categories/",
+  category: "/api/v1/categories/:id/",
   purchasePackages: "/api/v1/purchase-packages/",
+  purchasePackage: "/api/v1/purchase-packages/:id/",
 } as const;
 
 export type PageMetaInit = {
@@ -106,6 +108,33 @@ export function makeIngredient(overrides: Partial<Ingredient> = {}): Ingredient 
   };
 }
 
+export function makeCategory(overrides: Partial<Category> = {}): Category {
+  return {
+    id: 3,
+    name: "Lacteos",
+    name_es: "Lacteos",
+    name_en: null,
+    slug: "lacteos",
+    sort_order: 100,
+    active: true,
+    ...overrides,
+  };
+}
+
+export function makePackage(overrides: Partial<PurchasePackage> = {}): PurchasePackage {
+  return {
+    id: 7,
+    ingredient: 1,
+    label: "Costal 25 kg",
+    qty_in_base: "25000.000",
+    last_price: "700.0000",
+    supplier_name: "Costco",
+    active: true,
+    unit_cost_base: "0.0280",
+    ...overrides,
+  };
+}
+
 /** A signed-in user, shaped exactly as the contract declares it. */
 export function makeMe(overrides: Partial<Me> = {}): Me {
   return {
@@ -116,6 +145,7 @@ export function makeMe(overrides: Partial<Me> = {}): Me {
     language: "es",
     is_superuser: false,
     roles: ["Gerente de Inventario"],
+    admin_url: null,
     permissions: ["catalog.view_catalog"],
     ...overrides,
   };

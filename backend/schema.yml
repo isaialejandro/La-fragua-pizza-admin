@@ -17,6 +17,16 @@ paths:
         TypeScript client's response type uniform.
       summary: List categories
       parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
       - name: page
         required: false
         in: query
@@ -29,6 +39,12 @@ paths:
         description: Número de resultados a devolver por página.
         schema:
           type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
       tags:
       - categories
       security:
@@ -388,6 +404,42 @@ paths:
         TypeScript client's response type uniform.
       summary: List ingredients
       parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+      - in: query
+        name: base_unit
+        schema:
+          type: string
+          enum:
+          - each
+          - g
+          - ml
+        description: |-
+          Immutable once any stock movement references this ingredient.
+
+          * `g` - g
+          * `ml` - ml
+          * `each` - each
+      - in: query
+        name: category
+        schema:
+          type: integer
+      - in: query
+        name: is_produced
+        schema:
+          type: boolean
+      - in: query
+        name: is_tracked
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
       - name: page
         required: false
         in: query
@@ -400,6 +452,12 @@ paths:
         description: Número de resultados a devolver por página.
         schema:
           type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
       tags:
       - ingredients
       security:
@@ -872,6 +930,20 @@ paths:
         TypeScript client's response type uniform.
       summary: List purchase packages
       parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+      - in: query
+        name: ingredient
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
       - name: page
         required: false
         in: query
@@ -884,6 +956,12 @@ paths:
         description: Número de resultados a devolver por página.
         schema:
           type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
       tags:
       - purchase-packages
       security:
@@ -1556,7 +1634,12 @@ components:
           items:
             type: string
           readOnly: true
+        admin_url:
+          type: string
+          nullable: true
+          readOnly: true
       required:
+      - admin_url
       - email
       - id
       - is_superuser
