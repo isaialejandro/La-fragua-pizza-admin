@@ -13,10 +13,23 @@
 
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 
+import { ApiError } from "@/api/errors";
 import { useMe, useUpdateMe } from "@/api/queries";
 import { useI18n } from "@/i18n/context";
 import { isLocale, type Locale } from "@/i18n/messages";
 import { AuthContext, type AuthValue } from "./context";
+
+/**
+ * True when `/me` failed for a reason that says nothing about the session.
+ *
+ * Status 0 is a transport failure -- offline, DNS, connection reset -- and 5xx
+ * is the server breaking. Neither means "you are not signed in". A 401 or 403
+ * does, and falls through to `anonymous`.
+ */
+function isUnreachable(error: unknown): boolean {
+  if (!(error instanceof ApiError)) return error != null;
+  return error.status === 0 || error.status >= 500;
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const query = useMe();
@@ -40,11 +53,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLocale(serverLanguage);
   }, [serverLanguage, setLocale]);
 
+  // `mutate` and `refetch`, not the objects holding them: useMutation and
+  // useQuery return a fresh result object every render, so depending on those
+  // made this useMemo recompute every time and hand each consumer a new value.
+  const changeLanguage = updateMe.mutate;
+  const refetch = query.refetch;
+
   const value = useMemo<AuthValue>(() => {
     const granted = new Set(me?.permissions ?? []);
 
     return {
-      status: query.isPending ? "loading" : me ? "authenticated" : "anonymous",
+      status: query.isPending
+        ? "loading"
+        : me
+          ? "authenticated"
+          : isUnreachable(query.error)
+            ? "unreachable"
+            : "anonymous",
+      error: query.error,
+      retry: () => void refetch(),
       me,
       // No special case for is_superuser: the server already expands a
       // superuser's permissions into this list, so one code path covers both
@@ -53,10 +80,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLanguage: (next: Locale) => {
         setLocale(next);
         applied.current = next;
-        if (me) updateMe.mutate({ language: next });
+        if (me) changeLanguage({ language: next });
       },
     };
-  }, [me, query.isPending, setLocale, updateMe]);
+  }, [me, query.isPending, query.error, setLocale, changeLanguage, refetch]);
 
   return <AuthContext value={value}>{children}</AuthContext>;
 }

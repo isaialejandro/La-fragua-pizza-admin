@@ -14,16 +14,17 @@ import type { ReactElement, ReactNode } from "react";
 import { AuthProvider } from "@/auth/AuthProvider";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import type { Locale } from "@/i18n/messages";
+import { retryPolicy } from "@/api/queries";
 import { theme } from "@/theme";
 
 export function createTestQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
-      // `retry: false` here would be overridden anyway: each hook sets its own
-      // retry policy, which is part of what the tests check. So retries stay
-      // enabled and the backoff delay is zeroed instead -- the policy is
-      // exercised, without seconds of wall-clock per retryable failure.
-      queries: { retryDelay: 0, gcTime: 0, staleTime: 0 },
+      // The app's own retry policy, not `retry: false`: whether a given
+      // failure is retried is part of what the tests check. The backoff delay
+      // is zeroed instead, so the policy is exercised without seconds of
+      // wall-clock per retryable failure.
+      queries: { retry: retryPolicy, retryDelay: 0, gcTime: 0, staleTime: 0 },
       mutations: { retry: false },
     },
   });

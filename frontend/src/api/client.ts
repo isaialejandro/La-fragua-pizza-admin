@@ -89,14 +89,16 @@ export interface PageMeta {
   previous?: string | null;
 }
 
-export async function resolve<T>(promise: Promise<FetchResult>): Promise<T> {
-  let result: FetchResult;
-
+/**
+ * Await the call, turning a transport failure into an {@link ApiError}.
+ *
+ * Offline, DNS failure, connection reset: never reached the server. Status 0
+ * distinguishes that from anything the server actually said.
+ */
+async function settle(promise: Promise<FetchResult>): Promise<FetchResult> {
   try {
-    result = await promise;
+    return await promise;
   } catch (cause) {
-    // Offline, DNS failure, connection reset: never reached the server. Status
-    // 0 distinguishes this from anything the server actually said.
     throw new ApiError({
       code: ErrorCode.internalError,
       message: "No se pudo conectar con el servidor. Revisa la conexión.",
@@ -104,8 +106,10 @@ export async function resolve<T>(promise: Promise<FetchResult>): Promise<T> {
       cause,
     });
   }
+}
 
-  const { data, error, response } = result;
+export async function resolve<T>(promise: Promise<FetchResult>): Promise<T> {
+  const { data, error, response } = await settle(promise);
   const correlationId = response.headers.get(CORRELATION_HEADER) ?? undefined;
 
   // A non-2xx: the body is the error envelope, which unwrap turns into a throw.
@@ -129,18 +133,7 @@ export async function resolve<T>(promise: Promise<FetchResult>): Promise<T> {
 export async function resolvePage<T>(
   promise: Promise<FetchResult>,
 ): Promise<{ rows: T[]; meta: PageMeta }> {
-  let settled: FetchResult;
-
-  try {
-    settled = await promise;
-  } catch (cause) {
-    throw new ApiError({
-      code: ErrorCode.internalError,
-      message: "No se pudo conectar con el servidor. Revisa la conexión.",
-      status: 0,
-      cause,
-    });
-  }
+  const settled = await settle(promise);
 
   const correlationId = settled.response.headers.get(CORRELATION_HEADER) ?? undefined;
   const body = settled.error ?? settled.data;

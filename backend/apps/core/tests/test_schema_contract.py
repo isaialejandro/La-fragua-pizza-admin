@@ -118,9 +118,9 @@ class TestContractMatchesRuntime:
         actual = api.get(f"/api/v1/ingredients/{flour.pk}/").json()
         declared = _response_schema(schema, "/api/v1/ingredients/{id}/", "get")
 
-        assert set(actual) == set(declared["properties"]), (
-            "top-level keys of the live response differ from the contract"
-        )
+        assert set(actual) == set(
+            declared["properties"]
+        ), "top-level keys of the live response differ from the contract"
 
     def test_list_body_matches_its_declared_schema(
         self,

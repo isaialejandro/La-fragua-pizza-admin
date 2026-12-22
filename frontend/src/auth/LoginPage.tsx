@@ -16,9 +16,26 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
 import { login } from "@/api/auth";
+import { ApiError, ErrorCode } from "@/api/errors";
 import { queryKeys } from "@/api/queries";
+import type { MessageKey } from "@/i18n/messages";
 import { Brand } from "@/shell/Brand";
 import { useT } from "@/i18n/context";
+
+/**
+ * Which message a refused sign-in deserves.
+ *
+ * Rejected credentials all read the same, on purpose. A lockout and a server
+ * fault do not: telling someone their password is wrong when the server is
+ * rate-limiting them sends them back to retype a password that was right,
+ * which extends the lockout.
+ */
+function failureKey(error: unknown): MessageKey {
+  if (!(error instanceof ApiError)) return "auth.failed";
+  if (error.code === ErrorCode.throttled) return "auth.throttled";
+  if (error.code === ErrorCode.internalError) return "auth.serverError";
+  return "auth.failed";
+}
 
 export function LoginPage() {
   const t = useT();
@@ -73,7 +90,7 @@ export function LoginPage() {
             // role="alert": a failure announced only in colour is a failure
             // half the people using this will miss.
             <Alert role="alert" color="red" variant="light">
-              {t("auth.failed")}
+              {t(failureKey(signIn.error))}
             </Alert>
           )}
 

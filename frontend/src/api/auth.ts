@@ -84,13 +84,37 @@ export interface Credentials {
 }
 
 /**
+ * What to tell the operator about a refused login.
+ *
+ * Every *rejected credential* reports the same thing whatever allauth says,
+ * because a different message for "no such account" tells whoever is guessing
+ * which email addresses exist.
+ *
+ * A lockout and a broken server are not rejected credentials, though, and
+ * calling them one is actively harmful: someone who has just been rate-limited
+ * is told their password is wrong, retypes the password that was right, and
+ * extends the lockout. So those two get their own code, and the login screen
+ * picks the wording from it.
+ */
+function loginFailure(status: number): { code: string; message: string } {
+  if (status === 429) {
+    return {
+      code: ErrorCode.throttled,
+      message: "Demasiados intentos. Espera unos minutos antes de volver a probar.",
+    };
+  }
+  if (status >= 500) {
+    return {
+      code: ErrorCode.internalError,
+      message: "El servidor no pudo procesar el inicio de sesión. Inténtalo de nuevo.",
+    };
+  }
+  return { code: ErrorCode.notAuthenticated, message: "Correo o contraseña incorrectos." };
+}
+
+/**
  * Sign in. Resolves when the session cookie is set; throws an
  * {@link ApiError} otherwise.
- *
- * Every rejected credential reports the same message whatever allauth says,
- * because a different message for "no such account" tells an attacker which
- * email addresses exist. The rate limiting that makes guessing expensive is
- * the server's job, not this function's.
  */
 export async function login(credentials: Credentials): Promise<void> {
   let response: Response;
@@ -114,9 +138,11 @@ export async function login(credentials: Credentials): Promise<void> {
   // went back to /login with a live session. Not a failure.
   if (response.status === 409) return;
 
+  const { code, message } = loginFailure(response.status);
+
   throw new ApiError({
-    code: response.status === 401 ? ErrorCode.notAuthenticated : ErrorCode.internalError,
-    message: "Correo o contraseña incorrectos.",
+    code,
+    message,
     status: response.status,
     details: Object.fromEntries(
       (body.errors ?? [])

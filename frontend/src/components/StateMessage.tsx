@@ -11,11 +11,14 @@ import { Alert, Button, Code, Group, Skeleton, Stack, Text, Title } from "@manti
 import type { ReactNode } from "react";
 
 import { ApiError, toDisplayMessage } from "@/api/errors";
+import { useT } from "@/i18n/context";
 
 export function TableSkeleton({ rows = 6 }: { rows?: number }) {
+  const t = useT();
+
   return (
     <Stack gap="xs" aria-busy="true" aria-live="polite">
-      <Text className="visually-hidden">Cargando…</Text>
+      <Text className="visually-hidden">{t("state.loading")}</Text>
       {Array.from({ length: rows }, (_, index) => (
         <Skeleton key={index} height={44} radius="sm" />
       ))}
@@ -36,6 +39,7 @@ interface ErrorStateProps {
  * it a report is "it broke".
  */
 export function ErrorState({ error, onRetry }: ErrorStateProps) {
+  const t = useT();
   const apiError = error instanceof ApiError ? error : undefined;
   const isRefusal = apiError?.isAuthFailure ?? false;
 
@@ -43,7 +47,7 @@ export function ErrorState({ error, onRetry }: ErrorStateProps) {
     <Alert
       color={isRefusal ? "basalt" : "red"}
       variant="light"
-      title={isRefusal ? "Sin permiso" : "No se pudo cargar"}
+      title={isRefusal ? t("state.forbidden.title") : t("state.error.title")}
       role="alert"
     >
       <Stack gap="sm" align="flex-start">
@@ -51,13 +55,13 @@ export function ErrorState({ error, onRetry }: ErrorStateProps) {
 
         {apiError?.correlationId ? (
           <Text size="xs" c="dimmed">
-            Referencia: <Code>{apiError.correlationId}</Code>
+            {t("state.reference")} <Code>{apiError.correlationId}</Code>
           </Text>
         ) : null}
 
         {onRetry && !isRefusal ? (
           <Button variant="default" onClick={onRetry}>
-            Reintentar
+            {t("error.retry")}
           </Button>
         ) : null}
       </Stack>

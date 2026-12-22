@@ -13,6 +13,7 @@ from django.test import override_settings
 from django.utils import timezone
 
 from apps.core.business_date import business_date_for, current_business_date
+from apps.core.models import Setting
 
 pytestmark = pytest.mark.unit
 
@@ -52,11 +53,35 @@ def test_a_naive_datetime_is_interpreted_not_rejected() -> None:
     assert business_date_for(naive, cutover_hour=5) == dt.date(2026, 12, 7)
 
 
+@pytest.mark.django_db
+@pytest.mark.integration
 @override_settings(BUSINESS_DAY_CUTOVER_HOUR=5)
 def test_falls_back_to_the_configured_cutover() -> None:
+    """With no Setting row, the deploy-time value governs."""
     assert business_date_for(_at(2026, 12, 8, 2, 0)) == dt.date(2026, 12, 7)
 
 
+@pytest.mark.django_db
+@pytest.mark.integration
+@override_settings(BUSINESS_DAY_CUTOVER_HOUR=5)
+def test_the_setting_row_overrides_the_deploy_default() -> None:
+    """The hour an owner edits in the admin is the hour that is applied.
+
+    This is the defect the Setting column existed for and did not do: the
+    admin showed 3, every row was still stamped as though it were 5.
+    """
+    setting = Setting.load()
+    setting.business_day_cutover_hour = 3
+    setting.save()
+
+    # 02:00 is before a cutover of 3, so it still belongs to the 7th; with the
+    # deploy default of 5 it would too -- so check 04:00, which separates them.
+    assert business_date_for(_at(2026, 12, 8, 4, 0)) == dt.date(2026, 12, 8)
+    assert business_date_for(_at(2026, 12, 8, 2, 0)) == dt.date(2026, 12, 7)
+
+
+@pytest.mark.django_db
+@pytest.mark.integration
 @override_settings(BUSINESS_DAY_CUTOVER_HOUR=5)
 def test_current_business_date_uses_now() -> None:
     expected = business_date_for(timezone.now(), cutover_hour=5)

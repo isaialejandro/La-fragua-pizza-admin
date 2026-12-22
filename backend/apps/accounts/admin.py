@@ -32,7 +32,10 @@ class RoleAdmin(ModelAdmin):
 
     @admin.display(description=_("permissions"))
     def permission_count(self, obj: Group) -> int:
-        return obj.permissions.count()
+        # len() over the prefetched rows, not .count(): .count() always issues
+        # its own SELECT COUNT(*) and ignores the prefetch in get_queryset, so
+        # the list paid for the prefetch and then ran a query per row anyway.
+        return len(obj.permissions.all())
 
     def get_queryset(self, request: HttpRequest) -> Any:
         return super().get_queryset(request).prefetch_related("permissions")

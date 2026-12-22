@@ -115,6 +115,41 @@ describe("login", () => {
     );
   });
 
+  it("reports a rate-limit lockout as throttled, not as a wrong password", async () => {
+    // Telling someone their password is wrong when they are locked out sends
+    // them back to retype a password that was right, extending the lockout.
+    setCsrfCookie();
+    server.use(http.post(API.login, () => HttpResponse.json({ status: 429 }, { status: 429 })));
+
+    const error = await login({ email: "ana@lafragua.mx", password: "x" }).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).code).toBe("throttled");
+    expect((error as ApiError).message).not.toMatch(/incorrectos/);
+  });
+
+  it("reports a server fault as a server fault", async () => {
+    setCsrfCookie();
+    server.use(http.post(API.login, () => HttpResponse.json({ status: 500 }, { status: 500 })));
+
+    const error = await login({ email: "ana@lafragua.mx", password: "x" }).catch((e: unknown) => e);
+
+    expect((error as ApiError).code).toBe("internal_error");
+    expect((error as ApiError).message).toMatch(/servidor/);
+  });
+
+  it("still gives one generic message for every rejected credential", async () => {
+    setCsrfCookie();
+    server.use(http.post(API.login, () => HttpResponse.json({ status: 401 }, { status: 401 })));
+
+    const error = await login({ email: "nobody@example.com", password: "x" }).catch(
+      (e: unknown) => e,
+    );
+
+    expect((error as ApiError).code).toBe("not_authenticated");
+    expect((error as ApiError).message).toBe("Correo o contraseña incorrectos.");
+  });
+
   it("survives an unparseable error body", async () => {
     setCsrfCookie();
     server.use(http.post(API.login, () => new HttpResponse("<html>502</html>", { status: 502 })));

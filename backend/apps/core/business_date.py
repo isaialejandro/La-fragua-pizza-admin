@@ -35,7 +35,9 @@ def business_date_for(moment: dt.datetime, cutover_hour: int | None = None) -> d
             timezone rather than rejected, because Django hands naive values
             through when ``USE_TZ`` is briefly off in a management command.
         cutover_hour: Local hour at which the business day rolls over. Defaults
-            to ``settings.BUSINESS_DAY_CUTOVER_HOUR``.
+            to the owner-editable ``Setting`` row, and to
+            ``settings.BUSINESS_DAY_CUTOVER_HOUR`` when no row exists yet.
+            Passing it explicitly avoids the database read.
 
     Returns:
         The date to stamp on an operational row.
@@ -59,7 +61,25 @@ def current_business_date(cutover_hour: int | None = None) -> dt.date:
 
 
 def _resolve_cutover_hour(cutover_hour: int | None) -> int:
-    hour = cutover_hour if cutover_hour is not None else settings.BUSINESS_DAY_CUTOVER_HOUR
+    hour = cutover_hour if cutover_hour is not None else _configured_cutover_hour()
     if not 0 <= hour <= 23:
         raise ValueError(f"Cutover hour must be in 0..23, got {hour!r}.")
     return hour
+
+
+def _configured_cutover_hour() -> int:
+    """The hour currently in force: the ``Setting`` row, else the deploy default.
+
+    Read every time and never cached. The point of the row is that an owner
+    changes it in the admin and the next row written obeys it; a per-process
+    cache would apply the change on one worker at a time.
+
+    Imported here rather than at module scope because ``apps.core.models``
+    imports this module for the ``business_date`` field default.
+    """
+    from apps.core.models import Setting
+
+    stored: int | None = Setting.objects.values_list("business_day_cutover_hour", flat=True).first()
+    if stored is None:
+        return int(settings.BUSINESS_DAY_CUTOVER_HOUR)
+    return stored

@@ -19,33 +19,36 @@ import { Badge, Group, Pagination, Stack, Table, Text, Title } from "@mantine/co
 import type { BaseUnit, Ingredient } from "@/api/queries";
 import { useIngredients } from "@/api/queries";
 import { EmptyState, ErrorState, TableSkeleton } from "@/components/StateMessage";
-import { usePageParam } from "@/hooks/useSearchParam";
+import { useT } from "@/i18n/context";
+import type { MessageKey } from "@/i18n/messages";
 import { formatDecimalString, formatMoney } from "@/lib/format";
 
-/** How the three base units read to a human. */
-const UNIT_LABEL: Record<BaseUnit, string> = {
-  g: "gramos",
-  ml: "mililitros",
-  each: "piezas",
+/** How the three base units read to a human, in whichever language is on. */
+const UNIT_LABEL_KEY: Record<BaseUnit, MessageKey> = {
+  g: "unit.g",
+  ml: "unit.ml",
+  each: "unit.each",
 };
 
 type IngredientRowsProps = {
   rows: readonly Ingredient[];
 };
 
-/** Presentational: no hooks, no fetching, no surprises. */
+/** Presentational: no fetching, no page state. Translation only. */
 export function IngredientRows({ rows }: IngredientRowsProps) {
+  const t = useT();
+
   return (
     <Table.ScrollContainer minWidth={720}>
       <Table highlightOnHover striped="even" stickyHeader>
         <Table.Thead>
           <Table.Tr>
-            <Table.Th>Ingrediente</Table.Th>
-            <Table.Th>Categoría</Table.Th>
-            <Table.Th>Unidad base</Table.Th>
-            <Table.Th ta="right">Nivel objetivo</Table.Th>
-            <Table.Th ta="right">Mínimo</Table.Th>
-            <Table.Th ta="right">Costo / unidad</Table.Th>
+            <Table.Th>{t("catalog.col.name")}</Table.Th>
+            <Table.Th>{t("catalog.col.category")}</Table.Th>
+            <Table.Th>{t("catalog.col.baseUnit")}</Table.Th>
+            <Table.Th ta="right">{t("catalog.col.par")}</Table.Th>
+            <Table.Th ta="right">{t("catalog.col.min")}</Table.Th>
+            <Table.Th ta="right">{t("catalog.col.unitCost")}</Table.Th>
           </Table.Tr>
         </Table.Thead>
 
@@ -54,7 +57,7 @@ export function IngredientRows({ rows }: IngredientRowsProps) {
             const hasEnglishName = Boolean(row.name_en) && row.name_en !== row.name;
             const categoryLabel =
               row.category === null || row.category === undefined
-                ? "Sin categoría"
+                ? t("catalog.noCategory")
                 : String(row.category);
 
             return (
@@ -84,7 +87,7 @@ export function IngredientRows({ rows }: IngredientRowsProps) {
                       {row.base_unit}
                     </Badge>
                     <Text size="xs" c="dimmed">
-                      {UNIT_LABEL[row.base_unit]}
+                      {t(UNIT_LABEL_KEY[row.base_unit])}
                     </Text>
                   </Group>
                 </Table.Td>
@@ -115,6 +118,7 @@ type IngredientsPageProps = {
 };
 
 export function IngredientsPage({ page, onPageChange }: IngredientsPageProps) {
+  const t = useT();
   const query = useIngredients({ page });
 
   const totalPages = query.data?.meta.pages ?? 1;
@@ -133,14 +137,16 @@ export function IngredientsPage({ page, onPageChange }: IngredientsPageProps) {
             c="dimmed"
             style={{ letterSpacing: "var(--tracking-wide)" }}
           >
-            Catálogo
+            {t("catalog.section")}
           </Text>
           <Title order={1} style={{ letterSpacing: "var(--tracking-tight)" }}>
-            Ingredientes
+            {t("nav.ingredients")}
           </Title>
           {total !== undefined ? (
             <Text size="sm" c="dimmed">
-              {total === 1 ? "1 ingrediente" : `${formatDecimalString(String(total))} ingredientes`}
+              {total === 1
+                ? t("catalog.count.one")
+                : t("catalog.count.other", { count: formatDecimalString(String(total)) })}
             </Text>
           ) : null}
         </Stack>
@@ -153,10 +159,7 @@ export function IngredientsPage({ page, onPageChange }: IngredientsPageProps) {
       ) : null}
 
       {query.isSuccess && query.data.rows.length === 0 ? (
-        <EmptyState
-          title="Todavía no hay ingredientes"
-          hint="Agrega el primero desde el panel de administración. Una vez registrado, podrás darle unidad base, densidad y niveles objetivo."
-        />
+        <EmptyState title={t("catalog.empty.title")} hint={t("catalog.empty.hint")} />
       ) : null}
 
       {query.isSuccess && query.data.rows.length > 0 ? (
@@ -170,7 +173,7 @@ export function IngredientsPage({ page, onPageChange }: IngredientsPageProps) {
                 value={page}
                 onChange={onPageChange}
                 withEdges
-                aria-label="Paginación de ingredientes"
+                aria-label={t("catalog.pagination")}
               />
             </Group>
           ) : null}
@@ -178,17 +181,4 @@ export function IngredientsPage({ page, onPageChange }: IngredientsPageProps) {
       ) : null}
     </Stack>
   );
-}
-
-/**
- * The route-level wrapper.
- *
- * The page keeps taking `page`/`onPageChange` as props so it stays testable
- * without a router; this binds them to the URL. When the list framework
- * arrives the parameter moves to the router's typed search params and this
- * wrapper is where that change lands.
- */
-export function IngredientsRoutePage() {
-  const [page, setPage] = usePageParam();
-  return <IngredientsPage page={page} onPageChange={setPage} />;
 }

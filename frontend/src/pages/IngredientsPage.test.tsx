@@ -4,13 +4,59 @@ import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import { renderWithProviders } from "@/test/renderWithProviders";
-import { API, failJson, makeIngredient, okJson, server } from "@/test/server";
+import { API, failJson, makeIngredient, makeMe, okJson, server } from "@/test/server";
 
 import { IngredientsPage } from "./IngredientsPage";
 
 function renderPage(page = 1) {
   return renderWithProviders(<IngredientsPage page={page} onPageChange={vi.fn()} />);
 }
+
+describe("IngredientsPage in English", () => {
+  // The language switch used to translate the shell and leave the only screen
+  // with data on it in Spanish.
+  //
+  // `/me` has to say `en` too, not just the initial locale: AuthProvider
+  // pushes the user's stored language down once /me resolves, which is the
+  // whole point of storing it on the row. Setting only initialLocale makes
+  // the assertion race that response.
+  function renderInEnglish() {
+    server.use(http.get(API.me, () => okJson(makeMe({ language: "en" }))));
+    return renderWithProviders(<IngredientsPage page={1} onPageChange={vi.fn()} />, {
+      locale: "en",
+    });
+  }
+
+  it("translates the table, the units and the counts", async () => {
+    server.use(http.get(API.ingredients, () => okJson([makeIngredient()], { total: 2, pages: 1 })));
+
+    renderInEnglish();
+
+    expect(await screen.findByText("Harina 000")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Base unit" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Target level" })).toBeInTheDocument();
+    expect(screen.getByText("grams")).toBeInTheDocument();
+    expect(screen.getByText("2 ingredients")).toBeInTheDocument();
+    expect(screen.queryByText("2 ingredientes")).not.toBeInTheDocument();
+  });
+
+  it("translates the empty state", async () => {
+    server.use(http.get(API.ingredients, () => okJson([], { total: 0, pages: 1 })));
+
+    renderInEnglish();
+
+    expect(await screen.findByText("No ingredients yet")).toBeInTheDocument();
+  });
+
+  it("translates the error state and its retry button", async () => {
+    server.use(http.get(API.ingredients, () => failJson(500, "internal_error", "Boom.")));
+
+    renderInEnglish();
+
+    expect(await screen.findByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(screen.getByText("Could not load")).toBeInTheDocument();
+  });
+});
 
 describe("IngredientsPage", () => {
   it("renders rows fetched through the typed client", async () => {

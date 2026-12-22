@@ -22,6 +22,11 @@ FROM base AS dev
 COPY package.json package-lock.json ./
 RUN npm ci
 
+# Record which lockfile this tree was built from. The entrypoint compares the
+# stamp against the lockfile on every start and reinstalls when they diverge,
+# which is how a long-lived node_modules volume stays honest.
+RUN sha256sum package-lock.json | cut -d" " -f1 > node_modules/.lockfile-sha
+
 # Source is bind-mounted at runtime. Copying it anyway keeps the image usable
 # on its own -- `docker compose run --rm frontend npm run build` works without
 # a mount, which is what makes it safe to use in CI later.
@@ -33,6 +38,12 @@ RUN chown -R node:node /app
 USER node
 
 EXPOSE 5173
+
+# The entrypoint reconciles node_modules with the lockfile, then execs the
+# command. `docker compose run --entrypoint ...` still bypasses it when that
+# is what you want.
+COPY --chmod=0755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+ENTRYPOINT ["docker-entrypoint.sh"]
 
 # --host is in the compose command rather than baked in, so the image stays
 # usable for one-off builds that should not open a socket.

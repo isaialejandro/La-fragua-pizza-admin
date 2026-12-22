@@ -15,7 +15,15 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
 
 import { renderWithProviders } from "@/test/renderWithProviders";
-import { API, makeMe, notAuthenticated, okJson, server } from "@/test/server";
+import {
+  API,
+  failJson,
+  makeIngredient,
+  makeMe,
+  notAuthenticated,
+  okJson,
+  server,
+} from "@/test/server";
 
 import { App } from "./App";
 
@@ -23,6 +31,51 @@ describe("App", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/");
     localStorage.clear();
+  });
+
+  describe("when the server cannot be reached", () => {
+    // A failed /me says nothing about whether a session exists. Treating it as
+    // "not signed in" bounced a working user to a login screen that could not
+    // work either, on every backend restart.
+    it("does not send the user to the login screen on a server fault", async () => {
+      server.use(http.get(API.me, () => failJson(500, "internal_error", "Algo salió mal.")));
+
+      renderWithProviders(<App />);
+
+      await screen.findByRole("alert");
+      expect(
+        screen.queryByRole("heading", { level: 1, name: "Iniciar sesión" }),
+      ).not.toBeInTheDocument();
+      expect(window.location.pathname).not.toBe("/login");
+    });
+
+    it("offers to try again, and recovers when the server comes back", async () => {
+      let attempts = 0;
+      server.use(
+        http.get(API.me, () => {
+          attempts += 1;
+          return attempts === 1
+            ? failJson(500, "internal_error", "Algo salió mal.")
+            : okJson(makeMe());
+        }),
+      );
+
+      renderWithProviders(<App />);
+
+      await userEvent.click(await screen.findByRole("button", { name: "Reintentar" }));
+
+      expect(await screen.findByRole("navigation")).toBeInTheDocument();
+    });
+
+    it("still shows the login screen for a genuine refusal", async () => {
+      server.use(http.get(API.me, () => notAuthenticated()));
+
+      renderWithProviders(<App />);
+
+      expect(
+        await screen.findByRole("heading", { level: 1, name: "Iniciar sesión" }),
+      ).toBeInTheDocument();
+    });
   });
 
   describe("when nobody is signed in", () => {
@@ -66,12 +119,92 @@ describe("App", () => {
       expect(alert).toHaveTextContent("Correo o contraseña incorrectos.");
     });
 
+    it("reports a rate-limit lockout instead of blaming the password", async () => {
+      server.use(http.post(API.login, () => HttpResponse.json({ status: 429 }, { status: 429 })));
+      renderWithProviders(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Iniciar sesión" });
+
+      await userEvent.type(screen.getByLabelText(/Correo electrónico/), "ana@lafragua.mx");
+      await userEvent.type(screen.getByLabelText(/Contraseña/), "right-password");
+      await userEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
+
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent(/Demasiados intentos/);
+      expect(alert).not.toHaveTextContent("Correo o contraseña incorrectos.");
+    });
+
     it("has no detectable accessibility violations", async () => {
       const { container } = renderWithProviders(<App />);
 
       await screen.findByRole("heading", { level: 1, name: "Iniciar sesión" });
 
       expect(await axe(container)).toHaveNoViolations();
+    });
+  });
+
+  describe("the page number in the URL", () => {
+    // This lived in a hand-rolled usePageParam hook until the router took it
+    // over. The behaviour it guaranteed has to survive the move.
+    function recordPages(): string[] {
+      const seen: string[] = [];
+      server.use(
+        http.get(API.ingredients, ({ request }) => {
+          seen.push(new URL(request.url).searchParams.get("page") ?? "");
+          return okJson([makeIngredient()], { total: 120, pages: 3 });
+        }),
+      );
+      return seen;
+    }
+
+    it("asks for the page the URL names", async () => {
+      const seen = recordPages();
+      window.history.replaceState(null, "", "/catalog/ingredients?page=3");
+
+      renderWithProviders(<App />);
+
+      await screen.findByText("Harina 000");
+      expect(seen).toEqual(["3"]);
+    });
+
+    it("falls back to the first page when the URL is nonsense", async () => {
+      const seen = recordPages();
+      window.history.replaceState(null, "", "/catalog/ingredients?page=abc");
+
+      renderWithProviders(<App />);
+
+      await screen.findByText("Harina 000");
+      expect(seen).toEqual(["1"]);
+    });
+
+    it("falls back to the first page for zero and negative numbers", async () => {
+      const seen = recordPages();
+      window.history.replaceState(null, "", "/catalog/ingredients?page=-2");
+
+      renderWithProviders(<App />);
+
+      await screen.findByText("Harina 000");
+      expect(seen).toEqual(["1"]);
+    });
+
+    it("writes the page to the URL when the operator turns the page", async () => {
+      recordPages();
+      renderWithProviders(<App />);
+      await screen.findByText("Harina 000");
+
+      await userEvent.click(await screen.findByRole("button", { name: "2" }));
+
+      await waitFor(() => expect(window.location.search).toBe("?page=2"));
+    });
+
+    it("leaves no query string on the first page", async () => {
+      recordPages();
+      window.history.replaceState(null, "", "/catalog/ingredients?page=2");
+      renderWithProviders(<App />);
+      await screen.findByText("Harina 000");
+
+      await userEvent.click(await screen.findByRole("button", { name: "1" }));
+
+      await waitFor(() => expect(window.location.search).toBe(""));
     });
   });
 

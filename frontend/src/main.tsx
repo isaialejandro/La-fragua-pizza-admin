@@ -14,8 +14,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
-import { ApiError } from "./api/errors";
 import { bootstrapCsrf } from "./api/auth";
+import { retryPolicy } from "./api/queries";
 import { theme } from "./theme";
 
 // The colour scheme is remembered per browser rather than per user: it is a
@@ -32,10 +32,7 @@ export const queryClient = new QueryClient({
       // A refetch on every window focus is noise on a tablet that is
       // constantly being picked up and put down.
       refetchOnWindowFocus: false,
-      retry: (failureCount, error) => {
-        if (error instanceof ApiError && !error.isRetryable) return false;
-        return failureCount < 2;
-      },
+      retry: retryPolicy,
     },
   },
 });

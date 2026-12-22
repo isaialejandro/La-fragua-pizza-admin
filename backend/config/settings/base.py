@@ -150,14 +150,18 @@ DATABASES = {
     }
 }
 
-# Sessions in the database, cache in local memory. Procrastinate keeps the task
-# queue in Postgres, so there is nothing left for Redis to do (ADR-0004).
+# Sessions and cache in the database. Procrastinate keeps the task queue in
+# Postgres too, so there is nothing left for Redis to do (ADR-0004).
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
 
+# Not LocMemCache: gunicorn runs three workers, and local memory gives each of
+# them its own copy. allauth's login lockout counts failures in this cache, so
+# per-worker memory made the limit roughly three times looser than configured
+# -- and which worker you hit is luck. The table is created by a migration.
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-        "LOCATION": "lafragua-default",
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
     }
 }
 

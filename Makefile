@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 .PHONY: help setup up down logs shell psql migrate migrations lint format types security test test-fast check schema seed superuser reset worker \
-	fe-install fe-dev fe-dev-host fe-deps fe-logs fe-shell fe-check fe-test fe-build api-client dev urls check-all
+	fe-install fe-dev fe-dev-host fe-deps fe-reset fe-logs fe-shell fe-check fe-test fe-build api-client dev urls check-all
 
 DC := docker compose
 RUN := $(DC) run --rm web
@@ -28,6 +28,7 @@ setup: ## First run: create .env, build, migrate, seed roles, start everything
 	@echo ""
 
 up: ## Start the whole stack in the background (app on :5173)
+	$(RUN) python manage.py migrate
 	$(DC) up -d
 	@$(MAKE) --no-print-directory urls
 
@@ -119,7 +120,9 @@ reset: ## Destroy the database and rebuild it from scratch
 #              called constantly and in CI; a container round-trip per run is
 #              latency for no benefit.
 #
-# After changing package.json, update both: `make fe-install` and `make fe-deps`.
+# After changing package.json run `make fe-install` for the host tree. The
+# container reinstalls itself: its entrypoint compares package-lock.json
+# against the volume on every start. `make fe-deps` is still here to force it.
 
 FE := cd frontend &&
 
@@ -132,8 +135,14 @@ fe-dev: ## Vite dev server in the container, in the foreground
 fe-dev-host: ## Vite dev server on the host instead (needs Node 22+)
 	$(FE) npm run dev
 
-fe-deps: ## Reinstall the container's dependencies after a package.json change
-	$(DC) run --rm --no-deps frontend npm ci
+fe-deps: ## Force a reinstall of the container's dependencies
+	$(DC) run --rm --no-deps --entrypoint npm frontend ci
+
+# Not `down -v`, which would take the database with it.
+fe-reset: ## Throw away the container's node_modules volume and rebuild it
+	$(DC) rm -sf frontend
+	-docker volume rm -f $$(docker volume ls -q --filter name=frontend_node_modules)
+	$(DC) up -d frontend
 
 fe-shell: ## Shell inside the frontend container
 	$(DC) run --rm --no-deps frontend bash
@@ -152,6 +161,7 @@ api-client: schema ## Regenerate the OpenAPI contract AND the typed TS client
 	@echo "Wrote frontend/src/api/schema.d.ts"
 
 dev: ## The whole app in Docker, logs in the foreground (Ctrl+C to stop)
+	$(RUN) python manage.py migrate
 	@$(MAKE) --no-print-directory urls
 	$(DC) up
 

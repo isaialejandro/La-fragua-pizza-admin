@@ -111,6 +111,29 @@ class TestPurchasePackageUnitEntry:
 
         assert serializer.is_valid() is False
 
+    def test_a_partial_update_may_leave_the_size_alone(self, flour_sack: PurchasePackage) -> None:
+        """Editing only the price must not require re-sending the quantity.
+
+        The either/or rule is about *which* form a size arrives in. A PATCH
+        that says nothing about the size is not ambiguous -- it keeps the
+        stored one -- and refusing it made every price edit impossible.
+        """
+        serializer = PurchasePackageWriteSerializer(
+            instance=flour_sack, data={"last_price": "750.0000"}, partial=True
+        )
+
+        assert serializer.is_valid(), serializer.errors
+        assert "qty_in_base" not in serializer.validated_data
+
+    def test_a_partial_update_still_refuses_both_forms(self, flour_sack: PurchasePackage) -> None:
+        serializer = PurchasePackageWriteSerializer(
+            instance=flour_sack,
+            data={"qty": "10", "unit": "kg", "qty_in_base": "10000.000"},
+            partial=True,
+        )
+
+        assert serializer.is_valid() is False
+
 
 class TestIngredientSerializer:
     def test_a_partial_update_without_a_base_unit_validates(self, flour: Ingredient) -> None:
@@ -157,6 +180,60 @@ class TestIngredientSerializer:
         )
 
         assert serializer.is_valid(), serializer.errors
+
+
+class TestTheAdminAndTheApiAgree:
+    """The admin and the API enforce one set of rules, not two lookalikes.
+
+    Both paths used to carry their own copy of every ingredient rule and every
+    message. Nothing failed when the copies drifted, which is the only reason
+    drift is worth a test: the bug it prevents is silent.
+    """
+
+    @pytest.mark.parametrize(
+        ("field", "overrides"),
+        [
+            ("density_g_per_ml", {"base_unit": "each", "density_g_per_ml": Decimal("0.59")}),
+            ("catch_weight", {"base_unit": "g", "catch_weight": True}),
+        ],
+    )
+    def test_both_paths_refuse_it_with_the_same_words(
+        self, flour: Ingredient, field: str, overrides: dict[str, Any]
+    ) -> None:
+        for name, value in overrides.items():
+            setattr(flour, name, value)
+
+        with pytest.raises(DjangoValidationError) as model_error:
+            flour.clean()
+
+        serializer = IngredientSerializer(
+            instance=flour,
+            data={key: str(value) for key, value in overrides.items()},
+            partial=True,
+        )
+        assert serializer.is_valid() is False
+
+        from_model = model_error.value.message_dict[field][0]
+        from_api = str(serializer.errors[field][0])
+        assert from_api == from_model
+
+    def test_the_api_reports_every_broken_rule_at_once(self, flour: Ingredient) -> None:
+        """Two mistakes should cost one round trip, not two."""
+        serializer = IngredientSerializer(
+            instance=flour,
+            data={"base_unit": "each", "density_g_per_ml": "0.59", "catch_weight": False},
+            partial=True,
+        )
+        assert serializer.is_valid() is False
+
+        serializer = IngredientSerializer(
+            instance=flour,
+            data={"base_unit": "g", "density_g_per_ml": "0.59", "catch_weight": True},
+            partial=True,
+        )
+
+        assert serializer.is_valid() is False
+        assert set(serializer.errors) == {"catch_weight"}
 
 
 class TestBaseUnitGuardOnTheModel:

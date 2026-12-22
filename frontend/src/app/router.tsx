@@ -24,7 +24,7 @@ import {
 import { LoginPage } from "@/auth/LoginPage";
 import { RequireSession } from "@/auth/RequireSession";
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
-import { IngredientsRoutePage } from "@/pages/IngredientsPage";
+import { IngredientsPage } from "@/pages/IngredientsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { AppShell } from "@/shell/AppShell";
 
@@ -70,10 +70,39 @@ const indexRoute = createRoute({
   },
 });
 
+/**
+ * The page number lives in the URL, so a page is linkable and the back button
+ * steps through pages.
+ *
+ * Page 1 is written as no parameter at all rather than `?page=1`: it is the
+ * default, and a bare `/catalog/ingredients` should not redirect to a longer
+ * URL that means the same thing. Anything unparseable or out of range falls
+ * back to the default instead of throwing -- a hand-edited URL should not
+ * blank the screen.
+ */
+function validatePage(search: Record<string, unknown>): { page?: number } {
+  const parsed = Number(search.page);
+  // `page: undefined`, not an empty object: a route's search is merged with
+  // what it inherits from its ancestors, so omitting the key leaves the raw
+  // `?page=abc` from the URL in place instead of replacing it.
+  return { page: Number.isInteger(parsed) && parsed > 1 ? parsed : undefined };
+}
+
 const ingredientsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/catalog/ingredients",
-  component: IngredientsRoutePage,
+  validateSearch: validatePage,
+  component: function IngredientsRoute() {
+    const { page } = ingredientsRoute.useSearch();
+    const navigate = ingredientsRoute.useNavigate();
+
+    return (
+      <IngredientsPage
+        page={page ?? 1}
+        onPageChange={(next) => void navigate({ search: { page: next > 1 ? next : undefined } })}
+      />
+    );
+  },
 });
 
 const forbiddenRoute = createRoute({

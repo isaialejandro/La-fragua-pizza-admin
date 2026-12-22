@@ -13,8 +13,14 @@ from typing import Any
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 
-from apps.catalog.models import Category, Ingredient, PurchasePackage
-from apps.core.units import BaseUnit, Dimension, EntryUnit, UnitConversionError, to_base
+from apps.catalog.models import (
+    BASE_UNIT_IMMUTABLE,
+    Category,
+    Ingredient,
+    PurchasePackage,
+    ingredient_invariants,
+)
+from apps.core.units import BaseUnit, EntryUnit, UnitConversionError, to_base
 
 
 class CategorySerializer(serializers.ModelSerializer[Category]):
@@ -67,6 +73,13 @@ class PurchasePackageWriteSerializer(PurchasePackageSerializer):
         qty = attrs.pop("qty", None)
         unit = attrs.pop("unit", None)
         has_entry_pair = qty is not None and unit is not None
+
+        # A partial update that mentions no size at all keeps the stored one.
+        # The either/or rule below is about which *form* a size arrives in, so
+        # applying it to a PATCH that carries none refused every price,
+        # supplier and active-flag edit.
+        if self.partial and qty is None and unit is None and "qty_in_base" not in attrs:
+            return attrs
 
         if has_entry_pair == (attrs.get("qty_in_base") is not None):
             raise serializers.ValidationError(
@@ -142,20 +155,15 @@ class IngredientSerializer(serializers.ModelSerializer[Ingredient]):
             # present on an instance, so this cannot currently be reached.
             return attrs
 
-        dimension = BaseUnit(base_unit_value).dimension
-
-        if density is not None and dimension is Dimension.COUNT:
-            raise serializers.ValidationError(
-                {"density_g_per_ml": _("A countable ingredient cannot have a density.")}
+        # One copy of these rules, shared with Ingredient.clean(): the admin
+        # and the API must refuse the same things for the same reasons.
+        errors: dict[str, Any] = dict(
+            ingredient_invariants(
+                dimension=BaseUnit(base_unit_value).dimension,
+                density_g_per_ml=density,
+                catch_weight=catch_weight,
             )
-        if catch_weight and dimension is not Dimension.COUNT:
-            raise serializers.ValidationError(
-                {
-                    "catch_weight": _(
-                        "Catch weight applies only to ingredients counted by the piece."
-                    )
-                }
-            )
+        )
 
         # The base unit is immutable once movements exist. The model raises on
         # save; surfacing it here gives the client a field-scoped error.
@@ -164,14 +172,10 @@ class IngredientSerializer(serializers.ModelSerializer[Ingredient]):
             and self.instance.base_unit != base_unit_value
             and self._has_movements(self.instance)
         ):
-            raise serializers.ValidationError(
-                {
-                    "base_unit": _(
-                        "The base unit cannot change once stock movements exist. "
-                        "Create a new ingredient instead."
-                    )
-                }
-            )
+            errors["base_unit"] = BASE_UNIT_IMMUTABLE
+
+        if errors:
+            raise serializers.ValidationError(errors)
 
         return attrs
 

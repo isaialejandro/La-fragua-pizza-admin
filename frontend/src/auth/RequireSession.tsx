@@ -11,11 +11,12 @@ import { Center, Loader, Text, Stack } from "@mantine/core";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { ErrorState } from "@/components/StateMessage";
 import { useAuth } from "./context";
 import { useT } from "@/i18n/context";
 
 export function RequireSession({ children }: { children: ReactNode }) {
-  const { status } = useAuth();
+  const { status, error, retry } = useAuth();
   const navigate = useNavigate();
   const t = useT();
 
@@ -26,6 +27,22 @@ export function RequireSession({ children }: { children: ReactNode }) {
   }, [status, navigate]);
 
   if (status === "authenticated") return <>{children}</>;
+
+  // The server did not answer. Say so and offer to ask again, rather than
+  // redirecting to a login screen that cannot work either -- the session is
+  // quite possibly still valid.
+  if (status === "unreachable") {
+    return (
+      <Center style={{ minHeight: "50dvh" }}>
+        <Stack align="center" gap="var(--space-3)" maw="34rem">
+          <Text c="dimmed" size="sm" ta="center">
+            {t("auth.unreachable")}
+          </Text>
+          <ErrorState error={error} onRetry={retry} />
+        </Stack>
+      </Center>
+    );
+  }
 
   return (
     <Center style={{ minHeight: "50dvh" }}>

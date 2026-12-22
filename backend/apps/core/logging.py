@@ -14,8 +14,10 @@ Never log a secret, a password, a token or a full request body.
 from __future__ import annotations
 
 import datetime as dt
+import decimal
 import json
 import logging
+import uuid
 from typing import Any, Final
 
 from apps.core.correlation import get_correlation_id
@@ -110,9 +112,6 @@ class JsonFormatter(logging.Formatter):
 
 def _coerce(value: Any) -> Any:
     """Make a value JSON-safe without losing Decimal precision to float."""
-    import decimal
-    import uuid
-
     if isinstance(value, decimal.Decimal | uuid.UUID):
         return str(value)
     if isinstance(value, dt.datetime | dt.date):

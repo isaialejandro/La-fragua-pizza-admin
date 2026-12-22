@@ -234,6 +234,27 @@ class TestUnitEntry:
 
         assert response.status_code == 400
 
+    def test_editing_only_the_price_keeps_the_stored_size(
+        self,
+        api: APIClient,
+        user: User,
+        grant: Callable[[User, str], User],
+        flour_sack: PurchasePackage,
+    ) -> None:
+        """The edit the app actually makes: a new price, nothing else."""
+        api.force_authenticate(grant(user, "catalog.manage_products"))
+
+        response = api.patch(
+            f"{PACKAGES}{flour_sack.pk}/",
+            {"last_price": "750.0000"},
+            format="json",
+        )
+
+        assert response.status_code == 200, response.json()
+        flour_sack.refresh_from_db()
+        assert flour_sack.last_price == Decimal("750.0000")
+        assert flour_sack.qty_in_base == Decimal("25000.000")
+
 
 class TestIngredientInvariants:
     def test_a_countable_ingredient_cannot_have_a_density(

@@ -22,7 +22,11 @@ services:
       # old pre-18 path makes the container refuse to start.
       - pgdata:/var/lib/postgresql
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      # Loopback only. The default password is in this file, so a 0.0.0.0 bind
+      # hands the database to anyone on the same Wi-Fi. `web` reaches it over
+      # the compose network as `db:5432`, which this does not affect; a SQL
+      # client on this machine still connects to localhost.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lafragua} -d ${POSTGRES_DB:-lafragua}"]
       interval: 5s

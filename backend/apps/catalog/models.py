@@ -32,6 +32,38 @@ _QTY_DECIMAL_PLACES = 3
 _MONEY_MAX_DIGITS = 14
 _MONEY_DECIMAL_PLACES = 4
 
+BASE_UNIT_IMMUTABLE = _(
+    "The base unit cannot change once stock movements exist. " "Create a new ingredient instead."
+)
+
+
+def ingredient_invariants(
+    *, dimension: Dimension, density_g_per_ml: Decimal | None, catch_weight: bool
+) -> dict[str, Any]:
+    """The ingredient rules that depend only on the ingredient's own fields.
+
+    Returned as field -> message rather than raised, because the two callers
+    must raise different exception types from the same rules: the model raises
+    Django's ValidationError, the serializer DRF's. Both used to carry their
+    own copy of every rule and every message, which is two places to change
+    and one place to forget.
+
+    The base-unit-immutability rule is deliberately not here. Its *message* is
+    shared as BASE_UNIT_IMMUTABLE, but its condition needs to know what the
+    previous base unit was, and the two callers learn that differently.
+    """
+    errors: dict[str, Any] = {}
+
+    # A density is meaningless on a countable item: a "piece" has no
+    # intrinsic volume, so the ratio could never be applied.
+    if density_g_per_ml is not None and dimension is Dimension.COUNT:
+        errors["density_g_per_ml"] = _("A countable ingredient cannot have a density.")
+
+    if catch_weight and dimension is not Dimension.COUNT:
+        errors["catch_weight"] = _("Catch weight applies only to ingredients counted by the piece.")
+
+    return errors
+
 
 class Category(models.Model):
     """A grouping for ingredients and, later, menu products.
@@ -188,23 +220,16 @@ class Ingredient(models.Model):
     def clean(self) -> None:
         """Validate the invariants a CHECK constraint cannot express."""
         super().clean()
-        errors: dict[str, Any] = {}
-
-        # A density is meaningless on a countable item: a "piece" has no
-        # intrinsic volume, so the ratio could never be applied.
-        if self.density_g_per_ml is not None and self.dimension is Dimension.COUNT:
-            errors["density_g_per_ml"] = _("A countable ingredient cannot have a density.")
-
-        if self.catch_weight and self.dimension is not Dimension.COUNT:
-            errors["catch_weight"] = _(
-                "Catch weight applies only to ingredients counted by the piece."
+        errors: dict[str, Any] = dict(
+            ingredient_invariants(
+                dimension=self.dimension,
+                density_g_per_ml=self.density_g_per_ml,
+                catch_weight=self.catch_weight,
             )
+        )
 
         if self._base_unit_changed_with_movements():
-            errors["base_unit"] = _(
-                "The base unit cannot change once stock movements exist. "
-                "Create a new ingredient instead."
-            )
+            errors["base_unit"] = BASE_UNIT_IMMUTABLE
 
         if errors:
             raise ValidationError(errors)

@@ -67,7 +67,7 @@ export const queryKeys = {
  * site. The `instanceof` guard still runs, because a thrown non-ApiError is
  * possible at runtime even though the type says otherwise.
  */
-function retryPolicy(failureCount: number, error: ApiError): boolean {
+export function retryPolicy(failureCount: number, error: ApiError): boolean {
   if (error instanceof ApiError && !error.isRetryable) return false;
   return failureCount < 2;
 }
@@ -81,7 +81,6 @@ export function useIngredients(
       resolvePage<Ingredient>(
         client.GET("/api/v1/ingredients/", { params: { query: params ?? {} } }),
       ),
-    retry: retryPolicy,
   });
 }
 
@@ -90,7 +89,6 @@ export function useIngredient(id: number): UseQueryResult<Ingredient, ApiError> 
     queryKey: queryKeys.ingredient(id),
     queryFn: () =>
       resolve<Ingredient>(client.GET("/api/v1/ingredients/{id}/", { params: { path: { id } } })),
-    retry: retryPolicy,
   });
 }
 
@@ -98,7 +96,6 @@ export function useCategories(): UseQueryResult<Page<Category>, ApiError> {
   return useQuery({
     queryKey: queryKeys.categories(),
     queryFn: () => resolvePage<Category>(client.GET("/api/v1/categories/", {})),
-    retry: retryPolicy,
   });
 }
 
