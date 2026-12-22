@@ -24,6 +24,8 @@ export interface SmokeDialogProps {
   footer?: ReactNode;
   /** Wider than the default, for a form with two columns. */
   wide?: boolean;
+  /** Off for a form: a click past the edge would lose what was typed. */
+  dismissOnBackdrop?: boolean;
 }
 
 type Phase = "closed" | "opening" | "open" | "closing";
@@ -36,6 +38,7 @@ export function SmokeDialog({
   children,
   footer,
   wide,
+  dismissOnBackdrop = true,
 }: SmokeDialogProps) {
   const t = useT();
   const [phase, setPhase] = useState<Phase>(open ? "opening" : "closed");
@@ -116,7 +119,7 @@ export function SmokeDialog({
       className={`scrim ${state}`.trim()}
       data-reduced={reduce ? "true" : undefined}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (dismissOnBackdrop && event.target === event.currentTarget) onClose();
       }}
       onAnimationEnd={onAnimationEnd}
     >
@@ -136,7 +139,7 @@ export function SmokeDialog({
             type="button"
             className="iconbtn"
             data-close
-            aria-label={t("action.cancel")}
+            aria-label={t("action.close")}
             onClick={onClose}
           >
             ×

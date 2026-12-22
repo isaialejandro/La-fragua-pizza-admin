@@ -147,6 +147,7 @@ const es = {
     "Cifras de ejemplo. Un reporte que no se puede rastrear hasta una venta real no debe usarse para decidir.",
 
   "pos.caption": "Toca un producto para agregarlo a la comanda.",
+  "action.close": "Cerrar",
   "tables.pick": "Elige una mesa para ver su estado.",
   "customers.tier.vip": "VIP",
   "customers.tier.frequent": "Frecuente",
@@ -517,6 +518,7 @@ const en: Record<keyof typeof es, string> = {
     "Example figures. A report that cannot be traced to a real sale is not a report to decide on.",
 
   "pos.caption": "Tap a product to add it to the ticket.",
+  "action.close": "Close",
   "tables.pick": "Choose a table to see its state.",
   "customers.tier.vip": "VIP",
   "customers.tier.frequent": "Frequent",

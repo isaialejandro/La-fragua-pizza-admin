@@ -264,7 +264,8 @@ describe("the packages dialog", () => {
     renderPackages();
     await userEvent.click(await screen.findByRole("button", { name: "Nueva presentación" }));
 
-    const [unit] = await screen.findAllByLabelText("Unidad");
+    // The select's own input, by role: the label is also on a wrapper element.
+    const unit = await screen.findByRole("combobox", { name: "Unidad" });
     expect(unit).toHaveValue("kg");
   });
 
@@ -281,7 +282,8 @@ describe("the packages dialog", () => {
     );
     await userEvent.click(await screen.findByRole("button", { name: "Nueva presentación" }));
 
-    const [unit] = await screen.findAllByLabelText("Unidad");
+    // The select's own input, by role: the label is also on a wrapper element.
+    const unit = await screen.findByRole("combobox", { name: "Unidad" });
     expect(unit).toHaveValue("l");
   });
 

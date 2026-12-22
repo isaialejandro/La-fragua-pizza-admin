@@ -10,10 +10,10 @@
  * per-resource branch.
  */
 
-import { Alert, Button, Group, Modal, Stack } from "@mantine/core";
 import type { FormEvent, ReactNode } from "react";
 
 import { ApiError } from "@/api/errors";
+import { SmokeDialog } from "@/components/SmokeDialog";
 import { useT } from "@/i18n/context";
 
 export interface FormModalProps {
@@ -62,36 +62,32 @@ export function FormModal({
   }
 
   return (
-    <Modal
-      opened={opened}
+    <SmokeDialog
+      open={opened}
       onClose={onClose}
       title={title}
-      centered
-      // The form is the point of the dialog; closing it by clicking past the
-      // edge loses typing with no undo.
-      closeOnClickOutside={false}
-      overlayProps={{ backgroundOpacity: 0.55, blur: 2 }}
+      // The form is the point of the dialog; a click past the edge loses typing.
+      dismissOnBackdrop={false}
+      footer={
+        <>
+          <button type="button" className="btn" data-close onClick={onClose} disabled={pending}>
+            {t("action.cancel")}
+          </button>
+          <button type="submit" form="form-modal" className="btn primary" disabled={pending}>
+            {submitLabel ?? t("action.save")}
+          </button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} noValidate>
-        <Stack gap="var(--space-4)">
-          {banner !== null && (
-            <Alert role="alert" color="chili" variant="light">
-              {banner}
-            </Alert>
-          )}
+      <form id="form-modal" onSubmit={handleSubmit} noValidate className="content-stack">
+        {banner !== null && (
+          <div className="alert err" role="alert">
+            {banner}
+          </div>
+        )}
 
-          {children}
-
-          <Group justify="flex-end" gap="var(--space-2)">
-            <Button variant="subtle" onClick={onClose} disabled={pending}>
-              {t("action.cancel")}
-            </Button>
-            <Button type="submit" loading={pending}>
-              {submitLabel ?? t("action.save")}
-            </Button>
-          </Group>
-        </Stack>
+        {children}
       </form>
-    </Modal>
+    </SmokeDialog>
   );
 }
