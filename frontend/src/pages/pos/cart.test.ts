@@ -1,133 +1,181 @@
 import { describe, expect, it } from "vitest";
 
-import { MENU } from "@/mock/shop";
-import { addItem, lineSubtotal, removeItem, setQuantity, totals, type CartLine } from "./cart";
+import { MENU, type MenuItem } from "@/mock/shop";
 
-/**
- * Found by name, and asserted to exist: indexing the fixture gives
- * `MenuItem | undefined` under `noUncheckedIndexedAccess`, and a test that
- * silently runs against `undefined` proves nothing.
- */
-function menuItem(name: string) {
-  const item = MENU.find((candidate) => candidate.name === name);
-  if (!item) throw new Error(`fixture has no item named ${name}`);
-  return item;
+import {
+  addItem,
+  lineSubtotal,
+  MAX_DISCOUNT_PERCENT,
+  removeItem,
+  setQuantity,
+  totals,
+  type CartLine,
+} from "./cart";
+
+/** Found by name and asserted to exist: an index on the fixture can be undefined. */
+function item(name: string): MenuItem {
+  const found = MENU.find((candidate) => candidate.name === name);
+  if (!found) throw new Error(`fixture has no item named ${name}`);
+  return found;
 }
 
-const margherita = menuItem("Margherita");
-const diavola = menuItem("Diavola");
+const margherita = () => item("Margherita");
+const diavola = () => item("Diavola");
+const EXTRA_CHEESE = { label: "Queso extra", priceDelta: "25.00" };
+const LARGE = { label: "Grande", priceDelta: "60.00" };
 
-describe("addItem", () => {
-  it("puts a first item on the ticket", () => {
-    const lines = addItem([], margherita);
-
-    expect(lines).toEqual([
-      { itemId: margherita.id, name: "Margherita", unitPrice: "149.00", quantity: 1 },
-    ]);
-  });
-
-  it("raises the quantity instead of repeating the line", () => {
-    /** A ticket with the same pizza on three rows cannot be read back aloud. */
-    const lines = addItem(addItem(addItem([], margherita), margherita), margherita);
+describe("adding items", () => {
+  it("adds a new line at quantity one", () => {
+    const lines = addItem([], margherita());
 
     expect(lines).toHaveLength(1);
-    expect(lines[0]?.quantity).toBe(3);
+    expect(lines[0]?.quantity).toBe(1);
   });
 
-  it("keeps different items as separate lines, in the order added", () => {
-    const lines = addItem(addItem([], diavola), margherita);
+  it("merges the same product with the same options into one line", () => {
+    const once = addItem([], margherita(), { options: [EXTRA_CHEESE] });
+    const twice = addItem(once, margherita(), { options: [EXTRA_CHEESE] });
 
-    expect(lines.map((line) => line.name)).toEqual(["Diavola", "Margherita"]);
+    expect(twice).toHaveLength(1);
+    expect(twice[0]?.quantity).toBe(2);
   });
 
-  it("leaves the ticket it was given untouched", () => {
-    const before: CartLine[] = addItem([], margherita);
-    addItem(before, margherita);
+  it("keeps the same product with different options as separate lines", () => {
+    const lines = addItem(addItem([], margherita(), { options: [EXTRA_CHEESE] }), margherita());
 
+    expect(lines).toHaveLength(2);
+  });
+
+  it("treats a note as part of the configuration, ignoring surrounding spaces", () => {
+    const plain = addItem([], margherita(), { note: "sin orégano" });
+    const again = addItem(plain, margherita(), { note: "  sin orégano  " });
+
+    expect(again).toHaveLength(1);
+    expect(again[0]?.quantity).toBe(2);
+  });
+
+  it("matches options whatever order they were chosen in", () => {
+    const first = addItem([], margherita(), { options: [LARGE, EXTRA_CHEESE] });
+    const second = addItem(first, margherita(), { options: [EXTRA_CHEESE, LARGE] });
+
+    expect(second).toHaveLength(1);
+  });
+});
+
+describe("changing and removing lines", () => {
+  it("sets a quantity by the line's key", () => {
+    const lines = addItem([], margherita());
+    const key = lines[0]?.key ?? "";
+
+    expect(setQuantity(lines, key, 4)[0]?.quantity).toBe(4);
+  });
+
+  it("removes the line when the quantity drops to zero", () => {
+    const lines = addItem([], margherita());
+    const key = lines[0]?.key ?? "";
+
+    expect(setQuantity(lines, key, 0)).toHaveLength(0);
+  });
+
+  it("removes a line outright by key", () => {
+    const lines = addItem(addItem([], margherita()), diavola());
+    const remaining = removeItem(lines, lines[0]?.key ?? "");
+
+    expect(remaining.map((line) => line.name)).toEqual(["Diavola"]);
+  });
+
+  it("returns a new array and leaves the one it was given untouched", () => {
+    const before = addItem([], margherita());
+    const after = setQuantity(before, before[0]?.key ?? "", 3);
+
+    expect(after).not.toBe(before);
     expect(before[0]?.quantity).toBe(1);
   });
 });
 
-describe("setQuantity", () => {
-  it("sets the quantity of one line only", () => {
-    const lines = setQuantity(addItem(addItem([], margherita), diavola), margherita.id, 4);
+describe("line subtotal", () => {
+  it("adds the options to the unit price before multiplying", () => {
+    const lines = addItem([], margherita(), { options: [EXTRA_CHEESE], quantity: 2 });
 
-    expect(lines.find((line) => line.itemId === margherita.id)?.quantity).toBe(4);
-    expect(lines.find((line) => line.itemId === diavola.id)?.quantity).toBe(1);
+    // (149.00 + 25.00) * 2
+    expect(lineSubtotal(lines[0] as CartLine)).toBe("348.00");
   });
 
-  it("removes the line at zero rather than keeping an empty row", () => {
-    const lines = setQuantity(addItem([], margherita), margherita.id, 0);
+  it("includes a size whose price is zero", () => {
+    const included = { label: "Chica", priceDelta: "0.00" };
+    const lines = addItem([], margherita(), { options: [included] });
 
-    expect(lines).toEqual([]);
-  });
-
-  it("removes the line for a negative quantity too", () => {
-    expect(setQuantity(addItem([], margherita), margherita.id, -2)).toEqual([]);
-  });
-
-  it("ignores an item that is not on the ticket", () => {
-    const lines = addItem([], margherita);
-
-    expect(setQuantity(lines, 9999, 5)).toEqual(lines);
-  });
-});
-
-describe("removeItem", () => {
-  it("takes one line off and leaves the rest", () => {
-    const lines = removeItem(addItem(addItem([], margherita), diavola), margherita.id);
-
-    expect(lines.map((line) => line.name)).toEqual(["Diavola"]);
-  });
-});
-
-describe("lineSubtotal", () => {
-  it("multiplies the price by the quantity", () => {
-    const [line] = setQuantity(addItem([], margherita), margherita.id, 3);
-
-    expect(lineSubtotal(line!)).toBe("447.00");
+    expect(lineSubtotal(lines[0] as CartLine)).toBe("149.00");
   });
 });
 
 describe("totals", () => {
-  it("is all zeroes for an empty ticket", () => {
-    expect(totals([], 16)).toEqual({
+  it("adds tax to the subtotal and counts the items", () => {
+    const lines = addItem(addItem([], margherita(), { quantity: 2 }), diavola());
+    const t = totals(lines, 16);
+
+    expect(t.subtotal).toBe("487.00");
+    expect(t.tax).toBe("77.92");
+    expect(t.total).toBe("564.92");
+    expect(t.itemCount).toBe(3);
+  });
+
+  it("applies the discount before tax, so tax is on what the customer pays", () => {
+    const lines = addItem([], margherita());
+    const t = totals(lines, 16, { discountPercent: 10 });
+
+    // 149.00 less 14.90 = 134.10; tax 16% of 134.10 = 21.456 -> 21.46
+    expect(t.discount).toBe("14.90");
+    expect(t.tax).toBe("21.46");
+    expect(t.total).toBe("155.56");
+  });
+
+  it("caps the discount at the maximum, whatever is asked", () => {
+    const lines = addItem([], margherita());
+    const capped = totals(lines, 0, { discountPercent: 90 });
+    const atCap = totals(lines, 0, { discountPercent: MAX_DISCOUNT_PERCENT });
+
+    expect(capped.discount).toBe(atCap.discount);
+    expect(capped.total).toBe("104.30");
+  });
+
+  it("refuses a negative discount rather than adding money to the ticket", () => {
+    const lines = addItem([], margherita());
+
+    expect(totals(lines, 0, { discountPercent: -5 }).total).toBe("149.00");
+  });
+
+  it("taxes nothing on the tip", () => {
+    const lines = addItem([], margherita());
+    const t = totals(lines, 16, { tipPercent: 10 });
+
+    // tax 23.84 on 149.00; tip 10% of 149.00 = 14.90
+    expect(t.tip).toBe("14.90");
+    expect(t.total).toBe("187.74");
+  });
+
+  it("rounds the tax once on the whole subtotal, not per line", () => {
+    const a = addItem([], { ...margherita(), price: "0.10" }, { quantity: 1 });
+    const b = addItem(
+      a,
+      { ...margherita(), id: 999, name: "Extra", price: "0.10" },
+      { quantity: 1 },
+    );
+
+    // 0.20 at 16% = 0.032 -> 0.03; per line would have been 0.02 + 0.02 = 0.04
+    expect(totals(b, 16).tax).toBe("0.03");
+  });
+
+  it("returns zeros for an empty ticket", () => {
+    const t = totals([], 16);
+
+    expect(t).toEqual({
       subtotal: "0.00",
+      discount: "0.00",
       tax: "0.00",
+      tip: "0.00",
       total: "0.00",
       itemCount: 0,
     });
-  });
-
-  it("adds the lines, then the tax on the sum", () => {
-    const lines = setQuantity(addItem(addItem([], margherita), diavola), margherita.id, 2);
-
-    // 2 x 149.00 + 189.00 = 487.00; IVA 16% = 77.92
-    expect(totals(lines, 16)).toEqual({
-      subtotal: "487.00",
-      tax: "77.92",
-      total: "564.92",
-      itemCount: 3,
-    });
-  });
-
-  it("counts units, not lines", () => {
-    const lines = setQuantity(addItem([], margherita), margherita.id, 7);
-
-    expect(totals(lines, 16).itemCount).toBe(7);
-  });
-
-  it("stays exact over a long ticket", () => {
-    /** Thirty pizzas is a Saturday, not an edge case. */
-    const lines = setQuantity(addItem([], margherita), margherita.id, 30);
-
-    expect(totals(lines, 16).subtotal).toBe("4470.00");
-    expect(totals(lines, 16).total).toBe("5185.20");
-  });
-
-  it("applies a zero rate without inventing a cent", () => {
-    const lines = addItem([], margherita);
-
-    expect(totals(lines, 0)).toMatchObject({ tax: "0.00", total: "149.00" });
   });
 });
