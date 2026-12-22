@@ -24,10 +24,8 @@ three containers in the background, so the app is running before you ever type
 `make up` does the same in the background; `make logs` and `make fe-logs` tail
 the backend and frontend separately.
 
-Start at **:5173**, not :8000. The app is at 5173 and Vite proxies `/api`,
-`/admin` and `/static` through to Django, which is what keeps the browser on a
-single origin and the session cookie working. :8000 serves the admin and the
-API, but not the app.
+Start at **:5173**, not :8000 — [USER-GUIDE.md](USER-GUIDE.md#1-where-things-live)
+says why.
 
 ---
 
@@ -133,18 +131,15 @@ is correctly refused with `403 permission_denied`.
 make superuser    # a superuser holds every permission
 ```
 
-Sign in at **http://localhost:5173/login** — the app has its own login screen
-now; you no longer sign in through the Django admin (ADR-0010). The session
-cookie works in both places either way, because Vite proxies `/api` and
-`/_allauth` to Django and keeps everything on one origin.
+Add ingredients under **Admin → Catalog → Ingredients**: the app's list is still
+read-only until the catalog retrofit lands. Your local database already has four
+demo ingredients and a `demo@example.com` user left over from the Slice 0
+verification run.
 
-Add ingredients under **Admin → Catalog → Ingredients**: the app's list is
-still read-only until the catalog retrofit lands. Your local database already
-has four demo ingredients and a `demo@example.com` user left over from the
-Slice 0 verification run.
-
-**[docs/frontend/](frontend/README.md)** is the guide to the app itself — what
-each screen does, how the shell behaves, and a spec per module.
+**[docs/USER-GUIDE.md](USER-GUIDE.md)** is the app from the user's side —
+addresses, screens, roles, what each column means.
+**[docs/frontend/](frontend/README.md)** is the developer's index to the code
+behind it, with a spec per module.
 
 ---
 

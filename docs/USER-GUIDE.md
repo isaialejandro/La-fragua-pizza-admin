@@ -1,0 +1,251 @@
+# User guide
+
+The one place that describes **using** La Fragua: where to sign in, what each
+screen shows, what a role lets you do, and what to do when something looks
+wrong. If you are changing code, the companions are
+[DEV.md](DEV.md) (container workflow) and
+[frontend/README.md](frontend/README.md) (a spec per module).
+
+**What exists today:** signing in, the ingredient catalogue (read-only),
+language and theme, and the account menu. Stock, recipes, batches and sales are
+later slices — they are not broken, they have not been built yet.
+
+---
+
+## 1. Where things live
+
+Three addresses, and only the first is for daily work.
+
+| Address | What it is | Who |
+|---|---|---|
+| `http://localhost:5173/` | **The app.** Everything you do goes here. | Everyone with an account |
+| `http://localhost:8000/admin/` | Django admin — users, roles, and the data the app cannot yet edit. An emergency exit, not the back office ([ADR-0010](adr/0010-react-app-is-the-system-of-record.md)). | Superusers only |
+| `http://localhost:8000/api/v1/docs/` | The API, browsable. Local machines only. | Developers |
+
+These are the local addresses; in the shop they become real hostnames and the
+split stays the same. **Always start at :5173, never :8000.** The app lives at
+5173 and proxies `/api`, `/_allauth`, `/admin` and `/static` through to Django,
+which is what keeps the browser on one origin and the session cookie working.
+Open :8000 expecting the app and you get the admin.
+
+> **Not deployed yet.** Every address is still on a developer's machine, brought
+> up with `make up`. Ask for an account rather than trying to make one.
+
+---
+
+## 2. Signing in
+
+1. Open the app at `/`.
+2. Enter your **email address** (not a username) and password.
+3. You land on **Ingredients** — there is no dashboard, so `/` sends you to the
+   first screen you can see.
+
+The login screen is the only route that works without a session; everything
+else redirects to it.
+
+**Every rejection gives the same message** — *"Wrong email or password"* —
+whatever the real reason was. A distinct "no such account" would tell whoever is
+guessing which addresses exist. A server that cannot be reached reports
+something different, because that one you can act on. After several failed
+tries you are made to wait a few minutes.
+
+While the app is checking a session you already have, you see *"Checking your
+session…"* rather than the login form. That is why a reload does not flash the
+login screen at a signed-in user.
+
+**A new account holds no permissions at all**, deliberately
+([ADR-0007](adr/0007-deny-by-default-permissions.md)). Such a user signs in
+successfully and sees an empty navigation bar, because every link is filtered by
+the permission it needs. If that is your screen, the account needs a role — not
+a bug report. To see the ingredients list you need `catalog.view_catalog`.
+
+Accounts and roles are created by a superuser in Django admin.
+
+---
+
+## 3. The screen, top to bottom
+
+Everything behind the login lives in one shell: a sticky header with the brand,
+the navigation, and three controls on the right.
+
+| Control | What it does | Where the choice is kept |
+|---|---|---|
+| **Navigation** | One link per module you may see. | — |
+| **Language** (Español / English) | Switches the interface at once, no reload. | On your **user record**, so it follows you to another device |
+| **Theme** (☀ / ☾) | Light or dark. | In **this browser**, because it belongs to the screen you are looking at |
+| **Your name** | Your roles underneath, and **Sign out**. | — |
+
+The two preferences are stored differently on purpose: a kitchen tablet is
+shared between people, so the language belongs to the person, while the
+brightness that suits a bright kitchen belongs to the tablet. The theme follows
+your operating system until you touch the toggle, and remembers your override
+after that. Each language option is written in its own language — somebody
+looking for English should not have to read Spanish to find it.
+
+**A link you cannot use is never drawn.** If a module is absent from your bar,
+that is your role, not a fault. It is courtesy rather than security: typing the
+URL by hand lands on the same refusal, because the server checks every request
+whatever the client chose to show.
+
+**Sign out** clears everything the app had cached before sending you to the
+login screen — on a shared tablet the next person never sees a frame of your
+data.
+
+### Keyboard and screen reader
+
+- **Skip link** — the first thing in the tab order. Press Tab on arrival and it
+  appears; Enter jumps past the navigation to the content.
+- **Landmarks** — `header`, `nav` and `main` are real elements, so a screen
+  reader can jump between regions.
+- **Focus ring** — visible on everything focusable. **Touch targets** — 44px
+  floor on anything tappable.
+- **Reduced motion** — honoured, except the row-settle highlight after an edit,
+  which is information rather than decoration.
+- **Current page** — carries `aria-current="page"`, not just a colour.
+
+---
+
+## 4. The screens
+
+| Route | What it is |
+|---|---|
+| `/login` | Sign in. The only public route |
+| `/` | Redirects to the ingredients list — there is no dashboard yet |
+| `/catalog/ingredients` | The catalogue, read-only. See below |
+| `/403` | You do not hold the permission |
+| anything else | 404, rendered **inside** the shell, so the navigation is still there to leave with |
+
+Routes are one canonical, untranslated set: `/catalog/ingredients` stays English
+in both languages and only the labels translate. A localised path would make
+every bookmark locale-bound and send a shared link to the wrong place.
+
+**403 is not an empty list.** A refusal says so plainly, because otherwise
+"refused" and "nothing here" look identical and send you hunting for data that
+was never hidden.
+
+### Catalogue → Ingredients
+
+Everything the kitchen buys and uses, one row each:
+
+| Column | Means |
+|---|---|
+| **Name** | The Spanish name, with the English one underneath when it differs |
+| **Category** | Its group, or *Sin categoría* when it has none |
+| **Base unit** | `g`, `ml` or `each` — the unit everything is *stored* in |
+| **Par** | The level you want to keep on hand |
+| **Min** | The level that should trigger a purchase |
+| **Unit cost** | The current cost of one base unit |
+
+Long lists are paginated, and the page number is part of the address — a link
+copied from the browser bar opens on the same page for whoever you send it to,
+and survives a reload.
+
+**Base units, and why you rarely type them.** Everything is stored as grams,
+millilitres or countable units, and an ingredient's base unit cannot change once
+it has movements ([ADR-0002](adr/0002-immutable-base-units.md)). When you record
+a purchase you give a human unit — "25 kg" — and the server converts once. You
+never multiply by hand.
+
+---
+
+## 5. What the app does not do yet
+
+The platform was built before the features. As of today:
+
+- **Nothing can be created or edited in the app.** The ingredients list is
+  read-only; adding an ingredient still means Django admin. The form framework
+  and the catalog retrofit are next.
+- **No search, filters, sort or saved views.** Pagination is the only list
+  control.
+- **No settings screen.** Language is changed from the header; the business-day
+  cutoff and day exclusions are admin-only.
+- **No password reset and no second factor.** Both are deliberate deferrals.
+- **Not offline-capable.** That is Slice 5.
+
+---
+
+## 6. How the pieces relate
+
+```
+   You ─▶ The app (:5173) ─▶ the API (/api/v1/) ─▶ PostgreSQL
+                │                    ▲
+                │                    │
+           your role               superuser only
+           decides what            Django admin (:8000/admin/)
+           you can see
+```
+
+- **The app is the system of record.** What you enter there is the truth.
+- **The admin is an escape hatch**, for a superuser managing users and roles or
+  fixing something the app cannot yet express.
+- **The API is the only route to the data.** The app has no private shortcut,
+  which is why a permission the server refuses is refused everywhere.
+- **Your role is a bundle of permissions**, not a rank. An owner edits a role's
+  permissions in the admin without needing a developer.
+
+---
+
+## 7. Roles
+
+Six clonable starting points, created by `make seed`. They are Django Groups, so
+a superuser may edit any of them or build another.
+
+| Role | Can |
+|---|---|
+| **Administrador** | Everything |
+| **Gerente de Inventario** | Stock, counts, purchases, costs |
+| **Gerente de Ventas** | Menu, prices, orders, customers, financials |
+| **Comprador** | Log a purchase and submit a receipt — *cannot* adjust stock, approve its own receipt, or see margins |
+| **Pizzero** | Recipes, batches, waste, counts |
+| **Cajero** | Take orders, reprint tickets |
+
+Two habits run through every module as it ships
+([ADR-0007](adr/0007-deny-by-default-permissions.md)):
+
+- **Submitting is not approving.** Whoever submits a count or a receipt is not
+  whoever confirms it.
+- **Seeing a cost is a separate permission from editing the thing.** A buyer can
+  log a Costco run without seeing what the pizzeria makes on a slice.
+
+Today only `catalog.view_catalog` has a visible effect — it is what draws the
+Ingredients link. Roles covering unshipped modules are already seeded and
+waiting; re-run `make seed` after each slice.
+
+---
+
+## 8. The flow, end to end, as it stands
+
+1. A superuser creates your account and gives it a role.
+2. You open the app and sign in with your email.
+3. `/` sends you to **Ingredients**, the first screen your role allows.
+4. You read the catalogue, paging through it; the page is in the address.
+5. You switch language or theme if you like — the language follows you, the
+   theme stays with the tablet.
+6. You sign out, and the app forgets everything it had loaded.
+
+That is the whole of it right now. The next slice adds stock: an append-only
+ledger of movements, lots, counts and waste, from which on-hand quantity is
+calculated rather than stored
+([ADR-0001](adr/0001-append-only-stock-ledger.md)).
+
+---
+
+## 9. When something looks wrong
+
+| You see | It means | Do |
+|---|---|---|
+| *"Wrong email or password"* | Exactly that, for either one. | Try again; after a few tries, wait. |
+| *"Too many attempts"* | The server is rate-limiting you. | Wait a few minutes. |
+| *"Could not verify your session"* | The app reached nobody. | Ask for the server to be checked, then reload. |
+| Signed in, but the navigation bar is empty | The account holds no permissions. | A superuser assigns a role. |
+| A **403** page, or an expected link missing | Your role does not cover it. | Ask a superuser for the permission. |
+| Every request refused all at once | The session survived but its CSRF token did not. | Reload the page. |
+| An error with a long id under it | That is the **Referencia** — the correlation id. | Quote it when you report the problem; it names your exact request in the logs. |
+
+An error state shows three things: a message written for an operator, that
+correlation id, and a retry button **where retrying could plausibly work**. A
+refusal gets no retry button, because retrying a refusal is just a slower
+refusal.
+
+Developer-side diagnosis — logs, stale clients, ports, hot reload — is in
+[DEV.md](DEV.md) and [frontend/README.md](frontend/README.md).

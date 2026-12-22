@@ -33,13 +33,15 @@ Then:
 
 | URL | What |
 |---|---|
-| `http://localhost:5173/` | **The app.** Sign in here. Vite proxies `/api` to Django, so the session cookie stays same-origin. |
-| `http://localhost:8000/admin/` | Django admin — superuser-only emergency exit, not the back office (ADR-0010). Path set by `DJANGO_ADMIN_PATH`. |
+| `http://localhost:5173/` | **The app.** Sign in here — see [docs/USER-GUIDE.md](docs/USER-GUIDE.md) for what is on screen. |
+| `http://localhost:8000/admin/` | Django admin — superuser-only emergency exit (ADR-0010). Path set by `DJANGO_ADMIN_PATH`. |
 | `/api/v1/docs/` | Swagger UI (local only) |
 | `/api/v1/schema/` | The OpenAPI contract |
 | `/healthz/` · `/readyz/` | Liveness (no DB) · readiness (checks the DB) |
 
 `make help` lists everything else.
+**[docs/USER-GUIDE.md](docs/USER-GUIDE.md)** is the manual for whoever *uses*
+the app — where to sign in, what each module shows, what a role lets you do;
 **[docs/frontend/](docs/frontend/README.md)** is how to run and use the client
 app, with a spec for each of its modules; **[docs/DEV.md](docs/DEV.md)** is the
 day-to-day loop for reviewing changes live (short version: code changes need no
@@ -167,17 +169,8 @@ one or the other, never both:
 
 ## Roles
 
-Six clonable presets, created by `make seed`. Edit them in the admin; they are
-Django Groups, not code.
-
-| Role | Can |
-|---|---|
-| Administrador | Everything |
-| Gerente de Inventario | Stock, counts, purchases, costs |
-| Gerente de Ventas | Menu, prices, orders, customers, financials |
-| **Comprador** | Log a purchase and submit a receipt — *cannot* adjust stock, approve its own receipt, or see margins |
-| Pizzero | Recipes, batches, waste, counts |
-| Cajero | Take orders, reprint tickets |
+Six clonable presets, created by `make seed` — they are Django Groups, not code.
+**[docs/USER-GUIDE.md](docs/USER-GUIDE.md#7-roles)** lists what each one can do.
 
 `seed_roles` reports any permission whose slice has not shipped yet rather than
 skipping it silently. Re-run it after each slice.
