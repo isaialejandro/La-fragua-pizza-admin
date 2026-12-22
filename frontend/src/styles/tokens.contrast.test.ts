@@ -24,7 +24,10 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-const CSS = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "tokens.css"), "utf8");
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CSS = readFileSync(join(HERE, "tokens.css"), "utf8");
+/** Layout-only custom properties declared by the component stylesheet. */
+const COMPONENT_CSS = readFileSync(join(HERE, "components.css"), "utf8");
 
 /** The custom properties declared inside one selector block. */
 function tokensIn(selector: string): Record<string, string> {
@@ -63,7 +66,9 @@ const DARK = tokensIn('[data-mantine-color-scheme="dark"]');
  * colour parser above only reads hexes, and the type scale, spacing, radius
  * and motion tokens are lengths and curves. */
 const DECLARED = new Set(
-  [...CSS.matchAll(/(--[a-z0-9-]+):/g)].map(([, name]) => name).filter((n): n is string => !!n),
+  [...`${CSS}\n${COMPONENT_CSS}`.matchAll(/(--[a-z0-9-]+):/g)]
+    .map(([, name]) => name)
+    .filter((n): n is string => !!n),
 );
 
 /** Every surface a component may put content on. */
@@ -162,7 +167,7 @@ describe("the tokens the components actually ask for", () => {
     return used;
   }
 
-  it("are all declared in tokens.css", () => {
+  it("are all declared in tokens.css or components.css", () => {
     /** A misspelt custom property is silent: the declaration is dropped and
      * the element simply renders without that padding or colour, which is
      * exactly the kind of thing a screenshot review misses. This caught

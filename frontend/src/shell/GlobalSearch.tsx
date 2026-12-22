@@ -11,7 +11,6 @@
  * does nothing on a phone keyboard's "go".
  */
 
-import { TextInput } from "@mantine/core";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -32,6 +31,7 @@ export function GlobalSearch() {
   return (
     <form
       role="search"
+      className="search"
       style={{ flex: 1, maxWidth: "26rem" }}
       onSubmit={(event) => {
         event.preventDefault();
@@ -42,14 +42,13 @@ export function GlobalSearch() {
         });
       }}
     >
-      <TextInput
+      <Icon name="search" size="1.05rem" />
+      <input
         type="search"
         aria-label={t("search.global")}
         placeholder={t("search.globalPlaceholder")}
         value={term}
         onChange={(event) => setTerm(event.currentTarget.value)}
-        leftSection={<Icon name="search" size="1.05rem" />}
-        styles={{ input: { background: "var(--surface-sunken)" } }}
       />
     </form>
   );

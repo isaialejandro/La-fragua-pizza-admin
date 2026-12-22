@@ -147,6 +147,9 @@ const es = {
     "Cifras de ejemplo. Un reporte que no se puede rastrear hasta una venta real no debe usarse para decidir.",
 
   "pos.caption": "Toca un producto para agregarlo a la comanda.",
+  "orders.search": "Buscar comanda",
+  "orders.searchPlaceholder": "Buscar por comanda, mesa o mesero",
+  "orders.actions": "Acciones",
   "validate.money": "Escribe un monto mayor que cero, con hasta 2 decimales.",
   "pos.orderType": "Tipo de pedido",
   "pos.type.table": "Mesa",
@@ -498,6 +501,9 @@ const en: Record<keyof typeof es, string> = {
     "Example figures. A report that cannot be traced to a real sale is not a report to decide on.",
 
   "pos.caption": "Tap a product to add it to the ticket.",
+  "orders.search": "Search an order",
+  "orders.searchPlaceholder": "Search by order, table or server",
+  "orders.actions": "Actions",
   "validate.money": "Enter an amount above zero, with up to 2 decimals.",
   "pos.orderType": "Order type",
   "pos.type.table": "Table",
