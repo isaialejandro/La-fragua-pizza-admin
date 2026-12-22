@@ -1,49 +1,36 @@
 /**
- * The dashboard: the shift at a glance.
+ * The day at a glance: takings, tickets, the hours, what sold, how it was paid.
  *
- * Four figures across the top because that is what fits on a tablet without
- * scrolling, then the shape of the day, then what sold. Deliberately not a
- * wall of widgets -- a dashboard nobody can read in ten seconds is a dashboard
- * nobody reads.
+ * Laid out from the approved template (docs/design/mockups/resumen.html). Every
+ * chart comes with its figures in a table, so the numbers are never only in a picture.
  *
- * **Preview.** Every figure here is an example until the sales endpoints
- * exist. The badge in the header says so, and so does the sidebar.
+ * **Preview.** Placeholder figures; a manager must not act on them.
  */
 
-import { Grid, Group, SimpleGrid, Stack, Table, Text } from "@mantine/core";
-
 import { PageHeader } from "@/components/PageHeader";
-import { SectionCard } from "@/components/SectionCard";
-import { StatTile } from "@/components/StatTile";
 import { StatusBadge } from "@/components/StatusBadge";
-import { BarChart } from "@/components/charts/BarChart";
-import { DonutChart } from "@/components/charts/DonutChart";
 import { useI18n } from "@/i18n/context";
 import type { MessageKey } from "@/i18n/messages";
 import { formatMoney } from "@/lib/format";
 import { fromCents, sumCents, toCents } from "@/lib/money";
 import { ORDERS, PAYMENT_MIX, SALES_BY_HOUR, TOP_ITEMS } from "@/mock/shop";
-import { STATUS_LABEL, STATUS_TONE } from "../orders/status";
 
-const PAYMENT_LABEL: Record<(typeof PAYMENT_MIX)[number]["method"], MessageKey> = {
-  card: "pay.card",
-  cash: "pay.cash",
-  transfer: "pay.transfer",
-  app: "pay.app",
-};
+import { STATUS_LABEL, STATUS_TONE } from "../orders/status";
 
 export function DashboardPage() {
   const { t } = useI18n();
 
-  // Derived during render, not stored: these are a function of the data.
-  const takings = sumCents(SALES_BY_HOUR.map((hour) => toCents(hour.amount)));
-  const paidOrders = ORDERS.filter((order) => order.status === "paid");
-  const ticketCount = 184;
-  const averageTicket = fromCents(Math.round(takings / ticketCount));
-  const openTickets = ORDERS.filter((order) => order.status !== "paid" && order.status !== "void");
+  const takingsCents = sumCents(SALES_BY_HOUR.map((h) => toCents(h.amount)));
+  const takings = fromCents(takingsCents);
+  const open = ORDERS.filter((o) => o.status === "preparing" || o.status === "ready");
+  const paid = ORDERS.filter((o) => o.status === "paid");
+  const peak = Math.max(...SALES_BY_HOUR.map((h) => toCents(h.amount)));
+  const topSold = Math.max(...TOP_ITEMS.map((i) => i.sold));
+  const paidCents = sumCents(paid.map((o) => toCents(o.total)));
+  const average = paid.length ? fromCents(Math.round(paidCents / paid.length)) : "0.00";
 
   return (
-    <Stack gap="var(--space-6)">
+    <div className="content-stack">
       <PageHeader
         title={t("nav.dashboard")}
         eyebrow={t("nav.section.operate")}
@@ -51,146 +38,160 @@ export function DashboardPage() {
         preview
       />
 
-      <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="var(--space-4)">
-        <StatTile
-          label={t("dashboard.takings")}
-          value={formatMoney(fromCents(takings))}
-          icon="cash"
-          deltaPercent={12.4}
-          deltaCaption={t("stat.vsYesterday")}
-        />
-        <StatTile
-          label={t("dashboard.tickets")}
-          value={String(ticketCount)}
-          icon="orders"
-          deltaPercent={8.1}
-          deltaCaption={t("stat.vsYesterday")}
-        />
-        <StatTile
-          label={t("dashboard.averageTicket")}
-          value={formatMoney(averageTicket)}
-          icon="reports"
-          deltaPercent={3.9}
-          deltaCaption={t("stat.vsYesterday")}
-        />
-        <StatTile
-          label={t("dashboard.voided")}
-          value={String(ORDERS.filter((order) => order.status === "void").length)}
-          icon="alert"
-          deltaPercent={-1.2}
-          deltaCaption={t("stat.vsYesterday")}
-          upIsBad
-        />
-      </SimpleGrid>
+      <div className="grid-stats">
+        <div className="stat">
+          <div className="k">{t("dashboard.takings")}</div>
+          <div className="figure">{formatMoney(takings)}</div>
+          <div className="d">{t("stat.vsYesterday")}</div>
+        </div>
+        <div className="stat">
+          <div className="k">{t("dashboard.tickets")}</div>
+          <div className="figure">{ORDERS.length}</div>
+          <div className="d">{t("dashboard.paidNote", { n: String(paid.length) })}</div>
+        </div>
+        <div className="stat">
+          <div className="k">{t("dashboard.averageTicket")}</div>
+          <div className="figure">{formatMoney(average)}</div>
+        </div>
+        <div className="stat">
+          <div className="k">{t("dashboard.voided")}</div>
+          <div className="figure">{ORDERS.filter((o) => o.status === "void").length}</div>
+        </div>
+      </div>
 
-      <Grid gap="var(--space-4)">
-        <Grid.Col span={{ base: 12, lg: 8 }}>
-          <SectionCard title={t("dashboard.byHour")}>
-            <BarChart
-              caption={t("dashboard.byHour")}
-              valueHeader={t("dashboard.takings")}
-              bars={SALES_BY_HOUR.map((hour) => ({
-                label: `${hour.hour}h`,
-                value: toCents(hour.amount),
-                display: formatMoney(hour.amount),
-              }))}
-            />
-          </SectionCard>
-        </Grid.Col>
+      <div className="split">
+        <section className="panel" aria-labelledby="by-hour">
+          <header>
+            <h2 id="by-hour" style={{ fontSize: "1.1rem" }}>
+              {t("dashboard.byHour")}
+            </h2>
+          </header>
+          <div className="body">
+            <div className="bars" role="img" aria-label={t("dashboard.byHour")}>
+              {SALES_BY_HOUR.map((h) => {
+                const cents = toCents(h.amount);
+                return (
+                  <div
+                    key={h.hour}
+                    className={cents === peak ? "peak" : undefined}
+                    style={{ height: `${(cents / peak) * 100}%` }}
+                  >
+                    <span>{h.hour}h</span>
+                  </div>
+                );
+              })}
+            </div>
+            <details>
+              <summary className="hint" style={{ cursor: "pointer" }}>
+                {t("reports.asTable")}
+              </summary>
+              <div className="tbl-wrap" style={{ marginTop: 8 }}>
+                <table className="tbl" aria-label={t("dashboard.byHour")}>
+                  <thead>
+                    <tr>
+                      <th>{t("dashboard.hour")}</th>
+                      <th className="r">{t("dashboard.takings")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {SALES_BY_HOUR.map((h) => (
+                      <tr key={h.hour}>
+                        <th scope="row">{h.hour}h</th>
+                        <td className="r num">{formatMoney(h.amount)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </section>
 
-        <Grid.Col span={{ base: 12, lg: 4 }}>
-          <SectionCard title={t("dashboard.paymentMix")}>
-            <DonutChart
-              caption={t("dashboard.paymentMix")}
-              slices={PAYMENT_MIX.map((entry) => ({
-                label: t(PAYMENT_LABEL[entry.method]),
-                value: toCents(entry.amount),
-                display: formatMoney(entry.amount),
-              }))}
-            />
-          </SectionCard>
-        </Grid.Col>
+        <section className="panel" aria-labelledby="open-title">
+          <header>
+            <h2 id="open-title" style={{ fontSize: "1.1rem" }}>
+              {t("dashboard.openTickets")}
+            </h2>
+          </header>
+          <div className="body flush">
+            {open.length === 0 ? (
+              <div className="empty">{t("dashboard.noOpenTickets")}</div>
+            ) : (
+              <div className="tbl-wrap">
+                <table className="tbl">
+                  <thead>
+                    <tr>
+                      <th>{t("order.id")}</th>
+                      <th>{t("order.where")}</th>
+                      <th>{t("order.status")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {open.map((o) => (
+                      <tr key={o.id}>
+                        <td data-label={t("order.id")} className="num">
+                          {o.id}
+                        </td>
+                        <td data-label={t("order.where")}>
+                          {o.table === null
+                            ? t(`order.channel.${o.channel}` as MessageKey)
+                            : t("order.table", { number: String(o.table) })}
+                        </td>
+                        <td data-label={t("order.status")}>
+                          <StatusBadge tone={STATUS_TONE[o.status]}>
+                            {t(STATUS_LABEL[o.status])}
+                          </StatusBadge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
 
-        <Grid.Col span={{ base: 12, lg: 6 }}>
-          <SectionCard title={t("dashboard.topItems")} flush>
-            <Table highlightOnHover>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{t("dashboard.item")}</Table.Th>
-                  <Table.Th ta="right">{t("dashboard.sold")}</Table.Th>
-                  <Table.Th ta="right">{t("dashboard.revenue")}</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {TOP_ITEMS.map((item) => (
-                  <Table.Tr key={item.name}>
-                    <Table.Td>{item.name}</Table.Td>
-                    <Table.Td ta="right">
-                      <span className="numeric">{item.sold}</span>
-                    </Table.Td>
-                    <Table.Td ta="right">
-                      <span className="numeric">{formatMoney(item.revenue)}</span>
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </SectionCard>
-        </Grid.Col>
+      <div className="split even">
+        <section className="panel" aria-labelledby="top-items">
+          <header>
+            <h2 id="top-items" style={{ fontSize: "1.1rem" }}>
+              {t("dashboard.topItems")}
+            </h2>
+          </header>
+          <div className="body">
+            <div className="bars-h">
+              {TOP_ITEMS.map((item) => (
+                <div className="bar-row" key={item.name}>
+                  <span>{item.name}</span>
+                  <span className="track">
+                    <i style={{ width: `${(item.sold / topSold) * 100}%` }} />
+                  </span>
+                  <span className="num">{item.sold}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-        <Grid.Col span={{ base: 12, lg: 6 }}>
-          <SectionCard title={t("dashboard.openTickets")} flush>
-            <Table highlightOnHover>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{t("order.id")}</Table.Th>
-                  <Table.Th>{t("order.where")}</Table.Th>
-                  <Table.Th>{t("order.status")}</Table.Th>
-                  <Table.Th ta="right">{t("order.total")}</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {openTickets.map((order) => (
-                  <Table.Tr key={order.id}>
-                    <Table.Td>
-                      <Text size="sm" fw={600} className="numeric">
-                        {order.id}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Text size="sm">
-                        {order.table === null
-                          ? t(`order.channel.${order.channel}` as MessageKey)
-                          : t("order.table", { number: String(order.table) })}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <StatusBadge tone={STATUS_TONE[order.status]}>
-                        {t(STATUS_LABEL[order.status])}
-                      </StatusBadge>
-                    </Table.Td>
-                    <Table.Td ta="right">
-                      <span className="numeric">{formatMoney(order.total)}</span>
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-
-            {openTickets.length === 0 ? (
-              <Group p="var(--space-4)">
-                <Text size="sm" c="dimmed">
-                  {t("dashboard.noOpenTickets")}
-                </Text>
-              </Group>
-            ) : null}
-          </SectionCard>
-        </Grid.Col>
-      </Grid>
-
-      <Text size="xs" c="dimmed">
-        {t("dashboard.paidNote", { count: String(paidOrders.length) })}
-      </Text>
-    </Stack>
+        <section className="panel" aria-labelledby="mix">
+          <header>
+            <h2 id="mix" style={{ fontSize: "1.1rem" }}>
+              {t("dashboard.paymentMix")}
+            </h2>
+          </header>
+          <div className="body">
+            <div className="list">
+              {PAYMENT_MIX.map((m) => (
+                <div className="trow" key={m.method}>
+                  <span>{t(`pos.pay.${m.method}` as MessageKey)}</span>
+                  <span className="num">{formatMoney(m.amount)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }

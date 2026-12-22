@@ -60,10 +60,13 @@ describe("the dashboard", () => {
     expect(screen.getByText("$40,140.00")).toBeInTheDocument();
   });
 
-  it("gives the charts a table a screen reader can read", () => {
+  it("gives the charts a table a screen reader can read", async () => {
     renderWithProviders(<DashboardPage />);
 
     // The bar chart's hidden table carries every hour as a row.
+    // The data table sits behind the chart's own "view as table" toggle, so a
+    // reader opens it first, exactly as a screen-reader user would.
+    await userEvent.click(screen.getByText("Ver como tabla"));
     const table = screen.getByRole("table", { name: "Venta por hora" });
     expect(within(table).getByRole("rowheader", { name: "20h" })).toBeInTheDocument();
     expect(within(table).getByText("$6,820.00")).toBeInTheDocument();

@@ -1,19 +1,16 @@
 /**
- * Customers: who comes back.
+ * Customers: who comes in, how often, and what they spend.
  *
- * A searchable table. The search filters in the browser because these rows are
- * a fixture -- when there is an endpoint it moves to the server and into the
- * URL, like the catalogue's.
+ * Laid out from the approved template (docs/design/mockups/clientes.html): a
+ * search over name and phone that narrows as you type, and a list that becomes
+ * labelled cards on a phone.
  *
- * **Preview.** Placeholder customers; nothing here can be edited, and no real
- * personal data is involved.
+ * **Preview.** Placeholder customers; nothing here can be changed.
  */
 
-import { Group, Stack, Table, Text } from "@mantine/core";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { PageHeader } from "@/components/PageHeader";
-import { SearchInput } from "@/components/SearchInput";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { Tone } from "@/components/tone";
 import { useI18n } from "@/i18n/context";
@@ -21,32 +18,24 @@ import type { MessageKey } from "@/i18n/messages";
 import { formatMoney } from "@/lib/format";
 import { CUSTOMERS, type Customer } from "@/mock/shop";
 
-const TIER_LABEL: Record<Customer["tier"], MessageKey> = {
-  regular: "customers.regular",
-  frequent: "customers.frequent",
-  vip: "customers.vip",
-};
-
 const TIER_TONE: Record<Customer["tier"], Tone> = {
-  regular: "neutral",
-  frequent: "warn",
   vip: "ok",
+  frequent: "warn",
+  regular: "neutral",
 };
 
 export function CustomersPage() {
   const { t } = useI18n();
-  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
 
-  const term = search.trim().toLowerCase();
-  const rows =
-    term === ""
-      ? CUSTOMERS
-      : CUSTOMERS.filter(
-          (customer) => customer.name.toLowerCase().includes(term) || customer.phone.includes(term),
-        );
+  const rows = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (term === "") return CUSTOMERS;
+    return CUSTOMERS.filter((c) => `${c.name} ${c.phone}`.toLowerCase().includes(term));
+  }, [query]);
 
   return (
-    <Stack gap="var(--space-6)">
+    <div className="content-stack">
       <PageHeader
         title={t("nav.customers")}
         eyebrow={t("nav.section.insight")}
@@ -54,63 +43,68 @@ export function CustomersPage() {
         preview
       />
 
-      <Group align="flex-end">
-        <SearchInput
-          value={search}
-          placeholder={t("customers.searchPlaceholder")}
-          onChange={setSearch}
-        />
-      </Group>
+      <section className="panel">
+        <header>
+          <label className="search" style={{ flex: "1 1 260px" }}>
+            <span className="sr">{t("customers.searchPlaceholder")}</span>
+            <input
+              type="search"
+              value={query}
+              placeholder={t("customers.searchPlaceholder")}
+              onChange={(event) => setQuery(event.currentTarget.value)}
+            />
+          </label>
+          <span className="hint" aria-live="polite">
+            {rows.length} / {CUSTOMERS.length}
+          </span>
+        </header>
 
-      <Table.ScrollContainer minWidth={700}>
-        <Table highlightOnHover striped="even">
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{t("customers.name")}</Table.Th>
-              <Table.Th>{t("customers.phone")}</Table.Th>
-              <Table.Th>{t("customers.tier")}</Table.Th>
-              <Table.Th ta="right">{t("customers.visits")}</Table.Th>
-              <Table.Th ta="right">{t("customers.spent")}</Table.Th>
-              <Table.Th>{t("customers.lastVisit")}</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-
-          <Table.Tbody>
-            {rows.map((customer) => (
-              <Table.Tr key={customer.id}>
-                <Table.Td>
-                  <Text size="sm" fw={600}>
-                    {customer.name}
-                  </Text>
-                </Table.Td>
-                <Table.Td>
-                  <span className="numeric">{customer.phone}</span>
-                </Table.Td>
-                <Table.Td>
-                  <StatusBadge tone={TIER_TONE[customer.tier]}>
-                    {t(TIER_LABEL[customer.tier])}
-                  </StatusBadge>
-                </Table.Td>
-                <Table.Td ta="right">
-                  <span className="numeric">{customer.visits}</span>
-                </Table.Td>
-                <Table.Td ta="right">
-                  <span className="numeric">{formatMoney(customer.spent)}</span>
-                </Table.Td>
-                <Table.Td>
-                  <span className="numeric">{customer.lastVisit}</span>
-                </Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      </Table.ScrollContainer>
-
-      {rows.length === 0 ? (
-        <Text size="sm" c="dimmed">
-          {t("customers.noMatch")}
-        </Text>
-      ) : null}
-    </Stack>
+        <div className="tbl-wrap">
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th>{t("customers.name")}</th>
+                <th>{t("customers.phone")}</th>
+                <th>{t("customers.lastVisit")}</th>
+                <th className="r">{t("customers.visits")}</th>
+                <th className="r">{t("customers.spent")}</th>
+                <th>{t("customers.tier")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((c) => (
+                <tr key={c.id}>
+                  <td data-label={t("customers.name")}>
+                    <b>{c.name}</b>
+                  </td>
+                  <td data-label={t("customers.phone")} className="num">
+                    {c.phone}
+                  </td>
+                  <td data-label={t("customers.lastVisit")}>{c.lastVisit}</td>
+                  <td data-label={t("customers.visits")} className="r num">
+                    {c.visits}
+                  </td>
+                  <td data-label={t("customers.spent")} className="r num">
+                    {formatMoney(c.spent)}
+                  </td>
+                  <td data-label={t("customers.tier")}>
+                    <StatusBadge tone={TIER_TONE[c.tier]}>
+                      {t(`customers.tier.${c.tier}` as MessageKey)}
+                    </StatusBadge>
+                  </td>
+                </tr>
+              ))}
+              {rows.length === 0 ? (
+                <tr>
+                  <td colSpan={6}>
+                    <div className="empty">{t("customers.noMatch")}</div>
+                  </td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   );
 }

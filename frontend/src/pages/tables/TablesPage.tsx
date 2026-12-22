@@ -1,16 +1,14 @@
 /**
  * The floor: every table, what state it is in, and for how long.
  *
- * A grid of tiles rather than a drawn floor plan. A real plan has to be
- * authored per shop and maintained when the furniture moves; a grid is read
- * just as fast and is right on the first day.
+ * Laid out from the approved template (docs/design/mockups/mesas.html): the
+ * plan of the room as tappable tables, and a panel for the one chosen. Each
+ * table names its state in words as well as colour.
  *
- * State is carried by a word on every tile, not only by its colour.
- *
- * **Preview.** Placeholder tables; nothing here seats or clears anybody.
+ * **Preview.** Placeholder floor; nothing here can be changed.
  */
 
-import { Card, Group, SimpleGrid, Stack, Text } from "@mantine/core";
+import { useState } from "react";
 
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -18,9 +16,9 @@ import type { Tone } from "@/components/tone";
 import { useI18n } from "@/i18n/context";
 import type { MessageKey } from "@/i18n/messages";
 import { formatMoney } from "@/lib/format";
-import { TABLES, type TableState } from "@/mock/shop";
+import { TABLES, type ShopTable } from "@/mock/shop";
 
-const STATE_LABEL: Record<TableState, MessageKey> = {
+const STATE_LABEL: Record<ShopTable["state"], MessageKey> = {
   free: "tables.free",
   seated: "tables.seated",
   ordered: "tables.ordered",
@@ -28,22 +26,23 @@ const STATE_LABEL: Record<TableState, MessageKey> = {
   dirty: "tables.dirty",
 };
 
-const STATE_TONE: Record<TableState, Tone> = {
+const STATE_TONE: Record<ShopTable["state"], Tone> = {
   free: "ok",
   seated: "neutral",
   ordered: "warn",
   bill: "warn",
-  dirty: "err",
+  dirty: "neutral",
 };
 
 export function TablesPage() {
   const { t } = useI18n();
-
+  const [chosen, setChosen] = useState<number | null>(null);
   const free = TABLES.filter((table) => table.state === "free").length;
-  const seats = TABLES.reduce((total, table) => total + table.seats, 0);
+  const seats = TABLES.reduce((sum, table) => sum + table.seats, 0);
+  const selected = TABLES.find((table) => table.number === chosen) ?? null;
 
   return (
-    <Stack gap="var(--space-6)">
+    <div className="content-stack">
       <PageHeader
         title={t("nav.tables")}
         eyebrow={t("nav.section.operate")}
@@ -51,47 +50,77 @@ export function TablesPage() {
         preview
       />
 
-      <SimpleGrid cols={{ base: 2, sm: 3, lg: 4, xl: 6 }} spacing="var(--space-4)">
-        {TABLES.map((table) => (
-          <Card
-            key={table.number}
-            padding="var(--space-4)"
-            radius="md"
-            style={{
-              background: "var(--surface-raised)",
-              border: "1px solid var(--border)",
-              boxShadow: "var(--shadow-raised)",
-            }}
-          >
-            <Stack gap="var(--space-3)" align="flex-start">
-              <Group justify="space-between" w="100%" wrap="nowrap">
-                <Text className="figure" fz="calc(var(--text-subhead) * 1.4)" span>
-                  {table.number}
-                </Text>
-                <Text size="xs" c="dimmed">
-                  {t("tables.seats", { n: String(table.seats) })}
-                </Text>
-              </Group>
+      <div className="split">
+        <section className="panel" aria-labelledby="floor-title">
+          <header>
+            <h2 id="floor-title" style={{ fontSize: "1.1rem" }}>
+              {t("nav.tables")}
+            </h2>
+            <div className="legend">
+              {(Object.keys(STATE_LABEL) as ShopTable["state"][]).map((state) => (
+                <span key={state}>
+                  <i
+                    style={{
+                      background: `var(--state-${STATE_TONE[state] === "neutral" ? "warn" : STATE_TONE[state]})`,
+                    }}
+                  />
+                  {t(STATE_LABEL[state])}
+                </span>
+              ))}
+            </div>
+          </header>
+          <div className="body">
+            <div className="floor-grid" role="group" aria-label={t("nav.tables")}>
+              {TABLES.map((table) => (
+                <button
+                  key={table.number}
+                  type="button"
+                  className={`tbl-node ${table.state === "free" ? "free" : table.state === "dirty" ? "clean" : "occ"}`}
+                  aria-pressed={chosen === table.number}
+                  onClick={() => setChosen(table.number)}
+                  aria-label={`${table.number}, ${t(STATE_LABEL[table.state])}, ${t("tables.seats", { n: String(table.seats) })}`}
+                >
+                  <b>{table.number}</b>
+                  <small>{t(STATE_LABEL[table.state])}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
 
-              <StatusBadge tone={STATE_TONE[table.state]}>
-                {t(STATE_LABEL[table.state])}
+        <section className="panel" aria-labelledby="chosen-title">
+          <header>
+            <h2 id="chosen-title" style={{ fontSize: "1.1rem" }}>
+              {selected ? `${t("nav.tables")} ${selected.number}` : t("tables.pick")}
+            </h2>
+            {selected ? (
+              <StatusBadge tone={STATE_TONE[selected.state]}>
+                {t(STATE_LABEL[selected.state])}
               </StatusBadge>
-
-              {table.occupiedFor === undefined ? null : (
-                <Text size="xs" c="dimmed">
-                  {t("tables.occupiedFor", { n: String(table.occupiedFor) })}
-                </Text>
-              )}
-
-              {table.total === undefined ? null : (
-                <Text size="sm" fw={600} className="numeric">
-                  {formatMoney(table.total)}
-                </Text>
-              )}
-            </Stack>
-          </Card>
-        ))}
-      </SimpleGrid>
-    </Stack>
+            ) : null}
+          </header>
+          <div className="body">
+            {selected ? (
+              <div className="list">
+                <div className="trow">
+                  <span>{t("tables.seats", { n: String(selected.seats) })}</span>
+                </div>
+                {selected.occupiedFor !== undefined ? (
+                  <div className="trow">
+                    <span>{t("tables.occupiedFor", { n: String(selected.occupiedFor) })}</span>
+                  </div>
+                ) : null}
+                {selected.total !== undefined ? (
+                  <div className="trow big">
+                    <span>{t("order.total")}</span>
+                    <span className="figure">{formatMoney(selected.total)}</span>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }
