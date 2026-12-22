@@ -21,8 +21,10 @@ import {
   type Router,
 } from "@tanstack/react-router";
 
+import { ForgotPasswordPage } from "@/auth/ForgotPasswordPage";
 import { LoginPage } from "@/auth/LoginPage";
 import { RequireSession } from "@/auth/RequireSession";
+import { ResetPasswordPage } from "@/auth/ResetPasswordPage";
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
 import { IngredientsPage } from "@/pages/IngredientsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
@@ -39,11 +41,38 @@ const rootRoute = createRootRoute({
   ),
 });
 
-/** Public: the one route that must work without a session. */
+/**
+ * Public: the routes that must work without a session.
+ *
+ * All three are outside `shellRoute` rather than guarded inside it. Someone
+ * following a reset link has by definition forgotten how to get a session,
+ * and the gate would bounce them to /login before the key was ever read.
+ */
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login",
   component: LoginPage,
+});
+
+const forgotPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/forgot-password",
+  component: ForgotPasswordPage,
+});
+
+/**
+ * The key is a path parameter because that is the shape allauth puts in the
+ * email (`HEADLESS_FRONTEND_URLS`), and because a key in a query string ends
+ * up in more logs and referrers than one in a path does.
+ */
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/reset-password/$key",
+  component: function ResetPasswordRoute() {
+    const { key } = resetPasswordRoute.useParams();
+
+    return <ResetPasswordPage resetKey={key} />;
+  },
 });
 
 /** Everything else lives behind the session gate and inside the shell. */
@@ -119,6 +148,8 @@ const notFoundRoute = createRoute({
 
 export const routeTree = rootRoute.addChildren([
   loginRoute,
+  forgotPasswordRoute,
+  resetPasswordRoute,
   shellRoute.addChildren([indexRoute, ingredientsRoute, forbiddenRoute, notFoundRoute]),
 ]);
 

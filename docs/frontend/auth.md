@@ -41,6 +41,7 @@ with a message they can act on.
 |---|---|---|
 | Login returns **409** | A session already exists — a second tab, or Back to `/login` | Treated as success |
 | Logout returns **401** | The status describes the session that now exists, which is none | Treated as success |
+| Password reset returns **401** | Same reason: the password changed and no session was created | Treated as success |
 | Anonymous API call returns **403**, not 401 | Session auth sends no `WWW-Authenticate` challenge | Expected; `isAuthFailure` covers both |
 
 Only a transport failure counts as a failed logout. A UI that says "signed
@@ -49,8 +50,8 @@ out" while the cookie still works is the worst of both.
 ## Uniform failure message
 
 `login()` reports the same message for every rejection, whatever allauth
-said. A different message for "no such account" tells an attacker which email
-addresses exist. Per-field errors from the body are still kept in
+said. A different message for "no such account" tells an attacker which
+usernames exist. Per-field errors from the body are still kept in
 `ApiError.details` for a form to use; they are just not what the user is
 shown on a credential failure.
 
@@ -153,9 +154,45 @@ unit tests:
 `apps/accounts/tests/test_login_flow.py` goes through the real endpoint rather
 than `force_authenticate`, which is why those paths are now covered.
 
-## Known gaps
+## Password reset
 
-- **No password reset.** Needs a domain with DKIM alignment first.
+Three public routes, all outside the session gate — somebody who has
+forgotten their password has by definition no session to be gated on.
+
+| Route | Screen | Calls |
+|---|---|---|
+| `/login` | `LoginPage` | `login({ username, password })` |
+| `/forgot-password` | `ForgotPasswordPage` | `requestPasswordReset(email)` |
+| `/reset-password/$key` | `ResetPasswordPage` | `resetPassword(key, password)` |
+
+The three share `AuthCard`, which carries the `main` landmark and the `h1`.
+
+**The key is a path parameter**, because that is the shape
+`HEADLESS_FRONTEND_URLS` puts in the email, and because a secret in a query
+string ends up in more referrers and logs than one in a path.
+
+**`requestPasswordReset` resolves on a 400.** An address that holds no account
+must produce the same screen as one that does, or the form answers "does this
+person work here?" for anyone who asks. Only a lockout (429) and a server
+fault reject, because those two the person can act on.
+
+**`resetPassword` splits the 400 in two**, on the `param` allauth returns,
+because the halves need opposite actions:
+
+| Code | Meaning | Screen |
+|---|---|---|
+| `ResetOutcome.invalidKey` | Expired, already spent, or never real | Dead-link screen with "ask for a new link" |
+| `ResetOutcome.weakPassword` | The server refused the password | Stays on the form, error on the field |
+
+Success does not sign anyone in: the endpoint leaves no session, and handing
+someone a logged-in app straight from an email link is a worse default than
+asking them to type the password they just chose.
+
+Backend policy — fifteen minutes, single use, rate limits, no mail to unknown
+addresses — lives in `config/settings/base.py` and is pinned by
+`apps/accounts/tests/test_password_reset.py`.
+
+## Known gaps
 - **No second factor.** The plan calls for TOTP on privileged roles.
 - **No idle timeout and no "session expired" interception.** The
   `auth.sessionExpired` message key exists but nothing shows it yet; an

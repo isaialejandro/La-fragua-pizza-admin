@@ -502,8 +502,14 @@ export interface components {
     Me: {
       readonly id: number;
       /**
+       * Nombre de usuario
+       * @description What this person types to sign in. 150 characters or fewer.
+       */
+      readonly username: string;
+      /**
        * Dirección de correo electrónico
        * Format: email
+       * @description Where a password-reset link is sent. Required: without it there is no way back in.
        */
       readonly email: string;
       full_name?: string;

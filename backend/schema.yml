@@ -1516,11 +1516,18 @@ components:
         id:
           type: integer
           readOnly: true
+        username:
+          type: string
+          readOnly: true
+          title: Nombre de usuario
+          description: What this person types to sign in. 150 characters or fewer.
         email:
           type: string
           format: email
           readOnly: true
           title: Dirección de correo electrónico
+          description: 'Where a password-reset link is sent. Required: without it
+            there is no way back in.'
         full_name:
           type: string
           maxLength: 150
@@ -1555,6 +1562,7 @@ components:
       - is_superuser
       - permissions
       - roles
+      - username
     PaginatedCategoryList:
       type: object
       required:

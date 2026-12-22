@@ -30,6 +30,7 @@ class MeSerializer(serializers.ModelSerializer[User]):
         model = User
         fields = [
             "id",
+            "username",
             "email",
             "full_name",
             "language",
@@ -37,10 +38,12 @@ class MeSerializer(serializers.ModelSerializer[User]):
             "roles",
             "permissions",
         ]
-        # Everything a user must not grant themselves. `email` is read-only
-        # because it is the login identifier: changing it is an account
-        # operation for someone with `accounts.manage_users`, not a profile edit.
-        read_only_fields = ["id", "email", "is_superuser"]
+        # Everything a user must not grant themselves. `username` is the
+        # login identifier and `email` the recovery channel; changing either
+        # is an account operation for someone with `accounts.manage_users`,
+        # not a profile edit. Letting a user move their own recovery address
+        # would turn one stolen session into a permanent takeover.
+        read_only_fields = ["id", "username", "email", "is_superuser"]
 
     def get_roles(self, obj: User) -> list[str]:
         # Sorted: Group declares no ordering, and an unstable list makes the

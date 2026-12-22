@@ -37,3 +37,25 @@ CSRF_COOKIE_SECURE = True
 
 # Email verification is mandatory once real accounts exist.
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+
+
+# ------------------------------------------------------------- email ----
+#
+# A password-reset link that is never delivered is an account nobody can get
+# back into, so this joins the secret key as a reason to refuse to boot
+# rather than to fail quietly at the moment somebody needs it.
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = env("EMAIL_HOST", default="")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_TIMEOUT = 10  # seconds: a hung SMTP host must not hold a worker open
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="")
+
+if not EMAIL_HOST or not DEFAULT_FROM_EMAIL:
+    raise ImproperlyConfigured(
+        "EMAIL_HOST and DEFAULT_FROM_EMAIL must be set in production: "
+        "without them a forgotten password cannot be reset."
+    )

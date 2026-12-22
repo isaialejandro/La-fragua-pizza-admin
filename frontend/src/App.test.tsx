@@ -78,6 +78,160 @@ describe("App", () => {
     });
   });
 
+  describe("forgetting a password", () => {
+    beforeEach(() => {
+      server.use(http.get(API.me, () => notAuthenticated()));
+    });
+
+    it("offers a way out from the login screen", async () => {
+      renderWithProviders(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Iniciar sesión" });
+
+      await userEvent.click(screen.getByRole("link", { name: "¿Olvidaste tu contraseña?" }));
+
+      expect(
+        await screen.findByRole("heading", { level: 1, name: "Recuperar el acceso" }),
+      ).toBeInTheDocument();
+    });
+
+    it("says the same thing whether or not the address has an account", async () => {
+      // The one assertion that keeps this form from answering "does this
+      // person work here?" for anybody who asks it.
+      server.use(
+        http.post(API.passwordRequest, () => HttpResponse.json({ status: 400 }, { status: 400 })),
+      );
+      window.history.replaceState(null, "", "/forgot-password");
+      renderWithProviders(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Recuperar el acceso" });
+
+      await userEvent.type(screen.getByLabelText(/Correo electrónico/), "nobody@example.com");
+      await userEvent.click(screen.getByRole("button", { name: "Enviar el enlace" }));
+
+      expect(
+        await screen.findByRole("heading", { level: 1, name: "Revisa tu correo" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("15 minutos");
+    });
+
+    it("reports a lockout instead of claiming the mail was sent", async () => {
+      server.use(
+        http.post(API.passwordRequest, () => HttpResponse.json({ status: 429 }, { status: 429 })),
+      );
+      window.history.replaceState(null, "", "/forgot-password");
+      renderWithProviders(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Recuperar el acceso" });
+
+      await userEvent.type(screen.getByLabelText(/Correo electrónico/), "ana@lafragua.mx");
+      await userEvent.click(screen.getByRole("button", { name: "Enviar el enlace" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("Demasiadas solicitudes");
+    });
+
+    it("has no accessibility violations on the request screen", async () => {
+      window.history.replaceState(null, "", "/forgot-password");
+      const { container } = renderWithProviders(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Recuperar el acceso" });
+
+      expect(await axe(container)).toHaveNoViolations();
+    });
+  });
+
+  describe("following a reset link", () => {
+    beforeEach(() => {
+      server.use(http.get(API.me, () => notAuthenticated()));
+      window.history.replaceState(null, "", "/reset-password/a-fresh-key");
+    });
+
+    it("sets the new password and sends the user to sign in", async () => {
+      server.use(http.post(API.passwordReset, () => HttpResponse.json({ status: 200 })));
+      renderWithProviders(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Nueva contraseña" });
+
+      await userEvent.type(screen.getByLabelText(/^Contraseña nueva/), "brand-new-pass-9876");
+      await userEvent.type(screen.getByLabelText(/Repite la contraseña/), "brand-new-pass-9876");
+      await userEvent.click(screen.getByRole("button", { name: "Guardar la contraseña" }));
+
+      expect(
+        await screen.findByRole("heading", { level: 1, name: "Contraseña actualizada" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Volver a iniciar sesión" })).toBeInTheDocument();
+    });
+
+    it("catches a mistyped confirmation before asking the server", async () => {
+      let posted = false;
+      server.use(
+        http.post(API.passwordReset, () => {
+          posted = true;
+          return HttpResponse.json({ status: 200 });
+        }),
+      );
+      renderWithProviders(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Nueva contraseña" });
+
+      await userEvent.type(screen.getByLabelText(/^Contraseña nueva/), "brand-new-pass-9876");
+      await userEvent.type(screen.getByLabelText(/Repite la contraseña/), "brand-new-pass-9875");
+      await userEvent.click(screen.getByRole("button", { name: "Guardar la contraseña" }));
+
+      expect(await screen.findByText("Las dos contraseñas no coinciden.")).toBeInTheDocument();
+      expect(posted).toBe(false);
+    });
+
+    it("sends an expired key back for a new link, not to a generic error", async () => {
+      server.use(
+        http.post(API.passwordReset, () =>
+          HttpResponse.json(
+            { status: 400, errors: [{ param: "key", message: "Invalid or expired key." }] },
+            { status: 400 },
+          ),
+        ),
+      );
+      renderWithProviders(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Nueva contraseña" });
+
+      await userEvent.type(screen.getByLabelText(/^Contraseña nueva/), "brand-new-pass-9876");
+      await userEvent.type(screen.getByLabelText(/Repite la contraseña/), "brand-new-pass-9876");
+      await userEvent.click(screen.getByRole("button", { name: "Guardar la contraseña" }));
+
+      expect(
+        await screen.findByRole("heading", { level: 1, name: "Este enlace ya no sirve" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Pedir un enlace nuevo" })).toBeInTheDocument();
+    });
+
+    it("keeps a refused password on the form, where it can be fixed", async () => {
+      server.use(
+        http.post(API.passwordReset, () =>
+          HttpResponse.json(
+            {
+              status: 400,
+              errors: [{ param: "password", message: "Esta contraseña es demasiado corta." }],
+            },
+            { status: 400 },
+          ),
+        ),
+      );
+      renderWithProviders(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Nueva contraseña" });
+
+      await userEvent.type(screen.getByLabelText(/^Contraseña nueva/), "corta");
+      await userEvent.type(screen.getByLabelText(/Repite la contraseña/), "corta");
+      await userEvent.click(screen.getByRole("button", { name: "Guardar la contraseña" }));
+
+      expect(await screen.findByText("Esta contraseña es demasiado corta.")).toBeInTheDocument();
+      // Still on the form, not on the dead-key screen.
+      expect(
+        screen.getByRole("heading", { level: 1, name: "Nueva contraseña" }),
+      ).toBeInTheDocument();
+    });
+
+    it("has no accessibility violations on the reset screen", async () => {
+      const { container } = renderWithProviders(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Nueva contraseña" });
+
+      expect(await axe(container)).toHaveNoViolations();
+    });
+  });
+
   describe("when nobody is signed in", () => {
     beforeEach(() => {
       server.use(http.get(API.me, () => notAuthenticated()));
@@ -109,14 +263,14 @@ describe("App", () => {
       await screen.findByRole("heading", { level: 1, name: "Iniciar sesión" });
 
       // Mantine appends " *" to a required field's label, so the accessible
-      // name is "Correo electrónico *" -- matched loosely rather than pinning
+      // name is "Usuario *" -- matched loosely rather than pinning
       // the test to that detail.
-      await userEvent.type(screen.getByLabelText(/Correo electrónico/), "ana@lafragua.mx");
+      await userEvent.type(screen.getByLabelText(/Usuario/), "ana");
       await userEvent.type(screen.getByLabelText(/Contraseña/), "wrong-password");
       await userEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
 
       const alert = await screen.findByRole("alert");
-      expect(alert).toHaveTextContent("Correo o contraseña incorrectos.");
+      expect(alert).toHaveTextContent("Usuario o contraseña incorrectos.");
     });
 
     it("reports a rate-limit lockout instead of blaming the password", async () => {
@@ -124,13 +278,13 @@ describe("App", () => {
       renderWithProviders(<App />);
       await screen.findByRole("heading", { level: 1, name: "Iniciar sesión" });
 
-      await userEvent.type(screen.getByLabelText(/Correo electrónico/), "ana@lafragua.mx");
+      await userEvent.type(screen.getByLabelText(/Usuario/), "ana");
       await userEvent.type(screen.getByLabelText(/Contraseña/), "right-password");
       await userEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
 
       const alert = await screen.findByRole("alert");
       expect(alert).toHaveTextContent(/Demasiados intentos/);
-      expect(alert).not.toHaveTextContent("Correo o contraseña incorrectos.");
+      expect(alert).not.toHaveTextContent("Usuario o contraseña incorrectos.");
     });
 
     it("has no detectable accessibility violations", async () => {

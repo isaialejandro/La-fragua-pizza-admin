@@ -21,8 +21,15 @@ def api() -> APIClient:
 
 @pytest.fixture
 def make_user(db: None) -> Callable[..., User]:
-    def _make(email: str = "staff@example.com", **kwargs: Any) -> User:
-        return User.objects.create_user(email=email, password="test-pass-1234", **kwargs)
+    def _make(email: str = "staff@example.com", username: str | None = None, **kwargs: Any) -> User:
+        # Default the username off the address so a test that cares about
+        # neither can keep passing just the one it already wrote.
+        return User.objects.create_user(
+            username=username or email.split("@", 1)[0],
+            email=email,
+            password="test-pass-1234",
+            **kwargs,
+        )
 
     return _make
 

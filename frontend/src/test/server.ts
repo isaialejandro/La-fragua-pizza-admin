@@ -18,6 +18,8 @@ export const API = {
   csrf: "/api/v1/csrf/",
   login: "/_allauth/browser/v1/auth/login",
   session: "/_allauth/browser/v1/auth/session",
+  passwordRequest: "/_allauth/browser/v1/auth/password/request",
+  passwordReset: "/_allauth/browser/v1/auth/password/reset",
   ingredients: "/api/v1/ingredients/",
   ingredient: "/api/v1/ingredients/:id/",
   categories: "/api/v1/categories/",
@@ -108,6 +110,7 @@ export function makeIngredient(overrides: Partial<Ingredient> = {}): Ingredient 
 export function makeMe(overrides: Partial<Me> = {}): Me {
   return {
     id: 1,
+    username: "ana",
     email: "ana@lafragua.mx",
     full_name: "Ana Ruiz",
     language: "es",

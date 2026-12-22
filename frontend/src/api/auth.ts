@@ -79,7 +79,7 @@ async function readBody(response: Response): Promise<AllauthBody> {
 }
 
 export interface Credentials {
-  email: string;
+  username: string;
   password: string;
 }
 
@@ -109,7 +109,7 @@ function loginFailure(status: number): { code: string; message: string } {
       message: "El servidor no pudo procesar el inicio de sesión. Inténtalo de nuevo.",
     };
   }
-  return { code: ErrorCode.notAuthenticated, message: "Correo o contraseña incorrectos." };
+  return { code: ErrorCode.notAuthenticated, message: "Usuario o contraseña incorrectos." };
 }
 
 /**
@@ -171,4 +171,110 @@ export async function logout(): Promise<void> {
       cause,
     });
   }
+}
+
+/**
+ * Ask for a password-reset link.
+ *
+ * Resolves on anything the server answers short of a transport failure or a
+ * lockout -- including an address that holds no account. That is the point:
+ * the screen must say the same thing either way, or the form becomes a way to
+ * ask which addresses are real. The server sends no mail in that case.
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  let response: Response;
+
+  try {
+    response = await post("/auth/password/request", "POST", { email });
+  } catch (cause) {
+    throw new ApiError({
+      code: ErrorCode.internalError,
+      message: "No se pudo conectar con el servidor. Revisa la conexión.",
+      status: 0,
+      cause,
+    });
+  }
+
+  if (response.status === 429) {
+    throw new ApiError({
+      code: ErrorCode.throttled,
+      message: "Demasiadas solicitudes. Espera unos minutos antes de volver a probar.",
+      status: 429,
+    });
+  }
+
+  if (response.status >= 500) {
+    throw new ApiError({
+      code: ErrorCode.internalError,
+      message: "El servidor no pudo procesar la solicitud. Inténtalo de nuevo.",
+      status: response.status,
+    });
+  }
+}
+
+/** Why a reset could not be completed, so the screen can say something useful. */
+export const ResetOutcome = {
+  /** The key is unknown, already spent, or older than fifteen minutes. */
+  invalidKey: "invalid_key",
+  /** The server refused the new password -- too short, too common, too like the name. */
+  weakPassword: "weak_password",
+} as const;
+
+/**
+ * Set a new password from a reset key.
+ *
+ * A 400 is split in two, because the two halves need opposite actions: a dead
+ * key means "ask for a new link", a weak password means "try another one here".
+ * allauth marks the difference with the `param` on each error it returns.
+ */
+export async function resetPassword(key: string, password: string): Promise<void> {
+  let response: Response;
+
+  try {
+    response = await post("/auth/password/reset", "POST", { key, password });
+  } catch (cause) {
+    throw new ApiError({
+      code: ErrorCode.internalError,
+      message: "No se pudo conectar con el servidor. Revisa la conexión.",
+      status: 0,
+      cause,
+    });
+  }
+
+  // 401 is success here: the password changed and there is still no session,
+  // which is exactly the state this screen wants to hand to /login.
+  if (response.ok || response.status === 401) return;
+
+  const body = await readBody(response);
+  const params = new Set((body.errors ?? []).map((entry) => entry.param));
+  const fieldErrors = Object.fromEntries(
+    (body.errors ?? [])
+      .filter((entry): entry is AllauthError & { param: string } => Boolean(entry.param))
+      .map((entry) => [entry.param, [entry.message ?? ""]]),
+  );
+
+  if (response.status === 429) {
+    throw new ApiError({
+      code: ErrorCode.throttled,
+      message: "Demasiados intentos. Espera unos minutos antes de volver a probar.",
+      status: 429,
+    });
+  }
+
+  // Only the password was objected to: the key is still good, so stay here.
+  if (params.has("password") && !params.has("key")) {
+    throw new ApiError({
+      code: ResetOutcome.weakPassword,
+      message: "Esa contraseña no cumple los requisitos.",
+      status: response.status,
+      details: fieldErrors,
+    });
+  }
+
+  throw new ApiError({
+    code: ResetOutcome.invalidKey,
+    message: "Este enlace ya no sirve.",
+    status: response.status,
+    details: fieldErrors,
+  });
 }

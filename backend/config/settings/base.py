@@ -183,19 +183,62 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# Email is the login identifier; there is no separate username.
-ACCOUNT_LOGIN_METHODS = {"email"}
-ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+# The username is what the login form asks for. Email is accepted too:
+# it costs one set member, and somebody who has always typed their address
+# is not locked out by a change of convention. Both resolve to one account,
+# because both columns are unique.
+ACCOUNT_LOGIN_METHODS = {"username", "email"}
+
+# Email is starred as well as username: an account with no address cannot be
+# sent a reset link, and an unrecoverable account is a support call with no
+# answer. `UserManager.create_user` refuses one too, so the rule holds for
+# `createsuperuser` and for code paths that never see this form.
+ACCOUNT_SIGNUP_FIELDS = ["username*", "email*", "password1*", "password2*"]
 ACCOUNT_EMAIL_VERIFICATION = "optional"
 ACCOUNT_UNIQUE_EMAIL = True
 
-# This User has no `username` field -- email is the identifier. allauth has
-# to be told, or its default display name does `getattr(user, "username")`
-# and every successful login 500s on the way out. Found by the first real
-# login against a running stack; `apps/accounts/tests/test_login_flow.py`
-# now covers it.
-ACCOUNT_USER_MODEL_USERNAME_FIELD = None
+ACCOUNT_USER_MODEL_USERNAME_FIELD = "username"
 ACCOUNT_USER_MODEL_EMAIL_FIELD = "email"
+# Same character set the model validator enforces, so the refusal reads the
+# same whether it came from allauth's form or from a direct `create_user`.
+ACCOUNT_USERNAME_VALIDATORS = "apps.accounts.models.USERNAME_VALIDATORS"
+ACCOUNT_PRESERVE_USERNAME_CASING = False
+
+# -- password reset --------------------------------------------------
+#
+# 15 minutes. Django's own setting, which allauth's token generator honours;
+# there is no second knob to keep in step.
+PASSWORD_RESET_TIMEOUT = 900
+
+# The link in the email has to land in the SPA, not on an allauth page --
+# HEADLESS_ONLY means those pages are not mounted at all.
+# nosec comments: bandit's B105 matches any string assigned under a key
+# containing "password" and reads these as credentials. They are a URL
+# template and three rate-limit rules.
+HEADLESS_FRONTEND_URLS = {
+    "account_reset_password_from_key": "/reset-password/{key}",  # nosec B105
+}
+
+# Asked to reset a password for an address that holds no account, allauth's
+# default is to mail that address "you have no account, sign up here". There
+# is no signup here -- staff accounts are created by an owner -- so the mail
+# would advertise a page that does not exist, to somebody who never asked,
+# and it makes the form a way to post mail to strangers. Off: an unknown
+# address gets the same HTTP answer as a known one and no mail at all, which
+# is also what keeps the form from reporting who has an account.
+ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False
+
+# Overridden with a real address in production, where it is mandatory.
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="La Fragua <no-reply@localhost>")
+
+# A reset form with no limit is an email cannon pointed at whoever owns the
+# address. Capped per address and per caller; the login limit is allauth's
+# own default, restated here so the three live together.
+ACCOUNT_RATE_LIMITS = {
+    "reset_password": "3/m/ip,5/h/key",  # nosec B105
+    "reset_password_from_key": "10/m/ip",  # nosec B105
+    "login_failed": "5/5m/ip,5/5m/key",
+}
 
 # Session cookies, not JWT: HttpOnly beats a token in localStorage and
 # revocation is immediate (simplejwt was dropped, see plan section 2).

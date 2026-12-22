@@ -28,15 +28,43 @@ const es = {
 
   "auth.signIn": "Iniciar sesión",
   "auth.signOut": "Cerrar sesión",
+  "auth.username": "Usuario",
   "auth.email": "Correo electrónico",
   "auth.password": "Contraseña",
   "auth.signingIn": "Iniciando sesión…",
-  "auth.failed": "Correo o contraseña incorrectos.",
+  "auth.failed": "Usuario o contraseña incorrectos.",
   "auth.throttled": "Demasiados intentos. Espera unos minutos antes de volver a probar.",
   "auth.serverError": "El servidor no pudo procesar el inicio de sesión. Inténtalo de nuevo.",
   "auth.required": "Inicia sesión para continuar.",
   "auth.checking": "Verificando tu sesión…",
   "auth.unreachable": "No se pudo verificar tu sesión. El servidor no respondió.",
+
+  "reset.link": "¿Olvidaste tu contraseña?",
+  "reset.request.title": "Recuperar el acceso",
+  "reset.request.intro":
+    "Escribe el correo de tu cuenta y te enviamos un enlace para crear una contraseña nueva.",
+  "reset.request.submit": "Enviar el enlace",
+  "reset.request.sending": "Enviando…",
+  "reset.request.sent.title": "Revisa tu correo",
+  "reset.request.sent.body":
+    "Si existe una cuenta con {email}, ahí está el enlace. Caduca en 15 minutos.",
+  "reset.request.throttled":
+    "Demasiadas solicitudes. Espera unos minutos antes de volver a probar.",
+  "reset.backToSignIn": "Volver a iniciar sesión",
+
+  "reset.form.title": "Nueva contraseña",
+  "reset.form.intro": "Este enlace caduca 15 minutos después de haberlo pedido.",
+  "reset.form.password": "Contraseña nueva",
+  "reset.form.confirm": "Repite la contraseña",
+  "reset.form.mismatch": "Las dos contraseñas no coinciden.",
+  "reset.form.submit": "Guardar la contraseña",
+  "reset.form.saving": "Guardando…",
+  "reset.done.title": "Contraseña actualizada",
+  "reset.done.body": "Ya puedes iniciar sesión con tu contraseña nueva.",
+  "reset.expired.title": "Este enlace ya no sirve",
+  "reset.expired.body":
+    "Los enlaces caducan a los 15 minutos y solo se pueden usar una vez. Pide uno nuevo.",
+  "reset.expired.again": "Pedir un enlace nuevo",
 
   "state.loading": "Cargando…",
   "state.reference": "Referencia:",
@@ -87,15 +115,42 @@ const en: Record<keyof typeof es, string> = {
 
   "auth.signIn": "Sign in",
   "auth.signOut": "Sign out",
+  "auth.username": "Username",
   "auth.email": "Email address",
   "auth.password": "Password",
   "auth.signingIn": "Signing in…",
-  "auth.failed": "Wrong email or password.",
+  "auth.failed": "Wrong username or password.",
   "auth.throttled": "Too many attempts. Wait a few minutes before trying again.",
   "auth.serverError": "The server could not process the sign-in. Please try again.",
   "auth.required": "Sign in to continue.",
   "auth.checking": "Checking your session…",
   "auth.unreachable": "Could not verify your session. The server did not answer.",
+
+  "reset.link": "Forgot your password?",
+  "reset.request.title": "Get back in",
+  "reset.request.intro":
+    "Type your account's email address and we will send a link to set a new password.",
+  "reset.request.submit": "Send the link",
+  "reset.request.sending": "Sending…",
+  "reset.request.sent.title": "Check your email",
+  "reset.request.sent.body":
+    "If an account exists for {email}, the link is there. It expires in 15 minutes.",
+  "reset.request.throttled": "Too many requests. Wait a few minutes before trying again.",
+  "reset.backToSignIn": "Back to sign in",
+
+  "reset.form.title": "New password",
+  "reset.form.intro": "This link expires 15 minutes after it was requested.",
+  "reset.form.password": "New password",
+  "reset.form.confirm": "Repeat the password",
+  "reset.form.mismatch": "The two passwords do not match.",
+  "reset.form.submit": "Save the password",
+  "reset.form.saving": "Saving…",
+  "reset.done.title": "Password updated",
+  "reset.done.body": "You can sign in with your new password now.",
+  "reset.expired.title": "This link no longer works",
+  "reset.expired.body":
+    "Links expire after 15 minutes and can only be used once. Ask for a new one.",
+  "reset.expired.again": "Ask for a new link",
 
   "state.loading": "Loading…",
   "state.reference": "Reference:",

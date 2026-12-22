@@ -36,9 +36,12 @@ Open :8000 expecting the app and you get the admin.
 ## 2. Signing in
 
 1. Open the app at `/`.
-2. Enter your **email address** (not a username) and password.
+2. Enter your **username** and password. Your email address works in that box
+   too — both are unique, so either one finds your account.
 3. You land on **Ingredients** — there is no dashboard, so `/` sends you to the
    first screen you can see.
+
+Your username is not case-sensitive: `Ana` and `ana` are the same person.
 
 The login screen is the only route that works without a session; everything
 else redirects to it.
@@ -59,7 +62,23 @@ successfully and sees an empty navigation bar, because every link is filtered by
 the permission it needs. If that is your screen, the account needs a role — not
 a bug report. To see the ingredients list you need `catalog.view_catalog`.
 
-Accounts and roles are created by a superuser in Django admin.
+Accounts and roles are created by a superuser in Django admin, which asks for
+a username **and** an email address. The address is mandatory because it is the
+only channel a forgotten password can travel over.
+
+### Forgetting your password
+
+1. Click **¿Olvidaste tu contraseña?** under the sign-in button.
+2. Type the email address on your account and send it. The screen then says the
+   same thing whether or not that address has an account — it will not tell a
+   stranger who works here — so check the inbox you actually use.
+3. The mail holds a link. **It is good for 15 minutes, once.** Open it, type the
+   new password twice, and save.
+4. Sign in with the new password. The link does not sign you in by itself.
+
+If the link has expired or has already been used, that screen says so and
+offers to send a fresh one. Asking repeatedly is rate-limited, so wait a minute
+rather than clicking again.
 
 ---
 
@@ -109,11 +128,16 @@ data.
 
 | Route | What it is |
 |---|---|
-| `/login` | Sign in. The only public route |
+| `/login` | Sign in. Public |
+| `/forgot-password` | Ask for a reset link. Public |
+| `/reset-password/<key>` | Set a new password, from the emailed link. Public, and good for 15 minutes |
 | `/` | Redirects to the ingredients list — there is no dashboard yet |
 | `/catalog/ingredients` | The catalogue, read-only. See below |
 | `/403` | You do not hold the permission |
 | anything else | 404, rendered **inside** the shell, so the navigation is still there to leave with |
+
+Those three are the only routes that work without a session; everything else
+redirects to `/login`.
 
 Routes are one canonical, untranslated set: `/catalog/ingredients` stays English
 in both languages and only the labels translate. A localised path would make
@@ -159,7 +183,11 @@ The platform was built before the features. As of today:
   control.
 - **No settings screen.** Language is changed from the header; the business-day
   cutoff and day exclusions are admin-only.
-- **No password reset and no second factor.** Both are deliberate deferrals.
+- **No second factor.** A deliberate deferral; TOTP on privileged roles is
+  planned.
+- **You cannot change your own username or email.** Both are account operations
+  for a superuser, because moving your own recovery address would turn one
+  stolen session into a permanent lockout.
 - **Not offline-capable.** That is Slice 5.
 
 ---
@@ -216,7 +244,8 @@ waiting; re-run `make seed` after each slice.
 ## 8. The flow, end to end, as it stands
 
 1. A superuser creates your account and gives it a role.
-2. You open the app and sign in with your email.
+2. You open the app and sign in with your username — or reset the password
+   first, if you have forgotten it.
 3. `/` sends you to **Ingredients**, the first screen your role allows.
 4. You read the catalogue, paging through it; the page is in the address.
 5. You switch language or theme if you like — the language follows you, the
@@ -234,7 +263,9 @@ calculated rather than stored
 
 | You see | It means | Do |
 |---|---|---|
-| *"Wrong email or password"* | Exactly that, for either one. | Try again; after a few tries, wait. |
+| *"Wrong username or password"* | Exactly that, for either one. | Try again; after a few tries, wait. |
+| The reset link says it no longer works | Links last 15 minutes and one use. | Ask for a new one from the same screen. |
+| No reset mail arrives | Either that address holds no account, or it is not the one on your account. | Ask a superuser which address your account carries. |
 | *"Too many attempts"* | The server is rate-limiting you. | Wait a few minutes. |
 | *"Could not verify your session"* | The app reached nobody. | Ask for the server to be checked, then reload. |
 | Signed in, but the navigation bar is empty | The account holds no permissions. | A superuser assigns a role. |

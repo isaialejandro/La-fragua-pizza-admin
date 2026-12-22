@@ -96,7 +96,13 @@ test-fast: ## Unit tests only, no database
 
 check: lint types security test ## Everything CI runs
 	$(RUN) python manage.py makemigrations --check --dry-run
-	$(RUN) python manage.py lintmigrations --include-apps core accounts catalog
+# 0003_user_username is ignored by name, not by disabling its checks: it adds
+# a NOT NULL unique column, which the linter rightly refuses for an online
+# migration. Migrations here run as a discrete pre-deploy step with the app
+# stopped (ADR-0005), on a table holding a handful of staff rows. Every other
+# migration is still held to the rule.
+	$(RUN) python manage.py lintmigrations --include-apps core accounts catalog \
+		--ignore-name 0003_user_username
 	@echo ""
 	@echo "All gates passed."
 

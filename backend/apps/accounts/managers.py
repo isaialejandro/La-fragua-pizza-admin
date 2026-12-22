@@ -1,7 +1,8 @@
 """User manager.
 
-Email is the login identifier, so the stock ``UserManager`` -- which insists on
-a username -- is replaced rather than subclassed around.
+The username is the login identifier and the email address is mandatory
+alongside it -- the stock ``UserManager`` treats email as optional, which
+would let an unrecoverable account exist. Replaced rather than patched.
 """
 
 from __future__ import annotations
@@ -20,22 +21,36 @@ __all__ = ["UserManager"]
 class UserManager(BaseUserManager["User"]):
     use_in_migrations = True
 
-    def create_user(self, email: str, password: str | None = None, **extra_fields: Any) -> User:
+    def create_user(
+        self,
+        username: str,
+        email: str,
+        password: str | None = None,
+        **extra_fields: Any,
+    ) -> User:
         """Create an ordinary user, who starts with no permissions at all."""
+        if not username:
+            raise ValueError(_("A username is required."))
+        # Not merely a field-level `blank=False`: an account with no address
+        # can never be recovered, and the only moment to refuse one is here.
         if not email:
             raise ValueError(_("An email address is required."))
 
         extra_fields.setdefault("is_staff", False)
         extra_fields.setdefault("is_superuser", False)
 
-        user = self.model(email=self.normalize_email(email), **extra_fields)
+        user = self.model(username=username, email=self.normalize_email(email), **extra_fields)
         user.set_password(password)
         user.full_clean(exclude=["password"])
         user.save(using=self._db)
         return user
 
     def create_superuser(
-        self, email: str, password: str | None = None, **extra_fields: Any
+        self,
+        username: str,
+        email: str,
+        password: str | None = None,
+        **extra_fields: Any,
     ) -> User:
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
@@ -45,4 +60,4 @@ class UserManager(BaseUserManager["User"]):
         if extra_fields.get("is_superuser") is not True:
             raise ValueError(_("A superuser must have is_superuser=True."))
 
-        return self.create_user(email, password, **extra_fields)
+        return self.create_user(username, email, password, **extra_fields)

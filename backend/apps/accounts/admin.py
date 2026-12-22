@@ -45,14 +45,14 @@ class RoleAdmin(ModelAdmin):
 class UserAdmin(BaseUserAdmin, ModelAdmin):
     change_password_form = AdminPasswordChangeForm
 
-    list_display = ["email", "full_name", "is_active", "is_staff", "role_names"]
+    list_display = ["username", "email", "full_name", "is_active", "is_staff", "role_names"]
     list_filter = ["is_active", "is_staff", "is_superuser", "groups"]
-    search_fields = ["email", "full_name"]
-    ordering = ["email"]
+    search_fields = ["username", "email", "full_name"]
+    ordering = ["username"]
     filter_horizontal = ["groups", "user_permissions"]
 
     fieldsets = (
-        (None, {"fields": ("email", "password")}),
+        (None, {"fields": ("username", "email", "password")}),
         (_("Personal info"), {"fields": ("full_name", "language")}),
         (
             _("Permissions"),
@@ -72,7 +72,11 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
             None,
             {
                 "classes": ("wide",),
-                "fields": ("email", "full_name", "password1", "password2"),
+                "fields": ("username", "email", "full_name", "password1", "password2"),
+                "description": _(
+                    "The email address is required: it is the only way to send "
+                    "this person a password-reset link."
+                ),
             },
         ),
     )

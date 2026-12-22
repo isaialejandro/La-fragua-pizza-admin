@@ -11,22 +11,49 @@ from typing import ClassVar
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
+from django.core.validators import RegexValidator
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.managers import UserManager
 
+#: Letters, digits and ``. _ -``. No spaces and no ``@``: a username that
+#: looks like an email address makes "which one is this field?" a daily
+#: question, and allauth resolves either against the same login form.
+USERNAME_RE = r"^[\w.-]+\Z"
+
+#: Referenced by ``ACCOUNT_USERNAME_VALIDATORS`` as well as by the field, so
+#: allauth's signup form and ``create_user`` refuse the same strings.
+USERNAME_VALIDATORS = [
+    RegexValidator(USERNAME_RE, _("Letters, digits and . _ - only. No spaces, no @."))
+]
+
 
 class User(AbstractBaseUser, PermissionsMixin):
     """A staff member.
 
-    No username field: the pizzeria has a handful of people and an email
-    address is the one identifier they already have and will not mistype
-    twice.
+    Signs in with a **username**. The email address is mandatory all the same:
+    it is the only channel a forgotten password can travel over, so an account
+    without one cannot be recovered.
     """
 
-    email = models.EmailField(_("email address"), max_length=254, unique=True)
+    username = models.CharField(
+        _("username"),
+        max_length=150,
+        unique=True,
+        validators=USERNAME_VALIDATORS,
+        help_text=_("What this person types to sign in. 150 characters or fewer."),
+    )
+    email = models.EmailField(
+        _("email address"),
+        max_length=254,
+        unique=True,
+        help_text=_(
+            "Where a password-reset link is sent. Required: without it there is no way back in."
+        ),
+    )
     full_name = models.CharField(_("full name"), max_length=150, blank=True)
 
     is_active = models.BooleanField(
@@ -59,14 +86,22 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     objects = UserManager()
 
-    USERNAME_FIELD = "email"
-    REQUIRED_FIELDS: ClassVar[list[str]] = []
+    USERNAME_FIELD = "username"
+    # What `createsuperuser` asks for beyond the username and password.
+    REQUIRED_FIELDS: ClassVar[list[str]] = ["email"]
     EMAIL_FIELD = "email"
 
     class Meta:
         verbose_name = _("user")
         verbose_name_plural = _("users")
-        ordering = ["email"]
+        ordering = ["username"]
+        constraints = [
+            # Case-insensitive uniqueness on top of the column's own unique
+            # index: "Ana" and "ana" are the same person trying to sign in,
+            # and only one of them would ever match.
+            models.UniqueConstraint(Lower("username"), name="user_username_ci_unique"),
+            models.UniqueConstraint(Lower("email"), name="user_email_ci_unique"),
+        ]
         permissions = [
             ("manage_users", _("Can create, edit and deactivate users")),
             ("manage_roles", _("Can create roles and change their permissions")),
@@ -74,13 +109,13 @@ class User(AbstractBaseUser, PermissionsMixin):
         ]
 
     def __str__(self) -> str:
-        return self.full_name or self.email
+        return self.full_name or self.username
 
     def get_full_name(self) -> str:
-        return self.full_name or self.email
+        return self.full_name or self.username
 
     def get_short_name(self) -> str:
-        return self.full_name.split(" ")[0] if self.full_name else self.email
+        return self.full_name.split(" ")[0] if self.full_name else self.username
 
     def save(self, *args: object, **kwargs: object) -> None:
         self.email = self.__class__.objects.normalize_email(self.email)

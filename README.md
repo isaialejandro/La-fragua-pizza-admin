@@ -18,7 +18,7 @@ lint and client generator on the host — not to run the app.
 
 ```bash
 make setup        # .env, build, migrate, seed roles, start the whole stack
-make superuser    # create your account
+make superuser    # create your account (username, email, password)
 ```
 
 Then open `http://localhost:5173/` and sign in with that account. The React
@@ -68,7 +68,7 @@ backend/
   apps/
     core/            shared bases, Setting, DayExclusion, IdempotencyKey,
                      units, business_date, logging, API envelope
-    accounts/        email-login User, the permission matrix, role presets
+    accounts/        username-login User, the permission matrix, role presets
     catalog/         Category, Ingredient, PurchasePackage
   schema.yml         the OpenAPI contract (committed on purpose)
 frontend/

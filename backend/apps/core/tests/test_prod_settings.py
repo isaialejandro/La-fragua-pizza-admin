@@ -23,6 +23,8 @@ _MODULE = "config.settings.prod"
 _VALID_ENV = {
     "DJANGO_SECRET_KEY": "a-real-looking-secret-key-for-this-test-only",
     "DJANGO_ALLOWED_HOSTS": "admin.example.com",
+    "EMAIL_HOST": "smtp.example.com",
+    "DEFAULT_FROM_EMAIL": "La Fragua <no-reply@example.com>",
 }
 
 
@@ -74,6 +76,25 @@ def test_refuses_empty_allowed_hosts(monkeypatch: pytest.MonkeyPatch) -> None:
             DJANGO_ALLOWED_HOSTS="",
             **{"DJANGO_SECRET_KEY": _VALID_ENV["DJANGO_SECRET_KEY"]},
         )
+
+
+class TestEmail:
+    """A reset link that cannot be delivered is an unrecoverable account."""
+
+    def test_refuses_a_missing_smtp_host(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        with pytest.raises(ImproperlyConfigured, match="EMAIL_HOST"):
+            _import_prod(monkeypatch, **{**_VALID_ENV, "EMAIL_HOST": ""})
+
+    def test_refuses_a_missing_from_address(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        with pytest.raises(ImproperlyConfigured, match="DEFAULT_FROM_EMAIL"):
+            _import_prod(monkeypatch, **{**_VALID_ENV, "DEFAULT_FROM_EMAIL": ""})
+
+    def test_sends_over_smtp_with_a_timeout(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        module = _import_prod(monkeypatch, **_VALID_ENV)
+
+        assert module.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend"
+        # Without a timeout a hung SMTP host holds a worker open indefinitely.
+        assert module.EMAIL_TIMEOUT == 10
 
 
 class TestSecurityHeaders:
