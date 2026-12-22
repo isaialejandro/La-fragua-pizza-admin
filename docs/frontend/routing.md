@@ -9,16 +9,35 @@
 rootRoute                        Outlet, plus a notFoundComponent
 ├── /login                       public — LoginPage
 └── shellRoute (id: "shell")     RequireSession > AppShell
-    ├── /                        redirect -> /catalog/ingredients
-    ├── /catalog/ingredients     IngredientsRoute
-    ├── /catalog/categories      CategoriesRoute
-    ├── /403                     ForbiddenPage
-    └── $                        NotFoundPage
+    ├── /                        DashboardPage        (preview)
+    ├── /pos                      RegisterPage         (preview)
+    ├── /orders                   OrdersPage           (preview)
+    ├── /kitchen                  KitchenPage          (preview)
+    ├── /tables                   TablesPage           (preview)
+    ├── /catalog/ingredients      IngredientsRoute
+    ├── /catalog/categories       CategoriesRoute
+    ├── /customers                CustomersPage        (preview)
+    ├── /reports                  ReportsPage          (preview)
+    ├── /403                      ForbiddenPage
+    └── $                         NotFoundPage
 ```
 
 TanStack Router 1.171.0, **code-based** not file-based. The tree is a value in
 one file, so a route cannot appear by accident of filename, and a module's
 routes can be read in one place.
+
+**`routeMeta.ts` is the route table, `router.tsx` is the wiring.** Nav order
+and grouping, breadcrumb trails, page titles, icons and the permission a screen
+needs all come from one `ROUTES` array in `src/app/routeMeta.ts`. The sidebar,
+the breadcrumbs and the page headers read it; none of them keeps its own list.
+A screen added to the router but not to `routeMeta` is reachable and invisible,
+and a test asserts that every entry has a title in both languages.
+
+**A preview route declares no permission, by rule.** `routeMeta.test.ts`
+asserts both halves of this: no `preview` route has a `permission`, and every
+non-preview route has one that looks like a real Django codename. A client-side
+gate on a codename the server does not enforce reads as access control and is
+not, so the preview screens have none until their endpoints exist.
 
 ## Rules
 
@@ -85,9 +104,9 @@ their history, where Back would bounce them straight out again.
 1. Add the page under `src/pages/` (or under its module, if it owns one).
 2. `createRoute({ getParentRoute: () => shellRoute, path, component })`.
 3. Add it to `shellRoute.addChildren([...])`.
-4. If it should be reachable from the header, add a `NavItem` to `NAV` in
-   `src/shell/AppShell.tsx` with the dotted permission it needs — see
-   [shell.md](shell.md).
+4. Add a `RouteMeta` entry to `ROUTES` in `src/app/routeMeta.ts`: its path,
+   title key, icon, section, and the dotted permission it needs — the sidebar,
+   the breadcrumbs and the title all follow from it. See [shell.md](shell.md).
 5. Add the label keys to **both** languages in `src/i18n/messages.ts`; a
    Spanish key without its English counterpart is a type error.
 

@@ -1,40 +1,25 @@
-/** The forge mark: a struck-anvil glyph, not a pizza cliche. */
+/**
+ * The wordmark: the flame mark beside the business name, in the display face.
+ *
+ * The mark is the template's own icon, drawn in the action colour, so the
+ * brand and the icon set stay one family.
+ */
 
-import { Box, Group, Text } from "@mantine/core";
-
+import { Icon } from "@/components/icons/Icon";
 import { useT } from "@/i18n/context";
 
 export function Brand() {
   const t = useT();
 
   return (
-    <Group gap="sm" wrap="nowrap" align="baseline">
-      <Box
-        aria-hidden="true"
-        style={{
-          width: "0.875rem",
-          height: "0.875rem",
-          background: "var(--action)",
-          clipPath: "polygon(0 35%, 100% 0, 85% 65%, 15% 100%)",
-        }}
-      />
-      <Text
-        component="span"
-        fw={700}
-        style={{ letterSpacing: "var(--tracking-tight)", fontSize: "var(--text-lead)" }}
-      >
+    <div className="mark">
+      <span aria-hidden="true" style={{ color: "var(--action)", display: "inline-flex" }}>
+        <Icon name="flame" size="1.8rem" />
+      </span>
+      <span>
         {t("app.name")}
-      </Text>
-      <Text
-        component="span"
-        size="xs"
-        c="dimmed"
-        tt="uppercase"
-        visibleFrom="sm"
-        style={{ letterSpacing: "var(--tracking-wide)" }}
-      >
-        {t("app.subtitle")}
-      </Text>
-    </Group>
+        <small>{t("app.subtitle")}</small>
+      </span>
+    </div>
   );
 }

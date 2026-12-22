@@ -24,8 +24,8 @@ breaking the others.
 | [auth.md](auth.md) | Sign in, sign out, session state, permission checks | `src/auth/`, `src/api/auth.ts` |
 | [api.md](api.md) | The generated client, the envelope, errors, query hooks | `src/api/` |
 | [i18n.md](i18n.md) | Interface language, the message catalogue, where it is stored | `src/i18n/` |
-| [shell.md](shell.md) | Header, navigation, language switch, theme toggle, account menu | `src/shell/` |
-| [design-system.md](design-system.md) | Tokens, palette, contrast, type scale, touch targets, Mantine theme | `src/styles/`, `src/theme.ts`, `src/components/` |
+| [shell.md](shell.md) | Sidebar, header, breadcrumbs, search, language switch, theme toggle, account menu | `src/shell/`, `src/app/routeMeta.ts` |
+| [design-system.md](design-system.md) | Tokens, palette, contrast, type scale, touch targets, Mantine theme, icons, charts, page furniture | `src/styles/`, `src/theme.tsx`, `src/components/` |
 | [state.md](state.md) | Server cache, URL-as-state, decimal formatting | `src/api/queries.ts`, `src/hooks/`, `src/lib/` |
 | [testing.md](testing.md) | How frontend tests are written, MSW handlers, the gates | `src/test/`, `*.test.tsx` |
 

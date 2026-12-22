@@ -67,7 +67,7 @@ export function LoginPage() {
       {signIn.isError && (
         // role="alert": a failure announced only in colour is a failure
         // half the people using this will miss.
-        <Alert role="alert" color="red" variant="light">
+        <Alert role="alert" color="chili" variant="light">
           {t(failureKey(signIn.error))}
         </Alert>
       )}

@@ -47,7 +47,7 @@ export function RowActions({ permission, name, onEdit, onDelete }: RowActionsPro
       <Tooltip label={t("action.delete")} withArrow>
         <ActionIcon
           variant="subtle"
-          color="red"
+          color="chili"
           aria-label={`${t("action.delete")}: ${name}`}
           onClick={onDelete}
           style={{ minHeight: "var(--touch-min)", minWidth: "var(--touch-min)" }}

@@ -1,0 +1,24 @@
+<div class="auth">
+  <aside class="auth-brand" aria-label="La Fragua Pizza Mx">
+    <div class="mark"><span aria-hidden="true" style="color:var(--action);display:inline-flex">{{flame}}</span><span>La Fragua Pizza Mx<small>Administración</small></span></div>
+    <div><h2>Caja, cocina y bodega en un solo lugar.</h2></div>
+    <p class="auth-foot">Vista previa de diseño</p>
+  </aside>
+  <div class="auth-main">
+    <main class="auth-card">
+      <h1>Iniciar sesión</h1>
+      <div class="alert err" role="alert" hidden id="login-err">Usuario o contraseña incorrectos.</div>
+      <form id="login" novalidate>
+        <div class="grid-form" style="grid-template-columns:1fr">
+          <div class="field"><label for="user">Usuario <span style="color:var(--action)">*</span></label>
+            <input id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" data-rules="required"/></div>
+          <div class="field"><label for="pass">Contraseña <span style="color:var(--action)">*</span></label>
+            <div style="position:relative"><input id="pass" type="password" name="password" autocomplete="current-password" data-rules="required" style="padding-right:52px"/>
+              <button type="button" class="iconbtn" id="show" aria-label="Mostrar contraseña" aria-pressed="false" style="position:absolute;right:4px;top:4px;min-height:36px;min-width:44px;border:0;background:transparent">{{eye}}</button></div></div>
+          <button type="submit" class="btn primary" style="width:100%">Iniciar sesión</button>
+          <a class="auth-link" href="#">¿Olvidaste tu contraseña?</a>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>

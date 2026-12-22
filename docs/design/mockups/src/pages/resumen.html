@@ -1,0 +1,83 @@
+<div class="page-head">
+  <div><div class="eyebrow">Viernes 22 de diciembre</div><h1>Resumen del día</h1></div>
+  <div class="acts">
+    <div class="seg" role="group" aria-label="Periodo"><button data-single aria-pressed="true">Hoy</button><button data-single aria-pressed="false">Semana</button><button data-single aria-pressed="false">Mes</button></div>
+    <button class="btn" data-open="#dash-filter">{{filter}} Filtros</button>
+  </div>
+</div>
+
+<div class="grid-stats">
+  <div class="stat"><div class="k">Ventas</div><div class="figure">$18,420</div><div class="d"><b>+12.4%</b> vs. el viernes pasado</div></div>
+  <div class="stat"><div class="k">Comandas</div><div class="figure">96</div><div class="d"><b>+5</b> vs. el viernes pasado</div></div>
+  <div class="stat"><div class="k">Ticket promedio</div><div class="figure">$192</div><div class="d"><b>−3.1%</b> vs. el viernes pasado</div></div>
+  <div class="stat"><div class="k">Mesas ocupadas</div><div class="figure">7 / 12</div><div class="d">5 libres ahora</div></div>
+</div>
+
+<div class="split">
+  <section class="panel" aria-labelledby="hourly">
+    <header><h2 id="hourly">Ventas por hora</h2><span class="hint">Pico a las 21h</span></header>
+    <div class="body">
+      <div class="bars" role="img" aria-label="Ventas por hora, pico de $3,410 a las 21h">
+        <div style="height:18%"><span>13h</span></div><div style="height:34%"><span>14h</span></div>
+        <div style="height:22%"><span>15h</span></div><div style="height:58%"><span>19h</span></div>
+        <div style="height:82%"><span>20h</span></div><div class="peak" style="height:100%"><em>$3,410</em><span>21h</span></div>
+        <div style="height:76%"><span>22h</span></div><div style="height:40%"><span>23h</span></div>
+      </div>
+      <details><summary class="hint" style="cursor:pointer">Ver como tabla</summary>
+        <div class="tbl-wrap" style="margin-top:8px"><table class="tbl"><caption class="sr">Ventas por hora</caption>
+          <thead><tr><th>Hora</th><th class="r">Ventas</th></tr></thead>
+          <tbody><tr><td data-label="Hora">13h</td><td data-label="Ventas" class="r num">$640</td></tr><tr><td data-label="Hora">14h</td><td data-label="Ventas" class="r num">$1,120</td></tr><tr><td data-label="Hora">15h</td><td data-label="Ventas" class="r num">$780</td></tr><tr><td data-label="Hora">19h</td><td data-label="Ventas" class="r num">$2,050</td></tr><tr><td data-label="Hora">20h</td><td data-label="Ventas" class="r num">$2,860</td></tr><tr><td data-label="Hora">21h</td><td data-label="Ventas" class="r num">$3,410</td></tr><tr><td data-label="Hora">22h</td><td data-label="Ventas" class="r num">$2,640</td></tr><tr><td data-label="Hora">23h</td><td data-label="Ventas" class="r num">$1,320</td></tr></tbody></table></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="open">
+    <header><h2 id="open">Comandas abiertas</h2><a class="btn sm" href="comandas.html">Ver todas</a></header>
+    <div class="body flush"><div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Comanda</th><th>Mesa</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Comanda" class="num">A-1042</td><td data-label="Mesa" class="num">7</td><td data-label="Estado"><span class="tag warn">En cocina</span></td></tr>
+        <tr><td data-label="Comanda" class="num">A-1044</td><td data-label="Mesa" class="num">3</td><td data-label="Estado"><span class="tag err">Retrasada</span></td></tr>
+        <tr><td data-label="Comanda" class="num">A-1045</td><td data-label="Mesa" class="num">—</td><td data-label="Estado"><span class="tag neutral">Pendiente de pago</span></td></tr>
+        <tr><td data-label="Comanda" class="num">A-1046</td><td data-label="Mesa" class="num">9</td><td data-label="Estado"><span class="tag ok">Lista</span></td></tr>
+      </tbody></table></div></div>
+  </section>
+</div>
+
+<div class="split even" style="margin-top:var(--gap)">
+  <section class="panel" aria-labelledby="top">
+    <header><h2 id="top">Lo más vendido</h2><span class="hint">Por unidades</span></header>
+    <div class="body">
+      <div class="bars-h">
+        <div class="bar-row"><span>Margarita</span><span class="track"><i style="width:100%"></i></span><span class="num">34</span></div>
+        <div class="bar-row"><span>Diavola</span><span class="track"><i style="width:82%"></i></span><span class="num">28</span></div>
+        <div class="bar-row"><span>Hawaiana</span><span class="track"><i style="width:61%"></i></span><span class="num">21</span></div>
+        <div class="bar-row"><span>Refresco 600 ml</span><span class="track"><i style="width:55%"></i></span><span class="num">19</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="stock-alert">
+    <header><h2 id="stock-alert">Alertas</h2><a class="btn sm" href="inventario.html">Inventario</a></header>
+    <div class="body">
+      <div class="li"><span class="ico-badge err">{{alert}}</span><div class="grow"><div class="title">Pepperoni agotado</div><div class="sub">Quitar del menú o reponer</div></div></div>
+      <div class="li"><span class="ico-badge warn">{{alert}}</span><div class="grow"><div class="title">Queso mozzarella bajo el mínimo</div><div class="sub">1.2 kg de 4 kg</div></div></div>
+      <div class="li"><span class="ico-badge">{{invoice}}</span><div class="grow"><div class="title">Factura de Lácteos del Valle vence hoy</div><div class="sub">$2,100.00</div></div></div>
+    </div>
+  </section>
+</div>
+
+<div class="scrim" id="dash-filter" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="df-title">
+    <header><div><h2 id="df-title">Filtros del resumen</h2><p>Cambian todas las cifras de la pantalla.</p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="grid-form">
+        <div class="field"><label for="df-from">Desde</label><input id="df-from" type="date"/ data-rules="dateOrder" data-before="#df-to"></div>
+        <div class="field"><label for="df-to">Hasta</label><input id="df-to" type="date"/></div>
+        <div class="field wide"><label for="df-type">Tipo de pedido</label><select id="df-type"><option>Todos</option><option>Mesa</option><option>Para llevar</option><option>A domicilio</option></select></div>
+        <div class="field wide"><label for="df-pay">Método de pago</label><select id="df-pay"><option>Todos</option><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option></select></div>
+      </div>
+    </div>
+    <footer><button type="button" class="btn" data-close>Limpiar</button><button type="button" class="btn primary" data-close>Aplicar</button></footer>
+  </form>
+</div>

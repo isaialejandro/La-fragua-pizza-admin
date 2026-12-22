@@ -16,7 +16,6 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
-  redirect,
   Outlet,
   type Router,
 } from "@tanstack/react-router";
@@ -26,9 +25,16 @@ import { LoginPage } from "@/auth/LoginPage";
 import { RequireSession } from "@/auth/RequireSession";
 import { ResetPasswordPage } from "@/auth/ResetPasswordPage";
 import { CategoriesPage } from "@/pages/catalog/CategoriesPage";
+import { CustomersPage } from "@/pages/customers/CustomersPage";
+import { DashboardPage } from "@/pages/dashboard/DashboardPage";
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
 import { IngredientsPage, type IngredientsView } from "@/pages/IngredientsPage";
+import { KitchenPage } from "@/pages/kitchen/KitchenPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { OrdersPage } from "@/pages/orders/OrdersPage";
+import { RegisterPage } from "@/pages/pos/RegisterPage";
+import { ReportsPage } from "@/pages/reports/ReportsPage";
+import { TablesPage } from "@/pages/tables/TablesPage";
 import { AppShell } from "@/shell/AppShell";
 
 const rootRoute = createRootRoute({
@@ -90,14 +96,55 @@ const shellRoute = createRoute({
 const indexRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/",
-  // There is no dashboard yet, and an empty landing page is worse than
-  // arriving somewhere useful. When Slice 1 adds one, this redirect goes.
-  beforeLoad: () => {
-    // TanStack signals a redirect by throwing a Redirect object, which is not
-    // an Error. That is the library's control flow, not a thrown failure.
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
-    throw redirect({ to: "/catalog/ingredients", replace: true });
-  },
+  component: DashboardPage,
+});
+
+/**
+ * The service screens.
+ *
+ * Each runs on placeholder data until its backend exists, and each says so on
+ * screen (see `routeMeta.ts`). They are routed rather than hidden because the
+ * shape of the application -- what exists, where it sits, how you get to it --
+ * is the thing being built here.
+ *
+ * None of them is permission-gated, deliberately: the server enforces nothing
+ * for them yet, and a client-side gate on a codename the API does not check
+ * would be a security story that is not true.
+ */
+const registerRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/pos",
+  component: RegisterPage,
+});
+
+const ordersRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/orders",
+  component: OrdersPage,
+});
+
+const kitchenRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/kitchen",
+  component: KitchenPage,
+});
+
+const tablesRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/tables",
+  component: TablesPage,
+});
+
+const customersRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/customers",
+  component: CustomersPage,
+});
+
+const reportsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/reports",
+  component: ReportsPage,
 });
 
 /**
@@ -229,6 +276,12 @@ export const routeTree = rootRoute.addChildren([
   resetPasswordRoute,
   shellRoute.addChildren([
     indexRoute,
+    registerRoute,
+    ordersRoute,
+    kitchenRoute,
+    tablesRoute,
+    customersRoute,
+    reportsRoute,
     ingredientsRoute,
     categoriesRoute,
     forbiddenRoute,

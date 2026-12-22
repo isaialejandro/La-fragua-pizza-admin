@@ -246,7 +246,10 @@ describe("the packages dialog", () => {
     renderPackages();
     await screen.findByText("Costal 25 kg");
     await userEvent.click(screen.getByRole("button", { name: "Eliminar: Costal 25 kg" }));
-    const dialog = await screen.findByRole("dialog");
+
+    // By name: the packages list is itself a dialog, and it is still on its way
+    // out while the confirmation arrives.
+    const dialog = await screen.findByRole("dialog", { name: "Eliminar" });
     await userEvent.click(within(dialog).getByRole("button", { name: "Eliminar" }));
 
     await waitFor(() => expect(deleted).toBe(true));

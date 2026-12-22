@@ -258,7 +258,9 @@ export function PackagesModal({ opened, ingredient, onClose }: PackagesModalProp
                   <Table.Th ta="right">{t("catalog.packages.qty")}</Table.Th>
                   <Table.Th ta="right">{t("catalog.packages.price")}</Table.Th>
                   <Table.Th ta="right">{t("catalog.packages.unitCost")}</Table.Th>
-                  <Table.Th />
+                  <Table.Th>
+                    <span className="visually-hidden">t("catalog.col.actions")</span>
+                  </Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>

@@ -72,7 +72,7 @@ export function ForgotPasswordPage() {
         </Text>
 
         {ask.isError && (
-          <Alert role="alert" color="red" variant="light">
+          <Alert role="alert" color="chili" variant="light">
             {throttled ? t("reset.request.throttled") : t("auth.serverError")}
           </Alert>
         )}

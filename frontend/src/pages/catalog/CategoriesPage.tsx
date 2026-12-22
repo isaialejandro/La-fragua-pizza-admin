@@ -11,13 +11,14 @@
  * reorganise it.
  */
 
-import { Badge, Button, Group, Pagination, Stack, Table, Text, Title } from "@mantine/core";
+import { Badge, Button, Group, Pagination, Stack, Table, Text } from "@mantine/core";
 import { useState } from "react";
 
 import { useDeleteCategory } from "@/api/mutations";
 import { useCategories, type Category, type CategoryListParams } from "@/api/queries";
 import { useAuth } from "@/auth/context";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { PageHeader } from "@/components/PageHeader";
 import { RowActions } from "@/components/RowActions";
 import { SearchInput } from "@/components/SearchInput";
 import { EmptyState, ErrorState, TableSkeleton } from "@/components/StateMessage";
@@ -70,32 +71,22 @@ export function CategoriesPage({
 
   return (
     <Stack gap="lg">
-      <Group justify="space-between" align="flex-end" wrap="wrap">
-        <Stack gap={4}>
-          <Text
-            size="xs"
-            tt="uppercase"
-            c="dimmed"
-            style={{ letterSpacing: "var(--tracking-wide)" }}
-          >
-            {t("catalog.section")}
-          </Text>
-          <Title order={1} style={{ letterSpacing: "var(--tracking-tight)" }}>
-            {t("catalog.categories.title")}
-          </Title>
-          {total !== undefined ? (
-            <Text size="sm" c="dimmed">
-              {total === 1
-                ? t("catalog.categories.count.one")
-                : t("catalog.categories.count.other", {
-                    count: formatDecimalString(String(total)),
-                  })}
-            </Text>
-          ) : null}
-        </Stack>
-
-        {can(MANAGE) ? <Button onClick={openNew}>{t("catalog.categories.new")}</Button> : null}
-      </Group>
+      <PageHeader
+        title={t("catalog.categories.title")}
+        eyebrow={t("nav.section.catalog")}
+        caption={
+          total === undefined
+            ? undefined
+            : total === 1
+              ? t("catalog.categories.count.one")
+              : t("catalog.categories.count.other", {
+                  count: formatDecimalString(String(total)),
+                })
+        }
+        actions={
+          can(MANAGE) ? <Button onClick={openNew}>{t("catalog.categories.new")}</Button> : null
+        }
+      />
 
       <Group align="flex-end" gap="var(--space-4)" wrap="wrap">
         <SearchInput value={search} onChange={onSearchChange} />
@@ -153,7 +144,7 @@ export function CategoriesPage({
                     <Table.Td>
                       <Badge
                         variant="light"
-                        color={row.active === false ? "gray" : "basalt"}
+                        color={row.active === false ? "clay" : "olive"}
                         radius="sm"
                       >
                         {row.active === false ? t("filter.inactive") : t("filter.active")}

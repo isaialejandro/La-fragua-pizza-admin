@@ -1,0 +1,52 @@
+<div class="page-head">
+  <div><div class="eyebrow">Turno de la tarde</div><h1>Cocina</h1></div>
+  <div class="acts">
+    <button class="btn" data-open="#kitchen-set">{{settings}} Ajustes de cocina</button>
+  </div>
+</div>
+
+<div class="kanban" role="list" aria-label="Estados de cocina">
+  <section class="col" role="listitem" aria-labelledby="k1"><h2 id="k1">En espera <span class="num">2</span></h2>
+    <article class="ticket-card"><div class="top"><span class="id">A-1047</span><span class="tag neutral">Mesa 4</span></div><div class="meta">Hace 3 min · 20:31</div>
+      <ul><li>Margarita <em>· sin orégano</em></li></ul>
+      <div class="actions"><button class="btn sm primary">Empezar</button></div></article>
+    <article class="ticket-card"><div class="top"><span class="id">A-1048</span><span class="tag neutral">Para llevar</span></div><div class="meta">Hace 6 min · 20:28</div>
+      <ul><li>Diavola ×2</li><li>Refresco 600 ml</li></ul>
+      <div class="actions"><button class="btn sm primary">Empezar</button></div></article>
+  </section>
+
+  <section class="col" role="listitem" aria-labelledby="k2"><h2 id="k2">En horno <span class="num">2</span></h2>
+    <article class="ticket-card late"><div class="top"><span class="id">A-1044</span><span class="tag err">Retrasada</span></div>
+      <div class="meta">Hace 18 min · mesa 3</div>
+      <ul><li>Prosciutto <em>· extra queso</em></li><li>Hawaiana</li></ul>
+      <div class="late-msg">Pasó de 15 minutos: avisar al mesero.</div>
+      <div class="bar"><i style="width:100%"></i></div>
+      <div class="actions"><button class="btn sm primary">Lista</button><button class="btn sm">Avisar mesero</button></div></article>
+    <article class="ticket-card"><div class="top"><span class="id">A-1042</span><span class="tag warn">En horno</span></div>
+      <div class="meta">Hace 8 min · mesa 7</div>
+      <ul><li>Quattro formaggi</li></ul>
+      <div class="bar"><i style="width:55%"></i></div>
+      <div class="actions"><button class="btn sm primary">Lista</button></div></article>
+  </section>
+
+  <section class="col" role="listitem" aria-labelledby="k3"><h2 id="k3">Listas <span class="num">1</span></h2>
+    <article class="ticket-card"><div class="top"><span class="id">A-1046</span><span class="tag ok">Lista</span></div><div class="meta">Mesa 9 · entregar</div>
+      <ul><li>Vegetariana</li><li>Margarita</li></ul>
+      <div class="actions"><button class="btn sm">Entregada</button></div></article>
+  </section>
+</div>
+
+<div class="scrim" id="kitchen-set" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="ks-title">
+    <header><div><h2 id="ks-title">Ajustes de cocina</h2><p>Aplican a esta pantalla en este dispositivo.</p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="field"><label for="late">Umbral de retraso (minutos)</label>
+        <input id="late" type="number" min="5" max="60" value="15"/ data-rules="required integer range" data-min="5" data-max="60"><span class="hint">Entre 5 y 60 minutos.</span></div>
+      <div class="bigtoggle"><span>Aviso sonoro al llegar una comanda</span><button type="button" class="switch" role="switch" aria-checked="true" aria-label="Aviso sonoro"></button></div>
+      <div class="bigtoggle"><span>Mostrar comandas para llevar</span><button type="button" class="switch" role="switch" aria-checked="true" aria-label="Mostrar para llevar"></button></div>
+      <div class="field"><label for="font">Tamaño de texto</label>
+        <select id="font"><option>Normal</option><option selected>Grande</option><option>Muy grande</option></select></div>
+    </div>
+    <footer><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" data-close>Guardar ajustes</button></footer>
+  </form>
+</div>

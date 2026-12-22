@@ -89,7 +89,11 @@ filtering and `aria-current` · 404 inside the shell · language from the user
 row, instant switch, and the PATCH back · theme toggle · sign-out ·
 `<Can>` · envelope unwrapping and every `ErrorCode` · transport failure as
 status 0 · CSRF header on unsafe methods · decimal and money formatting ·
-URL page param including hand-edited garbage · axe on login and shell.
+URL page param including hand-edited garbage · axe on login and shell ·
+catalogue CRUD forms and their field errors · list controls in the URL ·
+the register's ticket arithmetic, quantity controls and payment dialog ·
+the preview screens, each with its badge and an axe pass · the route table's
+two permission rules.
 
 ## What is not
 
@@ -101,3 +105,25 @@ URL page param including hand-edited garbage · axe on login and shell.
 - **No visual regression tests.** The dark theme is verified by reading
   tokens, not by looking.
 - **No performance budget beyond** `chunkSizeWarningLimit`.
+
+## Example data
+
+`src/mock/shop.ts` is the only fixture file behind the preview screens, so
+`grep -r "@/mock" src` is the complete list of what has to change when the
+backend arrives. Money in it is decimal strings, shaped like the future API,
+not numbers — a fixture that lies about its types hides the bug it was meant
+to catch.
+
+The preview screens are covered in `src/pages/previewScreens.test.tsx`: a
+smoke test, an `axe` pass and a **preview badge assertion** for each. The badge
+test is the one that matters — a screen that quietly loses its badge starts
+looking like working software.
+
+## The test timeout is 15s, not 5s
+
+`testTimeout` is raised in `vite.config.ts`. These are integration tests — a
+render mounts Mantine, the router and the query client, and several walk the
+whole tree with `axe` — and under V8 coverage instrumentation that reaches 5-7
+seconds a test. At the default, `vitest run` was green while `make fe-check`
+failed nine tests on timing alone. The timeout is a ceiling for a hung test,
+not a performance target.

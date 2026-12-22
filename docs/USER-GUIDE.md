@@ -85,12 +85,21 @@ rather than clicking again.
 
 ## 3. The screen, top to bottom
 
-Everything behind the login lives in one shell: a sticky header with the brand,
-the navigation, and three controls on the right.
+Everything behind the login lives in one shell: a sidebar down the left, a
+sticky header above the content, and the screen itself under a breadcrumb
+trail.
+
+On a screen narrower than 1200px the sidebar collapses behind the burger button
+at the top left and opens as a drawer, which closes itself as soon as you pick
+a destination. A till is usually a fixed landscape screen, but the same app has
+to work on the phone in a manager's pocket.
 
 | Control | What it does | Where the choice is kept |
 |---|---|---|
-| **Navigation** | One link per module you may see. | — |
+| **Sidebar** | One link per screen you may see, in three groups: **Operación** (the till and the floor), **Catálogo** (what you sell and what it is made of) and **Análisis** (what happened). | — |
+| **Breadcrumbs** | Where you are, with every level above you as a link. | — |
+| **Search** | Jumps to the ingredient list filtered by what you typed. Not drawn at all without catalogue permission. | — |
+| **Avisos** (bell) | Example alerts. Labelled a preview, because there is no alert system behind it. | — |
 | **Language** (Español / English) | Switches the interface at once, no reload. | On your **user record**, so it follows you to another device |
 | **Theme** (☀ / ☾) | Light or dark. | In **this browser**, because it belongs to the screen you are looking at |
 | **Your name** | Your roles underneath, the **Django admin** link if your account may open it, and **Sign out**. | — |
@@ -101,6 +110,12 @@ brightness that suits a bright kitchen belongs to the tablet. The theme follows
 your operating system until you touch the toggle, and remembers your override
 after that. Each language option is written in its own language — somebody
 looking for English should not have to read Spanish to find it.
+
+**A screen still on example data says so.** Anything marked *Vista previa* —
+badged on the page and tagged *Demo* in the sidebar — draws invented figures.
+Nothing on those screens reaches the server, nothing you do there is saved, and
+the totals are not your restaurant's. They exist so the shape of the app can be
+judged before the backend behind them is written.
 
 **A link you cannot use is never drawn.** If a module is absent from your bar,
 that is your role, not a fault. It is courtesy rather than security: typing the
@@ -138,9 +153,15 @@ data.
 | `/login` | Sign in. Public |
 | `/forgot-password` | Ask for a reset link. Public |
 | `/reset-password/<key>` | Set a new password, from the emailed link. Public, and good for 15 minutes |
-| `/` | Redirects to the ingredients list — there is no dashboard yet |
-| `/catalog/ingredients` | Ingredients: list, search, filter, sort, and the forms. See below |
-| `/catalog/categories` | The groups ingredients belong to. Same controls, fewer columns |
+| `/` | **Resumen** — the day at a glance: takings, ticket count, average ticket, open tickets, sales by hour, how people paid. *Preview* |
+| `/pos` | **Punto de venta** — the register: a product grid by category, a running ticket, and a payment dialog that works out the change. *Preview* |
+| `/orders` | **Comandas** — every ticket of the day, filtered by status, each one openable. *Preview* |
+| `/kitchen` | **Cocina** — the rail: waiting, in the oven, ready, with anything past 15 minutes marked late. *Preview* |
+| `/tables` | **Mesas** — the floor plan, each table free, seated, waiting to pay or needing cleaning. *Preview* |
+| `/catalog/ingredients` | Ingredients: list, search, filter, sort, and the forms. See below. **Real** |
+| `/catalog/categories` | The groups ingredients belong to. Same controls, fewer columns. **Real** |
+| `/customers` | **Clientes** — who orders, how often, and what they spend. *Preview* |
+| `/reports` | **Reportes** — the week by day, the best sellers, the payment split. *Preview* |
 | `/403` | You do not hold the permission |
 | anything else | 404, rendered **inside** the shell, so the navigation is still there to leave with |
 
@@ -211,8 +232,15 @@ never multiply by hand.
 The platform was built before the features. As of today:
 
 - **Only the catalogue can be managed.** Ingredients, categories and purchase
-  presentations have their forms; inventory, recipes, production and sales have
-  no screens yet, and no backend either.
+  presentations have their forms, and they talk to the server. Everything else
+  is a **preview**: the register, orders, kitchen, tables, customers and
+  reports draw invented data, save nothing, and sit on no backend. They are
+  there to settle how the app should look and move before that backend is
+  built, and each one says so on its own face.
+- **A preview screen gates on nothing.** That is deliberate rather than an
+  oversight: a client-side permission check against a codename no endpoint
+  enforces would look like access control and be none. When those screens get
+  a server, they get their permissions with it, and not before.
 - **No saved views.** Search, filters and sort live in the address, so a link is
   the way to keep one.
 - **No settings screen.** Language is changed from the header; the business-day

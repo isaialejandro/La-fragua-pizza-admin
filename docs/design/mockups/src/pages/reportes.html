@@ -1,0 +1,74 @@
+<div class="page-head">
+  <div><div class="eyebrow">Análisis</div><h1>Reportes</h1><p class="muted" style="margin:6px 0 0">Ventas, productos y pagos en un periodo. Cada gráfica tiene su tabla.</p></div>
+  <div class="acts">
+    <button class="btn" data-open="#rep-range">{{calendar}} Periodo: 16 al 22 de diciembre</button>
+    <button class="btn">{{download}} Exportar CSV</button>
+    <button class="btn">{{print}} Imprimir</button>
+  </div>
+</div>
+
+<div class="grid-stats">
+  <div class="stat"><div class="k">Ventas del periodo</div><div class="figure">$232,240</div><div class="d"><b>+8.2%</b> vs. periodo anterior</div></div>
+  <div class="stat"><div class="k">Comandas</div><div class="figure">1,184</div><div class="d"><b>+4.1%</b></div></div>
+  <div class="stat"><div class="k">Descuentos otorgados</div><div class="figure">$11,860</div><div class="d">5.1% de las ventas</div></div>
+  <div class="stat"><div class="k">Cancelaciones</div><div class="figure">7</div><div class="d">$1,240 sin cobrar</div></div>
+</div>
+
+<div class="split" style="margin-top:var(--gap)">
+  <section class="panel" aria-labelledby="week">
+    <header><h2 id="week">Ventas por día</h2><span class="legend"><span><i style="background:var(--action)"></i>Esta semana</span><span><i style="background:var(--rule)"></i>Anterior</span></span></header>
+    <div class="body">
+      <div class="bars" role="img" aria-label="Ventas por día de la semana">
+        <div style="height:52%"><span>Lun</span></div><div style="height:48%"><span>Mar</span></div><div style="height:61%"><span>Mié</span></div>
+        <div style="height:70%"><span>Jue</span></div><div class="peak" style="height:100%"><em>$41.9k</em><span>Vie</span></div><div style="height:88%"><span>Sáb</span></div><div style="height:66%"><span>Dom</span></div>
+      </div>
+      <details><summary class="hint" style="cursor:pointer">Ver como tabla</summary>
+        <div class="tbl-wrap" style="margin-top:8px"><table class="tbl"><caption class="sr">Ventas por día</caption><thead><tr><th>Día</th><th class="r">Ventas</th><th class="r">Anterior</th></tr></thead><tbody>
+          <tr><td data-label="Día">Lunes</td><td data-label="Ventas" class="r num">$26,640</td><td data-label="Anterior" class="r num">$24,100</td></tr>
+          <tr><td data-label="Día">Martes</td><td data-label="Ventas" class="r num">$25,310</td><td data-label="Anterior" class="r num">$23,870</td></tr>
+          <tr><td data-label="Día">Miércoles</td><td data-label="Ventas" class="r num">$28,920</td><td data-label="Anterior" class="r num">$26,400</td></tr>
+          <tr><td data-label="Día">Jueves</td><td data-label="Ventas" class="r num">$31,450</td><td data-label="Anterior" class="r num">$29,800</td></tr>
+          <tr><td data-label="Día">Viernes</td><td data-label="Ventas" class="r num">$41,910</td><td data-label="Anterior" class="r num">$38,200</td></tr>
+          <tr><td data-label="Día">Sábado</td><td data-label="Ventas" class="r num">$38,020</td><td data-label="Anterior" class="r num">$36,540</td></tr>
+          <tr><td data-label="Día">Domingo</td><td data-label="Ventas" class="r num">$29,990</td><td data-label="Anterior" class="r num">$27,300</td></tr>
+        </tbody></table></div></details>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="pay-mix">
+    <header><h2 id="pay-mix">Métodos de pago</h2><span class="hint">Periodo</span></header>
+    <div class="body">
+      <div class="donut">
+        <div class="ring" style="background:conic-gradient(var(--action) 0 45%,var(--accent) 45% 80%,var(--state-warn) 80% 100%)" role="img" aria-label="Efectivo 45%, tarjeta 35%, transferencia 20%"><div class="hole"><span>100%</span></div></div>
+        <div class="legend" style="flex-direction:column;gap:8px;font-size:14px"><span><i style="background:var(--action)"></i>Efectivo 45%</span><span><i style="background:var(--accent)"></i>Tarjeta 35%</span><span><i style="background:var(--state-warn)"></i>Transferencia 20%</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="panel" style="margin-top:var(--gap)" aria-labelledby="prod">
+  <header><h2 id="prod">Productos</h2><div class="seg" role="group" aria-label="Ordenar"><button data-single aria-pressed="true">Por ventas</button><button data-single aria-pressed="false">Por unidades</button><button data-single aria-pressed="false">Por margen</button></div></header>
+  <div class="body flush"><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Producto</th><th>Categoría</th><th class="r">Unidades</th><th class="r">Ventas</th><th class="r">Participación</th><th class="r">Margen</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Producto"><b>Margarita</b></td><td data-label="Categoría">Pizzas</td><td data-label="Unidades" class="r num">412</td><td data-label="Ventas" class="r num">$61,388</td><td data-label="Participación" class="r num">26.4%</td><td data-label="Margen" class="r num">68%</td></tr>
+      <tr><td data-label="Producto"><b>Diavola</b></td><td data-label="Categoría">Pizzas</td><td data-label="Unidades" class="r num">301</td><td data-label="Ventas" class="r num">$56,889</td><td data-label="Participación" class="r num">24.5%</td><td data-label="Margen" class="r num">62%</td></tr>
+      <tr><td data-label="Producto"><b>Combo familiar</b></td><td data-label="Categoría">Combos</td><td data-label="Unidades" class="r num">88</td><td data-label="Ventas" class="r num">$39,512</td><td data-label="Participación" class="r num">17.0%</td><td data-label="Margen" class="r num">54%</td></tr>
+      <tr><td data-label="Producto"><b>Refresco 600 ml</b></td><td data-label="Categoría">Bebidas</td><td data-label="Unidades" class="r num">640</td><td data-label="Ventas" class="r num">$28,800</td><td data-label="Participación" class="r num">12.4%</td><td data-label="Margen" class="r num">81%</td></tr>
+    </tbody></table></div></div>
+</section>
+
+<div class="scrim" id="rep-range" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="rr-title">
+    <header><div><h2 id="rr-title">Periodo del reporte</h2><p>El periodo anterior se compara automáticamente.</p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="grid-form">
+        <div class="field"><label for="rr-from">Desde *</label><input id="rr-from" type="date" value="2026-12-16"/ data-rules="required dateOrder" data-before="#rr-to"></div>
+        <div class="field"><label for="rr-to">Hasta *</label><input id="rr-to" type="date" value="2026-12-22"/ data-rules="required"></div>
+        <div class="field wide"><label for="rr-cmp">Comparar con</label><select id="rr-cmp"><option>Periodo anterior</option><option>Mismo periodo del año pasado</option><option>Sin comparación</option></select></div>
+      </div>
+      <div class="alert" hidden id="rr-err">La fecha de inicio no puede ser posterior a la de fin.</div>
+    </div>
+    <footer><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" data-close>Aplicar periodo</button></footer>
+  </form>
+</div>

@@ -45,7 +45,7 @@ export function ErrorState({ error, onRetry }: ErrorStateProps) {
 
   return (
     <Alert
-      color={isRefusal ? "basalt" : "red"}
+      color={isRefusal ? "clay" : "chili"}
       variant="light"
       title={isRefusal ? t("state.forbidden.title") : t("state.error.title")}
       role="alert"

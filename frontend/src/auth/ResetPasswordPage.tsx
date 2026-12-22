@@ -109,7 +109,7 @@ export function ResetPasswordPage({ resetKey }: { resetKey: string }) {
         </Text>
 
         {banner && (
-          <Alert role="alert" color="red" variant="light">
+          <Alert role="alert" color="chili" variant="light">
             {banner}
           </Alert>
         )}

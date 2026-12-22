@@ -64,7 +64,7 @@ describe("interface language", () => {
   it("interpolates placeholders, and leaves unknown ones alone", () => {
     const { result } = renderHook(() => useI18n(), { wrapper });
 
-    expect(result.current.t("app.name", { unused: "x" })).toBe("La Fragua");
+    expect(result.current.t("app.name", { unused: "x" })).toBe("La Fragua Pizza Mx");
   });
 
   it("refuses to work outside a provider, loudly", () => {

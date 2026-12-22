@@ -1,0 +1,86 @@
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Hoy · viernes</div>
+    <h1>Comandas</h1>
+    <p class="muted" style="margin:6px 0 0">Todas las comandas del día, filtrables por estado.</p>
+  </div>
+  <div class="acts">
+    <a class="btn primary" href="caja.html">{{plus}} Nueva comanda</a>
+  </div>
+</div>
+
+<section class="panel">
+  <header>
+    <div class="toolbar" style="flex:1">
+      <label class="search"><span class="sr">Buscar comanda</span>{{search}}
+        <input type="search" placeholder="Buscar por comanda, mesa o cliente" data-filter="#orders" data-count="#order-count"/></label>
+    </div>
+    <span class="hint" id="order-count">12 de 12</span>
+  </header>
+  <div class="body" style="padding-bottom:0;padding-top:12px">
+    <div class="toolbar" role="group" aria-label="Estado">
+      <button class="chip" data-single aria-pressed="true">Todas</button>
+      <button class="chip" data-single aria-pressed="false">En cocina</button>
+      <button class="chip" data-single aria-pressed="false">Lista</button>
+      <button class="chip" data-single aria-pressed="false">Pagada</button>
+      <button class="chip" data-single aria-pressed="false">Cancelada</button>
+    </div>
+  </div>
+  <div class="tbl-wrap" style="margin-top:12px">
+    <table class="tbl" id="orders">
+      <thead><tr><th>Comanda</th><th>Tipo</th><th>Cliente</th><th class="r">Artículos</th><th class="r">Total</th><th>Estado</th><th>Hora</th><th><span class="sr">Acciones</span></th></tr></thead>
+      <tbody>
+        <tr data-search="A-1042 mesa 7 Ana Ruiz en cocina">
+          <td data-label="Comanda" class="num">A-1042</td><td data-label="Tipo">Mesa 7</td><td data-label="Cliente">Ana Ruiz</td>
+          <td data-label="Artículos" class="r num">3</td><td data-label="Total" class="r num">$548.00</td>
+          <td data-label="Estado"><span class="tag warn">En cocina</span></td><td data-label="Hora" class="num">20:14</td>
+          <td class="noLabel"><div class="acts"><button class="iconbtn" data-open="#detail" aria-label="Ver comanda A-1042">{{eye}}</button></div></td>
+        </tr>
+        <tr data-search="A-1044 mesa 3 retrasada prosciutto">
+          <td data-label="Comanda" class="num">A-1044</td><td data-label="Tipo">Mesa 3</td><td data-label="Cliente">—</td>
+          <td data-label="Artículos" class="r num">2</td><td data-label="Total" class="r num">$388.00</td>
+          <td data-label="Estado"><span class="tag err">Retrasada</span></td><td data-label="Hora" class="num">19:58</td>
+          <td class="noLabel"><div class="acts"><button class="iconbtn" data-open="#detail" aria-label="Ver comanda A-1044">{{eye}}</button></div></td>
+        </tr>
+        <tr data-search="A-1045 para llevar Jorge Medina">
+          <td data-label="Comanda" class="num">A-1045</td><td data-label="Tipo">Para llevar</td><td data-label="Cliente">Jorge Medina</td>
+          <td data-label="Artículos" class="r num">1</td><td data-label="Total" class="r num">$199.00</td>
+          <td data-label="Estado"><span class="tag neutral">Pendiente de pago</span></td><td data-label="Hora" class="num">20:31</td>
+          <td class="noLabel"><div class="acts"><button class="iconbtn" data-open="#detail" aria-label="Ver comanda A-1045">{{eye}}</button></div></td>
+        </tr>
+        <tr data-search="A-1046 mesa 9 lista">
+          <td data-label="Comanda" class="num">A-1046</td><td data-label="Tipo">Mesa 9</td><td data-label="Cliente">—</td>
+          <td data-label="Artículos" class="r num">2</td><td data-label="Total" class="r num">$348.00</td>
+          <td data-label="Estado"><span class="tag ok">Lista</span></td><td data-label="Hora" class="num">20:05</td>
+          <td class="noLabel"><div class="acts"><button class="iconbtn" data-open="#detail" aria-label="Ver comanda A-1046">{{eye}}</button></div></td>
+        </tr>
+        <tr data-search="A-1038 domicilio Rocío Hernández pagada">
+          <td data-label="Comanda" class="num">A-1038</td><td data-label="Tipo">A domicilio</td><td data-label="Cliente">Rocío Hernández</td>
+          <td data-label="Artículos" class="r num">4</td><td data-label="Total" class="r num">$912.00</td>
+          <td data-label="Estado"><span class="tag ok">Pagada</span></td><td data-label="Hora" class="num">19:12</td>
+          <td class="noLabel"><div class="acts"><button class="iconbtn" data-open="#detail" aria-label="Ver comanda A-1038">{{eye}}</button></div></td>
+        </tr>
+        <tr data-empty hidden><td colspan="8"><div class="empty">Ninguna comanda coincide con la búsqueda.</div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="scrim" id="detail" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d-title">
+    <header><div><h2 id="d-title">Comanda A-1042</h2><p>Mesa 7 · 20:14 · Ana Ruiz</p></div><button class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="list">
+        <div class="li"><div class="grow"><div class="title">Margarita</div><div class="sub">2 × $149.00 · sin orégano</div></div><span class="num">$298.00</span></div>
+        <div class="li"><div class="grow"><div class="title">Diavola · Grande</div><div class="sub">Tocino · 1 × $279.00</div></div><span class="num">$279.00</span></div>
+      </div>
+      <div class="trow"><span>Subtotal</span><span class="num">$577.00</span></div>
+      <div class="trow"><span>Descuento 5%</span><span class="num">−$28.85</span></div>
+      <div class="trow big"><span>Total</span><span class="figure">$548.00</span></div>
+      <div class="field"><label for="st">Cambiar estado</label>
+        <select id="st"><option>En cocina</option><option>Lista</option><option>Entregada</option><option>Cancelar comanda</option></select></div>
+      <div class="alert">Cancelar requiere motivo y queda registrado en el turno.</div>
+    </div>
+    <footer><button class="btn" data-close>Cerrar</button><button class="btn primary">Guardar estado</button></footer>
+  </div>
+</div>

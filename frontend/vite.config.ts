@@ -63,6 +63,15 @@ export default defineConfig({
     // matching jsdom's, which keeps requests same-origin as in the browser.
     environmentOptions: { jsdom: { url: "http://localhost:5173/" } },
     env: { VITE_API_BASE_URL: "http://localhost:5173" },
+    // 15s, not the 5s default.
+    //
+    // These are integration tests: a render mounts Mantine, the router and the
+    // query client, and several assert with axe, which walks the whole tree.
+    // Under V8 coverage instrumentation that lands at 5-7s a test on this
+    // machine, so the default turns a passing suite into a flaky one -- the
+    // bare `vitest run` was green while `make fe-check` failed nine tests.
+    // The timeout is a ceiling for a hung test, not a performance target.
+    testTimeout: 15_000,
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],

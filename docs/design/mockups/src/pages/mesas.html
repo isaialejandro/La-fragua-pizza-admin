@@ -1,0 +1,73 @@
+<div class="page-head">
+  <div><div class="eyebrow">Salón · planta baja</div><h1>Mesas</h1></div>
+  <div class="acts">
+    <button class="btn primary" data-open="#reserve">{{plus}} Nueva reservación</button>
+  </div>
+</div>
+
+<div class="split">
+  <section class="panel">
+    <header><h2>Plano del salón</h2>
+      <div class="legend"><span><i style="background:var(--state-ok)"></i>Libre</span><span><i style="background:var(--action)"></i>Ocupada</span><span><i style="background:var(--state-warn)"></i>Por limpiar</span><span><i style="background:var(--accent)"></i>Reservada</span></div></header>
+    <div class="body">
+      <div class="floor-grid" role="group" aria-label="Mesas">
+        <button class="tbl-node free" data-single aria-pressed="false" aria-label="Mesa 1, libre, 2 lugares"><b>1</b><small>Libre · 2</small></button>
+        <button class="tbl-node occ" data-single aria-pressed="true" aria-label="Mesa 3, ocupada, 4 lugares, retrasada"><b>3</b><small>Ocupada · 4</small></button>
+        <button class="tbl-node occ" data-single aria-pressed="false" aria-label="Mesa 7, ocupada, 4 lugares"><b>7</b><small>Ocupada · 4</small></button>
+        <button class="tbl-node clean" data-single aria-pressed="false" aria-label="Mesa 9, por limpiar, 6 lugares"><b>9</b><small>Por limpiar · 6</small></button>
+        <button class="tbl-node free" data-single aria-pressed="false" aria-label="Mesa 12, libre, 2 lugares"><b>12</b><small>Libre · 2</small></button>
+        <button class="tbl-node res" data-single aria-pressed="false" aria-label="Mesa 5, reservada 21:00, 4 lugares"><b>5</b><small>Reservada 21:00</small></button>
+      </div>
+      <p class="hint" style="margin:0">Elige una mesa para ver su estado y sus acciones.</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="mesa-sel">
+    <header><h2 id="mesa-sel">Mesa 3</h2><span class="tag err">Retrasada</span></header>
+    <div class="body">
+      <div class="list">
+        <div class="li"><span class="ico-badge">{{orders}}</span><div class="grow"><div class="title">Comanda A-1044</div><div class="sub">2 artículos · $388.00 · 19:58</div></div></div>
+      </div>
+      <div class="field"><label for="mesa-cap">Lugares</label>
+        <select id="mesa-cap"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></div>
+      <div class="field"><label for="mesa-zona">Zona</label>
+        <select id="mesa-zona"><option>Terraza</option><option selected>Salón principal</option><option>Barra</option></select></div>
+      <div class="form-foot">
+        <button class="btn">Cambiar a por limpiar</button>
+        <a class="btn primary" href="caja.html">Abrir comanda</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="panel" style="margin-top:var(--gap)">
+  <header><h2>Reservaciones de hoy</h2><span class="hint">3 reservaciones</span></header>
+  <div class="body flush"><div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Hora</th><th>Nombre</th><th>Personas</th><th>Mesa</th><th>Teléfono</th><th>Nota</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Hora" class="num">21:00</td><td data-label="Nombre">Familia Ortega</td><td data-label="Personas" class="num">4</td><td data-label="Mesa" class="num">5</td><td data-label="Teléfono" class="num">555 218 4410</td><td data-label="Nota">Silla para bebé</td></tr>
+        <tr><td data-label="Hora" class="num">21:30</td><td data-label="Nombre">Luis Ángel</td><td data-label="Personas" class="num">2</td><td data-label="Mesa" class="num">—</td><td data-label="Teléfono" class="num">555 302 9921</td><td data-label="Nota">Aniversario</td></tr>
+        <tr><td data-label="Hora" class="num">22:00</td><td data-label="Nombre">Sara Vidal</td><td data-label="Personas" class="num">6</td><td data-label="Mesa" class="num">—</td><td data-label="Teléfono" class="num">555 770 1184</td><td data-label="Nota">Sin gluten</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+</section>
+
+<div class="scrim" id="reserve" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="r-title">
+    <header><div><h2 id="r-title">Nueva reservación</h2><p>Los campos marcados con * son obligatorios.</p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="grid-form">
+        <div class="field"><label for="r-name">Nombre *</label><input id="r-name" autocomplete="name"/ data-rules="required"></div>
+        <div class="field"><label for="r-phone">Teléfono *</label><input id="r-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="55 0000 0000"/ data-rules="required phone"></div>
+        <div class="field"><label for="r-date">Fecha *</label><input id="r-date" type="date"/ data-rules="required"></div>
+        <div class="field"><label for="r-time">Hora *</label><input id="r-time" type="time"/ data-rules="required time"></div>
+        <div class="field"><label for="r-size">Personas *</label><select id="r-size"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></div>
+        <div class="field"><label for="r-zone">Zona</label><select id="r-zone"><option>Sin preferencia</option><option>Terraza</option><option>Salón principal</option><option>Barra</option></select></div>
+        <div class="field wide"><label for="r-note">Nota</label><textarea id="r-note" placeholder="Alergias, celebración, silla para bebé"></textarea></div>
+      </div>
+    </div>
+    <footer><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" data-close>Guardar reservación</button></footer>
+  </form>
+</div>

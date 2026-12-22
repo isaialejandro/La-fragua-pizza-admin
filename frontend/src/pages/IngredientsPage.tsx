@@ -16,7 +16,7 @@
  *   refuses the write either way; this decides what is on screen (ADR-0007).
  */
 
-import { Badge, Button, Group, Pagination, Select, Stack, Table, Text, Title } from "@mantine/core";
+import { Badge, Button, Group, Pagination, Select, Stack, Table, Text } from "@mantine/core";
 import { useState } from "react";
 
 import { useDeleteIngredient } from "@/api/mutations";
@@ -29,6 +29,7 @@ import {
 } from "@/api/queries";
 import { useAuth } from "@/auth/context";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { PageHeader } from "@/components/PageHeader";
 import { RowActions } from "@/components/RowActions";
 import { SearchInput } from "@/components/SearchInput";
 import { EmptyState, ErrorState, TableSkeleton } from "@/components/StateMessage";
@@ -113,7 +114,7 @@ export function IngredientRows({
 
             <Table.Td>
               <Group gap={6} wrap="nowrap">
-                <Badge variant="light" color="basalt" radius="sm">
+                <Badge variant="light" color="clay" radius="sm">
                   {row.base_unit}
                 </Badge>
                 <Text size="xs" c="dimmed">
@@ -135,7 +136,7 @@ export function IngredientRows({
             </Table.Td>
 
             <Table.Td>
-              <Badge variant="light" color={row.active === false ? "gray" : "basalt"} radius="sm">
+              <Badge variant="light" color={row.active === false ? "clay" : "olive"} radius="sm">
                 {row.active === false ? t("filter.inactive") : t("filter.active")}
               </Badge>
             </Table.Td>
@@ -206,42 +207,29 @@ export function IngredientsPage({ view, onViewChange }: IngredientsPageProps) {
 
   return (
     <Stack gap="lg">
-      {/* A div, not a <header>: the site banner is the only banner landmark,
-          and a second one makes "jump to header" ambiguous. The <h1> already
-          carries this block's structure. */}
-      <Group justify="space-between" align="flex-end" wrap="wrap">
-        <Stack gap={4}>
-          <Text
-            size="xs"
-            tt="uppercase"
-            c="dimmed"
-            style={{ letterSpacing: "var(--tracking-wide)" }}
-          >
-            {t("catalog.section")}
-          </Text>
-          <Title order={1} style={{ letterSpacing: "var(--tracking-tight)" }}>
-            {t("nav.ingredients")}
-          </Title>
-          {total !== undefined ? (
-            <Text size="sm" c="dimmed">
-              {total === 1
-                ? t("catalog.count.one")
-                : t("catalog.count.other", { count: formatDecimalString(String(total)) })}
-            </Text>
-          ) : null}
-        </Stack>
-
-        {can(MANAGE) ? (
-          <Button
-            onClick={() => {
-              setEditing(undefined);
-              setFormOpen(true);
-            }}
-          >
-            {t("catalog.ingredient.new")}
-          </Button>
-        ) : null}
-      </Group>
+      <PageHeader
+        title={t("nav.ingredients")}
+        eyebrow={t("nav.section.catalog")}
+        caption={
+          total === undefined
+            ? undefined
+            : total === 1
+              ? t("catalog.count.one")
+              : t("catalog.count.other", { count: formatDecimalString(String(total)) })
+        }
+        actions={
+          can(MANAGE) ? (
+            <Button
+              onClick={() => {
+                setEditing(undefined);
+                setFormOpen(true);
+              }}
+            >
+              {t("catalog.ingredient.new")}
+            </Button>
+          ) : null
+        }
+      />
 
       <Group align="flex-end" gap="var(--space-4)" wrap="wrap">
         <SearchInput

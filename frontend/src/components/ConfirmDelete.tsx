@@ -41,7 +41,7 @@ export function ConfirmDelete({
           // A refused delete is usually a protected relation -- an ingredient
           // a recipe still points at. The server's message says which, so it
           // is shown rather than replaced with something generic.
-          <Alert role="alert" color="red" variant="light">
+          <Alert role="alert" color="chili" variant="light">
             {error.message}
           </Alert>
         )}
@@ -52,7 +52,7 @@ export function ConfirmDelete({
           <Button variant="subtle" onClick={onClose} disabled={pending}>
             {t("action.cancel")}
           </Button>
-          <Button color="red" loading={pending} onClick={onConfirm}>
+          <Button color="chili" loading={pending} onClick={onConfirm}>
             {t("action.delete")}
           </Button>
         </Group>

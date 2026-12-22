@@ -51,6 +51,18 @@ error at all. So:
 | `docker-compose.yml` | `make down && make dev` | ~10s |
 | `frontend/package.json` | `make fe-deps` **and** `make fe-install` | ~15s |
 
+**If you are pulling this branch, two rows above apply once.**
+
+- `requirements.txt` gained `django-filter`:
+  `make down && docker compose build web && make dev`. Without it the catalogue
+  list endpoints raise on startup, which looks like a code fault and is not.
+- `frontend/package.json` gained the two webfonts: `make fe-deps` **and**
+  `make fe-install`. Without the first, the dev server answers 200 for the page
+  and then fails to resolve `@fontsource-variable/fraunces` — the app is a Vite
+  error overlay, and because `index.html` still returns 200 a smoke check by
+  status code will tell you everything is fine. Check a module, not a page:
+  `curl -s localhost:5173/src/main.tsx | grep -c "Failed to resolve"`.
+
 If a backend change seems not to apply, read the logs before rebuilding — a
 syntax error stops the reloader and the old process keeps serving:
 

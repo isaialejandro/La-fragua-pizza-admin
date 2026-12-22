@@ -11,6 +11,10 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse, http } from "msw";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { beforeEach, describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
 
@@ -64,7 +68,9 @@ describe("App", () => {
 
       await userEvent.click(await screen.findByRole("button", { name: "Reintentar" }));
 
-      expect(await screen.findByRole("navigation")).toBeInTheDocument();
+      expect(
+        await screen.findByRole("navigation", { name: "Navegación principal" }),
+      ).toBeInTheDocument();
     });
 
     it("still shows the login screen for a genuine refusal", async () => {
@@ -297,12 +303,16 @@ describe("App", () => {
   });
 
   describe("the account menu", () => {
+    beforeEach(() => {
+      window.history.replaceState(null, "", "/catalog/ingredients");
+    });
+
     it("links to the Django admin when the server says this account may open it", async () => {
       // The link is drawn from `admin_url`, which the server sends only to a
       // staff account. The admin enforces that itself; this is the courtesy.
       server.use(http.get(API.me, () => okJson(makeMe({ admin_url: "/admin/" }))));
       renderWithProviders(<App />);
-      await screen.findByRole("navigation");
+      await screen.findByRole("navigation", { name: "Navegación principal" });
 
       await userEvent.click(screen.getByRole("button", { name: "Cuenta" }));
 
@@ -314,7 +324,7 @@ describe("App", () => {
       /** Not a disabled item: an action that cannot be used is not drawn. */
       server.use(http.get(API.me, () => okJson(makeMe({ admin_url: null }))));
       renderWithProviders(<App />);
-      await screen.findByRole("navigation");
+      await screen.findByRole("navigation", { name: "Navegación principal" });
 
       await userEvent.click(screen.getByRole("button", { name: "Cuenta" }));
 
@@ -327,7 +337,7 @@ describe("App", () => {
         http.get(API.me, () => okJson(makeMe({ roles: ["Administrador"], admin_url: null }))),
       );
       renderWithProviders(<App />);
-      await screen.findByRole("navigation");
+      await screen.findByRole("navigation", { name: "Navegación principal" });
 
       await userEvent.click(screen.getByRole("button", { name: "Cuenta" }));
 
@@ -337,24 +347,36 @@ describe("App", () => {
   });
 
   describe("the navigation", () => {
+    beforeEach(() => {
+      window.history.replaceState(null, "", "/catalog/ingredients");
+    });
+
     it("lists both catalogue screens for a user who may read the catalogue", async () => {
       renderWithProviders(<App />);
 
-      const nav = await screen.findByRole("navigation");
+      const nav = await screen.findByRole("navigation", { name: "Navegación principal" });
       expect(within(nav).getByRole("link", { name: "Ingredientes" })).toBeInTheDocument();
       expect(within(nav).getByRole("link", { name: "Categorías" })).toBeInTheDocument();
     });
 
     it("lists neither for a user who may not", async () => {
+      /** The preview screens stay: they are gated by nothing because the
+       * server enforces nothing for them yet. The catalogue is the part a
+       * permission actually governs, and it disappears. */
       server.use(http.get(API.me, () => okJson(makeMe({ permissions: [] }))));
       renderWithProviders(<App />);
 
-      const nav = await screen.findByRole("navigation");
-      expect(within(nav).queryByRole("link")).not.toBeInTheDocument();
+      const nav = await screen.findByRole("navigation", { name: "Navegación principal" });
+      expect(within(nav).queryByRole("link", { name: "Ingredientes" })).not.toBeInTheDocument();
+      expect(within(nav).queryByRole("link", { name: "Categorías" })).not.toBeInTheDocument();
     });
   });
 
   describe("the list controls in the URL", () => {
+    beforeEach(() => {
+      window.history.replaceState(null, "", "/catalog/ingredients");
+    });
+
     function recordQuery(): URLSearchParams[] {
       const seen: URLSearchParams[] = [];
       server.use(
@@ -407,6 +429,10 @@ describe("App", () => {
   });
 
   describe("the page number in the URL", () => {
+    beforeEach(() => {
+      window.history.replaceState(null, "", "/catalog/ingredients");
+    });
+
     // This lived in a hand-rolled usePageParam hook until the router took it
     // over. The behaviour it guaranteed has to survive the move.
     function recordPages(): string[] {
@@ -475,11 +501,19 @@ describe("App", () => {
   });
 
   describe("when a session exists", () => {
-    it("lands on the ingredients list rather than an empty dashboard", async () => {
+    // The catalogue is no longer what `/` shows: the dashboard is. Tests about
+    // the list therefore ask for the list.
+    beforeEach(() => {
+      window.history.replaceState(null, "", "/catalog/ingredients");
+    });
+
+    it("lands on the dashboard, which is what `/` is for now", async () => {
+      window.history.replaceState(null, "", "/");
+
       renderWithProviders(<App />);
 
-      expect(await screen.findByText("Harina 000")).toBeInTheDocument();
-      expect(window.location.pathname).toBe("/catalog/ingredients");
+      expect(await screen.findByRole("heading", { level: 1, name: "Resumen" })).toBeInTheDocument();
+      expect(window.location.pathname).toBe("/");
     });
 
     it("exposes semantic landmarks a screen reader can jump between", async () => {
@@ -521,13 +555,20 @@ describe("App", () => {
     it("declares a minimum touch target on the nav link", async () => {
       renderWithProviders(<App />);
 
-      const link = await screen.findByRole("link", { name: "Ingredientes" });
+      // Wait for the rail to render before reading the stylesheet.
+      await screen.findByRole("link", { name: "Ingredientes" });
 
-      // jsdom does not resolve CSS custom properties, so a computed-style
-      // assertion would pass against an empty string and prove nothing. This
-      // checks the declaration is present; the rendered 44px geometry needs a
-      // real browser, which belongs in a Playwright run.
-      expect(link.getAttribute("style")).toContain("min-height: var(--touch-min)");
+      // The rule lives in the shared stylesheet, not on the element. jsdom does
+      // not lay out CSS, so this checks the declaration is present in the
+      // stylesheet the rail depends on; the rendered 44px geometry needs a real
+      // browser, which belongs in a Playwright run.
+      const css = readFileSync(
+        join(dirname(fileURLToPath(import.meta.url)), "styles/components.css"),
+        "utf8",
+      );
+      // The formatter may space the selector, so match the block by pattern.
+      const rule = /\.nav a\s*\{[^}]*\}/.exec(css)?.[0] ?? "";
+      expect(rule).toMatch(/min-height:\s*var\(--touch-min\)/);
     });
 
     it("renders an unknown address as a 404 inside the shell", async () => {
@@ -550,7 +591,95 @@ describe("App", () => {
     });
   });
 
+  describe("the point-of-sale shell", () => {
+    it("groups the sidebar by what a screen is for", async () => {
+      renderWithProviders(<App />);
+
+      const nav = await screen.findByRole("navigation", { name: "Navegación principal" });
+      for (const group of ["Operación", "Catálogo", "Análisis"]) {
+        expect(within(nav).getByText(group)).toBeInTheDocument();
+      }
+    });
+
+    it("reaches the register from the sidebar", async () => {
+      renderWithProviders(<App />);
+      const nav = await screen.findByRole("navigation", { name: "Navegación principal" });
+
+      await userEvent.click(within(nav).getByRole("link", { name: /Punto de venta/ }));
+
+      expect(
+        await screen.findByRole("heading", { level: 1, name: "Punto de venta" }),
+      ).toBeInTheDocument();
+      expect(window.location.pathname).toBe("/pos");
+    });
+
+    it("marks a preview screen in the sidebar as well as on the page", async () => {
+      renderWithProviders(<App />);
+
+      const nav = await screen.findByRole("navigation", { name: "Navegación principal" });
+      expect(within(nav).getAllByText("Demo").length).toBeGreaterThan(0);
+    });
+
+    it("shows where you are, and offers the way back up", async () => {
+      window.history.replaceState(null, "", "/catalog/ingredients");
+      renderWithProviders(<App />);
+      await screen.findByText("Harina 000");
+
+      const trail = screen.getByRole("navigation", { name: "Ruta de navegación" });
+      expect(within(trail).getByRole("link", { name: "Resumen" })).toBeInTheDocument();
+      expect(within(trail).getByText("Catálogo")).toBeInTheDocument();
+      expect(within(trail).getByText("Ingredientes")).toHaveAttribute("aria-current", "page");
+    });
+
+    it("does not nest the dashboard inside itself in the trail", async () => {
+      window.history.replaceState(null, "", "/");
+      renderWithProviders(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Resumen" });
+
+      const trail = screen.getByRole("navigation", { name: "Ruta de navegación" });
+      expect(within(trail).queryByRole("link")).not.toBeInTheDocument();
+      expect(within(trail).getByText("Resumen")).toHaveAttribute("aria-current", "page");
+    });
+
+    it("sends the header's search to the catalogue, with the term in the URL", async () => {
+      window.history.replaceState(null, "", "/");
+      renderWithProviders(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Resumen" });
+
+      await userEvent.type(
+        screen.getByRole("searchbox", { name: "Buscar en el catálogo" }),
+        "harina{Enter}",
+      );
+
+      await waitFor(() => expect(window.location.pathname).toBe("/catalog/ingredients"));
+      expect(window.location.search).toContain("search=harina");
+    });
+
+    it("offers no catalogue search to a user who may not read the catalogue", async () => {
+      /** A box that refuses on submit is worse than no box. */
+      server.use(http.get(API.me, () => okJson(makeMe({ permissions: [] }))));
+      renderWithProviders(<App />);
+      await screen.findByRole("navigation", { name: "Navegación principal" });
+
+      expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    });
+
+    it("lists example alerts behind the bell, and says they are examples", async () => {
+      renderWithProviders(<App />);
+      await screen.findByRole("navigation", { name: "Navegación principal" });
+
+      await userEvent.click(screen.getByRole("button", { name: "Avisos" }));
+
+      expect(await screen.findByText(/por debajo del mínimo/)).toBeInTheDocument();
+      expect(screen.getByText(/todavía no hay un sistema de avisos/)).toBeInTheDocument();
+    });
+  });
+
   describe("preferences in the header", () => {
+    beforeEach(() => {
+      window.history.replaceState(null, "", "/catalog/ingredients");
+    });
+
     it("starts in the language stored on the user, not the browser's", async () => {
       localStorage.setItem("lafragua.locale", "es");
       server.use(http.get(API.me, () => okJson(makeMe({ language: "en" }))));
