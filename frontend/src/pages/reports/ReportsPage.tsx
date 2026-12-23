@@ -11,12 +11,12 @@
 import { PageHeader } from "@/components/PageHeader";
 import { useI18n } from "@/i18n/context";
 import type { MessageKey } from "@/i18n/messages";
-import { formatMoney } from "@/lib/format";
+import { formatDay, formatMoney } from "@/lib/format";
 import { fromCents, sumCents, toCents } from "@/lib/money";
 import { PAYMENT_MIX, SALES_BY_DAY, TOP_ITEMS } from "@/mock/shop";
 
 export function ReportsPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const weekCents = sumCents(SALES_BY_DAY.map((d) => toCents(d.amount)));
   const peak = Math.max(...SALES_BY_DAY.map((d) => toCents(d.amount)));
@@ -37,16 +37,21 @@ export function ReportsPage() {
         <div className="stat">
           <div className="k">{t("reports.weekTakings")}</div>
           <div className="figure">{formatMoney(fromCents(weekCents))}</div>
-          <div className="d">{t("reports.vsLastWeek")}</div>
+          <div className="d">
+            <b>+9.6%</b> {t("reports.vsLastWeek")}
+          </div>
         </div>
         <div className="stat">
           <div className="k">{t("reports.bestDay")}</div>
-          <div className="figure">{bestDay ? bestDay.day : "—"}</div>
+          <div className="figure">{bestDay ? formatDay(bestDay.day, locale) : "—"}</div>
         </div>
         <div className="stat">
           <div className="k">{t("reports.averageDay")}</div>
           <div className="figure">
             {formatMoney(fromCents(Math.round(weekCents / SALES_BY_DAY.length)))}
+          </div>
+          <div className="d">
+            <b>+4.2%</b> {t("reports.vsLastWeek")}
           </div>
         </div>
       </div>
@@ -68,7 +73,7 @@ export function ReportsPage() {
                     className={cents === peak ? "peak" : undefined}
                     style={{ height: `${(cents / peak) * 100}%` }}
                   >
-                    <span>{d.day}</span>
+                    <span>{formatDay(d.day, locale, { weekday: "short" })}</span>
                   </div>
                 );
               })}
@@ -88,7 +93,7 @@ export function ReportsPage() {
                   <tbody>
                     {SALES_BY_DAY.map((d) => (
                       <tr key={d.day}>
-                        <th scope="row">{d.day}</th>
+                        <th scope="row">{formatDay(d.day, locale)}</th>
                         <td className="r num">{formatMoney(d.amount)}</td>
                       </tr>
                     ))}

@@ -1,6 +1,7 @@
 # --- Claude Code / agent files: live in the folder, never tracked ---
 .claude/
 CLAUDE.md
+CONTEXT.md
 AGENTS.md
 .mcp.json
 docs/plan/

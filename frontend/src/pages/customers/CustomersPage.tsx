@@ -15,7 +15,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import type { Tone } from "@/components/tone";
 import { useI18n } from "@/i18n/context";
 import type { MessageKey } from "@/i18n/messages";
-import { formatMoney } from "@/lib/format";
+import { formatDay, formatMoney } from "@/lib/format";
 import { CUSTOMERS, type Customer } from "@/mock/shop";
 
 const TIER_TONE: Record<Customer["tier"], Tone> = {
@@ -25,7 +25,7 @@ const TIER_TONE: Record<Customer["tier"], Tone> = {
 };
 
 export function CustomersPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [query, setQuery] = useState("");
 
   const rows = useMemo(() => {
@@ -80,7 +80,13 @@ export function CustomersPage() {
                   <td data-label={t("customers.phone")} className="num">
                     {c.phone}
                   </td>
-                  <td data-label={t("customers.lastVisit")}>{c.lastVisit}</td>
+                  <td data-label={t("customers.lastVisit")}>
+                    {formatDay(c.lastVisit, locale, {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </td>
                   <td data-label={t("customers.visits")} className="r num">
                     {c.visits}
                   </td>

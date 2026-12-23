@@ -39,6 +39,11 @@ import {
 
 type OrderType = "table" | "togo" | "delivery";
 type PayMethod = "cash" | "card" | "transfer";
+const PAY_LABEL: Record<PayMethod, MessageKey> = {
+  cash: "pos.pay.cash",
+  card: "pos.pay.card",
+  transfer: "pos.transfer",
+};
 
 const CATEGORIES: readonly MenuCategory[] = ["pizza", "starter", "pasta", "drink", "dessert"];
 const TABLES = ["3", "7", "9", "12"] as const;
@@ -97,7 +102,7 @@ export function RegisterPage() {
   const [paying, setPaying] = useState(false);
   const [method, setMethod] = useState<PayMethod>("cash");
   const [tendered, setTendered] = useState("");
-  const [charged, setCharged] = useState<string | null>(null);
+  const [charged, setCharged] = useState<PayMethod | null>(null);
 
   const discountPercent =
     discountText.trim() === "" ? 0 : Math.min(Number(discountText), MAX_DISCOUNT_PERCENT);
@@ -354,9 +359,7 @@ export function RegisterPage() {
             </div>
           ) : null}
           <div className="trow">
-            <span>
-              {t("pos.tax")} {TAX_PERCENT}%
-            </span>
+            <span>{t("pos.tax", { rate: String(TAX_PERCENT) })}</span>
             <span className="num">{formatMoney(foot.tax)}</span>
           </div>
           <div className="trow">
@@ -392,7 +395,7 @@ export function RegisterPage() {
           </button>
           {charged ? (
             <div className="alert ok" role="status">
-              {t("pos.notSavedTitle")}: {t("pos.notSavedBody")}
+              {t("pos.notSavedTitle")}: {t("pos.notSavedBody", { method: t(PAY_LABEL[charged]) })}
             </div>
           ) : null}
           <button
@@ -538,7 +541,7 @@ export function RegisterPage() {
                 aria-pressed={method === m}
                 onClick={() => setMethod(m)}
               >
-                {t(m === "cash" ? "pos.pay.cash" : m === "card" ? "pos.pay.card" : "pos.transfer")}
+                {t(PAY_LABEL[m])}
               </button>
             ))}
           </div>

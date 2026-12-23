@@ -34,7 +34,14 @@ export function Breadcrumbs() {
           </Text>
         ) : (
           <>
-            <Anchor component={Link} to="/" c="dimmed" underline="hover" size="sm">
+            <Anchor
+              component={Link}
+              to="/"
+              c="dimmed"
+              underline="hover"
+              size="sm"
+              className="crumb-link"
+            >
               {t("nav.dashboard")}
             </Anchor>
 

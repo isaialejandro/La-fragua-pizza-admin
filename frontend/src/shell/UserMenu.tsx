@@ -32,12 +32,7 @@ export function UserMenu({ onSignedOut }: { onSignedOut: () => void }) {
   return (
     <Menu position="bottom-end" withinPortal>
       <Menu.Target>
-        <Button
-          variant="subtle"
-          size="sm"
-          aria-label={t("user.menu")}
-          style={{ minHeight: "var(--touch-min)" }}
-        >
+        <Button variant="subtle" size="sm" aria-label={t("user.menu")} className="user-menu-btn">
           {label}
         </Button>
       </Menu.Target>

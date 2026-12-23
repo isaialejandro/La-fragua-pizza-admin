@@ -63,7 +63,7 @@ export function AppShell() {
 
           {/* The brand repeats in the rail on a desktop; on a phone the rail
               is hidden, so this is the only place it appears. */}
-          <Group hiddenFrom="lg">
+          <Group hiddenFrom="lg" className="header-brand">
             <Brand />
           </Group>
 

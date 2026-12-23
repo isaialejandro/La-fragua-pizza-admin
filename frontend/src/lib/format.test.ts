@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDecimalString, formatMoney } from "./format";
+import { formatDecimalString, formatMoney, formatDay } from "./format";
 
 describe("formatDecimalString", () => {
   it.each([
@@ -55,5 +55,12 @@ describe("formatMoney", () => {
     // printed total.
     expect(formatMoney("0.0299")).toBe("$0.02");
     expect(formatMoney("9.9999")).toBe("$9.99");
+  });
+});
+
+describe("formatDay", () => {
+  it("shows a date-only string without shifting the day", () => {
+    expect(formatDay("2026-12-20", "es-MX")).toBe("20 dic");
+    expect(formatDay("2026-12-20", "en-US", { weekday: "short" })).toBe("Sun");
   });
 });

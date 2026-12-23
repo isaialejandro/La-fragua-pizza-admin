@@ -60,6 +60,12 @@ describe("the dashboard", () => {
     expect(screen.getByText("$40,140.00")).toBeInTheDocument();
   });
 
+  it.each(SCREENS)("$name leaves no unfilled {placeholder} on screen", ({ render }) => {
+    const { container } = renderWithProviders(render());
+
+    expect(container.textContent).not.toMatch(/\{\w+\}/);
+  });
+
   it("gives the charts a table a screen reader can read", async () => {
     renderWithProviders(<DashboardPage />);
 

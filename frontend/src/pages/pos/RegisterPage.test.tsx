@@ -190,6 +190,8 @@ describe("taking payment", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Confirmar cobro" }));
 
     expect(await screen.findByText(/Nada se guardó/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/\{\w+\}/);
+    expect(screen.getByText("IVA (16%)")).toBeInTheDocument();
     expect(screen.getByText("Elige un producto para empezar la comanda.")).toBeInTheDocument();
   });
 });

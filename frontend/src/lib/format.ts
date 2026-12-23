@@ -53,3 +53,17 @@ export function formatMoney(value: string | null | undefined): string {
 
   return `${negative ? "-" : ""}$${groupThousands(whole)}.${cents}`;
 }
+
+/**
+ * A date-only ISO string ("2026-12-20") as people read it. Read as UTC and shown
+ * as UTC, so the day never shifts with the browser's time zone.
+ */
+export function formatDay(
+  iso: string,
+  locale: string,
+  options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" },
+): string {
+  return new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
+}

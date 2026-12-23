@@ -42,16 +42,24 @@ export function DashboardPage() {
         <div className="stat">
           <div className="k">{t("dashboard.takings")}</div>
           <div className="figure">{formatMoney(takings)}</div>
-          <div className="d">{t("stat.vsYesterday")}</div>
+          <div className="d">
+            <b>+12.4%</b> {t("stat.vsYesterday")}
+          </div>
         </div>
         <div className="stat">
           <div className="k">{t("dashboard.tickets")}</div>
           <div className="figure">{ORDERS.length}</div>
-          <div className="d">{t("dashboard.paidNote", { n: String(paid.length) })}</div>
+          <div className="d">
+            <b>+8.1%</b> {t("stat.vsYesterday")}
+          </div>
+          <div className="d">{t("dashboard.paidNote", { count: String(paid.length) })}</div>
         </div>
         <div className="stat">
           <div className="k">{t("dashboard.averageTicket")}</div>
           <div className="figure">{formatMoney(average)}</div>
+          <div className="d">
+            <b>+3.9%</b> {t("stat.vsYesterday")}
+          </div>
         </div>
         <div className="stat">
           <div className="k">{t("dashboard.voided")}</div>

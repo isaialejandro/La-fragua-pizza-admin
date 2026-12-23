@@ -17,7 +17,7 @@ import "@mantine/core/styles.css";
 // After Mantine: our overrides must win on equal specificity.
 import "./styles/components.css";
 
-import { ColorSchemeScript, MantineProvider, localStorageColorSchemeManager } from "@mantine/core";
+import { MantineProvider, localStorageColorSchemeManager } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -58,7 +58,6 @@ void bootstrapCsrf();
 
 createRoot(container).render(
   <StrictMode>
-    <ColorSchemeScript defaultColorScheme="auto" />
     <MantineProvider
       theme={theme}
       defaultColorScheme="auto"

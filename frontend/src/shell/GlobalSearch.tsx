@@ -31,7 +31,7 @@ export function GlobalSearch() {
   return (
     <form
       role="search"
-      className="search"
+      className="search header-search"
       style={{ flex: 1, maxWidth: "26rem" }}
       onSubmit={(event) => {
         event.preventDefault();
