@@ -16,13 +16,21 @@ import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/r
 
 import { client, resolve } from "./client";
 import type { ApiError } from "./errors";
-import { queryKeys, type Category, type Ingredient, type PurchasePackage } from "./queries";
+import {
+  queryKeys,
+  type Brand,
+  type Category,
+  type Ingredient,
+  type PurchasePackage,
+} from "./queries";
 import type { components } from "./schema";
 
 export type IngredientInput = components["schemas"]["IngredientRequest"];
 export type IngredientPatch = components["schemas"]["PatchedIngredientRequest"];
 export type CategoryInput = components["schemas"]["CategoryRequest"];
 export type CategoryPatch = components["schemas"]["PatchedCategoryRequest"];
+export type BrandInput = components["schemas"]["BrandRequest"];
+export type BrandPatch = components["schemas"]["PatchedBrandRequest"];
 export type PackageInput = components["schemas"]["PurchasePackageWriteRequest"];
 export type PackagePatch = components["schemas"]["PatchedPurchasePackageWriteRequest"];
 
@@ -51,6 +59,7 @@ function useCatalogInvalidation(): () => Promise<void> {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["ingredients"] }),
       queryClient.invalidateQueries({ queryKey: ["categories"] }),
+      queryClient.invalidateQueries({ queryKey: ["brands"] }),
       queryClient.invalidateQueries({ queryKey: ["purchase-packages"] }),
     ]);
   };
@@ -127,6 +136,38 @@ export function useDeleteCategory(): UseMutationResult<void, ApiError, number> {
   });
 }
 
+export function useCreateBrand(): UseMutationResult<Brand, ApiError, BrandInput> {
+  const invalidate = useCatalogInvalidation();
+
+  return useMutation({
+    mutationFn: (body: BrandInput) => resolve<Brand>(client.POST("/api/v1/brands/", { body })),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateBrand(): UseMutationResult<Brand, ApiError, Edit<BrandPatch>> {
+  const invalidate = useCatalogInvalidation();
+
+  return useMutation({
+    mutationFn: ({ id, patch }: Edit<BrandPatch>) =>
+      resolve<Brand>(
+        client.PATCH("/api/v1/brands/{id}/", { params: { path: { id } }, body: patch }),
+      ),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteBrand(): UseMutationResult<void, ApiError, number> {
+  const invalidate = useCatalogInvalidation();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      await resolve<void>(client.DELETE("/api/v1/brands/{id}/", { params: { path: { id } } }));
+    },
+    onSuccess: invalidate,
+  });
+}
+
 export function useCreatePackage(): UseMutationResult<PurchasePackage, ApiError, PackageInput> {
   const invalidate = useCatalogInvalidation();
 
@@ -167,3 +208,47 @@ export function useDeletePackage(): UseMutationResult<void, ApiError, number> {
 }
 
 export { queryKeys };
+
+export type LotInput = components["schemas"]["StockLotCreateRequest"];
+
+function useLotInvalidation(): () => Promise<void> {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: ["stock-lots"] });
+}
+
+export function useCreateLot(): UseMutationResult<unknown, ApiError, LotInput> {
+  const invalidate = useLotInvalidation();
+
+  return useMutation({
+    mutationFn: (body: LotInput) => resolve(client.POST("/api/v1/stock-lots/", { body })),
+    onSuccess: invalidate,
+  });
+}
+
+/** Used up, or back in stock. A lot's quantity never changes. */
+export function useSetLotActive(): UseMutationResult<
+  unknown,
+  ApiError,
+  { id: number; active: boolean }
+> {
+  const invalidate = useLotInvalidation();
+
+  return useMutation({
+    mutationFn: ({ id, active }: { id: number; active: boolean }) =>
+      resolve(
+        client.PATCH("/api/v1/stock-lots/{id}/", { params: { path: { id } }, body: { active } }),
+      ),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteLot(): UseMutationResult<void, ApiError, number> {
+  const invalidate = useLotInvalidation();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      await resolve<void>(client.DELETE("/api/v1/stock-lots/{id}/", { params: { path: { id } } }));
+    },
+    onSuccess: invalidate,
+  });
+}

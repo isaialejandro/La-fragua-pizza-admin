@@ -101,8 +101,12 @@ check: lint types security test ## Everything CI runs
 # migration. Migrations here run as a discrete pre-deploy step with the app
 # stopped (ADR-0005), on a table holding a handful of staff rows. Every other
 # migration is still held to the rule.
-	$(RUN) python manage.py lintmigrations --include-apps core accounts catalog \
-		--ignore-name 0003_user_username
+# 0004_unit_cost_precision likewise: it widens one numeric column (14,4 to
+# 16,6), which loses no value but rewrites the table under a brief lock.
+# 0005 adds the unique name-per-brand index to the same few dozen rows.
+	$(RUN) python manage.py lintmigrations --include-apps core accounts catalog inventory \
+		--ignore-name 0003_user_username 0004_unit_cost_precision \
+		0005_ingredient_catalog_ingredient_unique_name_per_brand
 	@echo ""
 	@echo "All gates passed."
 

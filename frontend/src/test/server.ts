@@ -22,8 +22,11 @@ export const API = {
   passwordReset: "/_allauth/browser/v1/auth/password/reset",
   ingredients: "/api/v1/ingredients/",
   ingredient: "/api/v1/ingredients/:id/",
+  brands: "/api/v1/brands/",
   categories: "/api/v1/categories/",
   category: "/api/v1/categories/:id/",
+  stockLots: "/api/v1/stock-lots/",
+  stockLot: "/api/v1/stock-lots/:id/",
   purchasePackages: "/api/v1/purchase-packages/",
   purchasePackage: "/api/v1/purchase-packages/:id/",
 } as const;
@@ -87,9 +90,8 @@ export function makeIngredient(overrides: Partial<Ingredient> = {}): Ingredient 
   return {
     id: 1,
     name: "Harina 000",
-    name_es: "Harina 000",
-    name_en: null,
     category: null,
+    brand: null,
     base_unit: "g",
     dimension: "mass",
     density_g_per_ml: null,
@@ -112,8 +114,6 @@ export function makeCategory(overrides: Partial<Category> = {}): Category {
   return {
     id: 3,
     name: "Lacteos",
-    name_es: "Lacteos",
-    name_en: null,
     slug: "lacteos",
     sort_order: 100,
     active: true,
@@ -172,6 +172,8 @@ export const handlers = [
     okJson([makeIngredient()], { total: 1, page: 1, pages: 1, page_size: 50 }),
   ),
   http.get(API.categories, () => okJson([], { total: 0, page: 1, pages: 1 })),
+  http.get(API.brands, () => okJson([], { total: 0, page: 1, pages: 1 })),
+  http.get(API.stockLots, () => okJson([], { total: 0, page: 1, pages: 1 })),
   http.get(API.purchasePackages, () => okJson([], { total: 0, page: 1, pages: 1 })),
 ];
 

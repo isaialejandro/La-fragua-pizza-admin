@@ -7,7 +7,7 @@ command. Neither is redundant -- they guard different doors.
 
 from __future__ import annotations
 
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from django.utils.translation import gettext as _
@@ -15,25 +15,67 @@ from rest_framework import serializers
 
 from apps.catalog.models import (
     BASE_UNIT_IMMUTABLE,
+    UNIT_COST_DECIMAL_PLACES,
+    UNIT_COST_MAX_DIGITS,
+    Brand,
     Category,
     Ingredient,
     PurchasePackage,
     ingredient_invariants,
 )
-from apps.core.units import BaseUnit, EntryUnit, UnitConversionError, to_base
+from apps.core.units import ENTRY_UNIT_CHOICES, BaseUnit, EntryUnit, UnitConversionError, to_base
+
+#: The largest quantity the 14-digit, 3-place columns hold.
+_MAX_QTY = Decimal("99999999999.999")
+
+
+def _convert_entry(
+    attrs: dict[str, Any], unit: EntryUnit, base: BaseUnit, density: Decimal | None
+) -> None:
+    """Turn amounts typed per ``unit`` into the base-unit amounts that are stored."""
+    try:
+        factor = to_base(Decimal(1), unit, base, density_g_per_ml=density)
+    except UnitConversionError as exc:
+        raise serializers.ValidationError({"entry_unit": str(exc)}) from exc
+
+    for field in ("par_qty_base", "min_on_hand_base"):
+        if field in attrs:
+            converted = attrs[field] * factor
+            if converted > _MAX_QTY:
+                raise serializers.ValidationError({field: _("This quantity is too large.")})
+            attrs[field] = converted.quantize(Decimal("0.001"), ROUND_HALF_UP)
+    if "current_unit_cost" in attrs:
+        quantum = Decimal(1).scaleb(-UNIT_COST_DECIMAL_PLACES)
+        attrs["current_unit_cost"] = (attrs["current_unit_cost"] / factor).quantize(
+            quantum, ROUND_HALF_UP
+        )
+
+
+def _spanish_name(max_length: int) -> serializers.CharField:
+    """The one name a form edits, always the Spanish column (ADR-0012)."""
+    return serializers.CharField(source="name_es", max_length=max_length)
 
 
 class CategorySerializer(serializers.ModelSerializer[Category]):
+    name = _spanish_name(100)
+
     class Meta:
         model = Category
-        fields = ["id", "name", "name_es", "name_en", "slug", "sort_order", "active"]
+        fields = ["id", "name", "slug", "sort_order", "active"]
+        read_only_fields = ["id"]
+
+
+class BrandSerializer(serializers.ModelSerializer[Brand]):
+    class Meta:
+        model = Brand
+        fields = ["id", "name", "slug", "sort_order", "active"]
         read_only_fields = ["id"]
 
 
 class PurchasePackageSerializer(serializers.ModelSerializer[PurchasePackage]):
     unit_cost_base = serializers.DecimalField(
-        max_digits=14,
-        decimal_places=4,
+        max_digits=UNIT_COST_MAX_DIGITS,
+        decimal_places=UNIT_COST_DECIMAL_PLACES,
         read_only=True,
         help_text=_("Derived: last_price / qty_in_base."),
     )
@@ -61,9 +103,7 @@ class PurchasePackageWriteSerializer(PurchasePackageSerializer):
     """
 
     qty = serializers.DecimalField(max_digits=14, decimal_places=4, write_only=True, required=False)
-    unit = serializers.ChoiceField(
-        choices=[(u.value, u.value) for u in EntryUnit], write_only=True, required=False
-    )
+    unit = serializers.ChoiceField(choices=ENTRY_UNIT_CHOICES, write_only=True, required=False)
 
     class Meta(PurchasePackageSerializer.Meta):
         fields = [*PurchasePackageSerializer.Meta.fields, "qty", "unit"]
@@ -114,6 +154,13 @@ class PurchasePackageWriteSerializer(PurchasePackageSerializer):
 
 
 class IngredientSerializer(serializers.ModelSerializer[Ingredient]):
+    name = _spanish_name(150)
+    entry_unit = serializers.ChoiceField(
+        choices=ENTRY_UNIT_CHOICES,
+        write_only=True,
+        required=False,
+        help_text=_("The unit the cost and stock levels in this request are typed in."),
+    )
     purchase_packages = PurchasePackageSerializer(many=True, read_only=True)
     dimension = serializers.SerializerMethodField()
 
@@ -122,10 +169,10 @@ class IngredientSerializer(serializers.ModelSerializer[Ingredient]):
         fields = [
             "id",
             "name",
-            "name_es",
-            "name_en",
             "category",
+            "brand",
             "base_unit",
+            "entry_unit",
             "dimension",
             "density_g_per_ml",
             "catch_weight",
@@ -150,10 +197,36 @@ class IngredientSerializer(serializers.ModelSerializer[Ingredient]):
         density = attrs.get("density_g_per_ml", getattr(self.instance, "density_g_per_ml", None))
         catch_weight = attrs.get("catch_weight", getattr(self.instance, "catch_weight", False))
 
+        entry_unit = attrs.pop("entry_unit", None)
+
         if base_unit_value is None:  # pragma: no cover
             # Same reasoning: `base_unit` is required on create and always
             # present on an instance, so this cannot currently be reached.
             return attrs
+
+        name = attrs.get("name_es")
+        brand = attrs.get("brand", getattr(self.instance, "brand", None))
+        if name is None and "brand" in attrs:
+            name = getattr(self.instance, "name_es", None)
+        taken: dict[str, Any] = {}
+        if name is not None:
+            twins = Ingredient.objects.filter(name_es__iexact=name, brand=brand)
+            if self.instance is not None:
+                twins = twins.exclude(pk=self.instance.pk)
+            if twins.exists():
+                taken["name"] = _(
+                    "An ingredient with this name and brand already exists. "
+                    "Add a batch to it instead."
+                )
+
+        # A retired record stays on the rows that have it, but takes no new ones.
+        retired: dict[str, Any] = {}
+        for relation in ("category", "brand"):
+            chosen = attrs.get(relation)
+            if chosen is None or chosen.active:
+                continue
+            if chosen.pk != getattr(self.instance, f"{relation}_id", None):
+                retired[relation] = _("This record is inactive. Choose an active one.")
 
         # One copy of these rules, shared with Ingredient.clean(): the admin
         # and the API must refuse the same things for the same reasons.
@@ -165,12 +238,18 @@ class IngredientSerializer(serializers.ModelSerializer[Ingredient]):
             )
         )
 
-        # The base unit is immutable once movements exist. The model raises on
+        if entry_unit is not None:
+            _convert_entry(attrs, EntryUnit(entry_unit), BaseUnit(base_unit_value), density)
+
+        errors.update(retired)
+        errors.update(taken)
+
+        # The base unit is immutable once anything is counted in it. The model raises on
         # save; surfacing it here gives the client a field-scoped error.
         if (
             self.instance is not None
             and self.instance.base_unit != base_unit_value
-            and self._has_movements(self.instance)
+            and self.instance.has_quantities_in_base_unit()
         ):
             errors["base_unit"] = BASE_UNIT_IMMUTABLE
 
@@ -178,8 +257,3 @@ class IngredientSerializer(serializers.ModelSerializer[Ingredient]):
             raise serializers.ValidationError(errors)
 
         return attrs
-
-    @staticmethod
-    def _has_movements(ingredient: Ingredient) -> bool:
-        movements = getattr(ingredient, "stock_movements", None)
-        return bool(movements.exists()) if movements is not None else False

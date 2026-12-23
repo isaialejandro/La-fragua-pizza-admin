@@ -10,7 +10,7 @@
  * per-resource branch.
  */
 
-import type { FormEvent, ReactNode } from "react";
+import { useId, type FormEvent, type ReactNode } from "react";
 
 import { ApiError } from "@/api/errors";
 import { SmokeDialog } from "@/components/SmokeDialog";
@@ -54,6 +54,7 @@ export function FormModal({
   onClose,
 }: FormModalProps) {
   const t = useT();
+  const formId = useId();
   const banner = bannerMessage(error);
 
   function handleSubmit(event: FormEvent) {
@@ -73,13 +74,13 @@ export function FormModal({
           <button type="button" className="btn" data-close onClick={onClose} disabled={pending}>
             {t("action.cancel")}
           </button>
-          <button type="submit" form="form-modal" className="btn primary" disabled={pending}>
+          <button type="submit" form={formId} className="btn primary" disabled={pending}>
             {submitLabel ?? t("action.save")}
           </button>
         </>
       }
     >
-      <form id="form-modal" onSubmit={handleSubmit} noValidate className="content-stack">
+      <form id={formId} onSubmit={handleSubmit} noValidate className="content-stack">
         {banner !== null && (
           <div className="alert err" role="alert">
             {banner}

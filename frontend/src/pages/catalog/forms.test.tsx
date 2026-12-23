@@ -25,6 +25,7 @@ import {
 
 import { CategoriesPage } from "./CategoriesPage";
 import { CategoryForm } from "./CategoryForm";
+import { IngredientForm } from "./IngredientForm";
 import { PackagesModal } from "./PackagesModal";
 
 const MANAGER = ["catalog.view_catalog", "catalog.manage_products", "catalog.manage_categories"];
@@ -38,7 +39,7 @@ describe("the category form", () => {
     asManager();
     renderWithProviders(<CategoryForm opened onClose={vi.fn()} />);
 
-    await userEvent.type(await screen.findByLabelText(/Nombre \(español\)/), "Lácteos y Quesos");
+    await userEvent.type(await screen.findByLabelText(/^Nombre/), "Lácteos y Quesos");
 
     expect(screen.getByLabelText(/Identificador/)).toHaveValue("lacteos-y-quesos");
   });
@@ -49,7 +50,7 @@ describe("the category form", () => {
     renderWithProviders(<CategoryForm opened onClose={vi.fn()} />);
 
     await userEvent.type(await screen.findByLabelText(/Identificador/), "quesos");
-    await userEvent.type(screen.getByLabelText(/Nombre \(español\)/), "Lácteos");
+    await userEvent.type(screen.getByLabelText(/^Nombre/), "Lácteos");
 
     expect(screen.getByLabelText(/Identificador/)).toHaveValue("quesos");
   });
@@ -60,7 +61,7 @@ describe("the category form", () => {
       <CategoryForm opened category={makeCategory({ slug: "lacteos" })} onClose={vi.fn()} />,
     );
 
-    const name = await screen.findByLabelText(/Nombre \(español\)/);
+    const name = await screen.findByLabelText(/^Nombre/);
     await userEvent.clear(name);
     await userEvent.type(name, "Lácteos");
 
@@ -72,13 +73,12 @@ describe("the category form", () => {
     renderWithProviders(
       <CategoryForm
         opened
-        category={makeCategory({ name_es: "Lacteos", name_en: "Dairy", sort_order: 40 })}
+        category={makeCategory({ name: "Lacteos", sort_order: 40 })}
         onClose={vi.fn()}
       />,
     );
 
-    expect(await screen.findByLabelText(/Nombre \(español\)/)).toHaveValue("Lacteos");
-    expect(screen.getByLabelText(/Nombre \(inglés\)/)).toHaveValue("Dairy");
+    expect(await screen.findByLabelText(/^Nombre/)).toHaveValue("Lacteos");
     expect(screen.getByLabelText(/Orden/)).toHaveValue("40");
   });
 
@@ -106,7 +106,7 @@ describe("the category form", () => {
     );
     renderWithProviders(<CategoryForm opened onClose={vi.fn()} />);
 
-    await userEvent.type(await screen.findByLabelText(/Nombre \(español\)/), "Quesos");
+    await userEvent.type(await screen.findByLabelText(/^Nombre/), "Quesos");
     await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
 
     expect(await screen.findByText("La base no responde.")).toBeInTheDocument();
@@ -149,7 +149,7 @@ describe("the categories screen", () => {
     );
     await screen.findByText("Lacteos");
 
-    await userEvent.click(screen.getByRole("button", { name: "2" }));
+    await userEvent.click(screen.getByRole("button", { name: "Siguiente" }));
 
     expect(onPageChange).toHaveBeenCalledWith(2);
   });
@@ -294,5 +294,230 @@ describe("the packages dialog", () => {
     renderWithProviders(<PackagesModal opened ingredient={undefined} onClose={vi.fn()} />);
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+describe("validation before the request is sent", () => {
+  /** Counts writes, so "nothing was sent" is asserted rather than assumed. */
+  function countWrites() {
+    const writes: string[] = [];
+    const record = ({ request }: { request: Request }) => {
+      writes.push(request.method);
+      return okJson({});
+    };
+    server.use(
+      http.post(API.categories, record),
+      http.post(API.ingredients, record),
+      http.post(API.purchasePackages, record),
+    );
+    return writes;
+  }
+  const save = () => userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+
+  it("holds back an empty category and names each missing field", async () => {
+    asManager();
+    const writes = countWrites();
+    renderWithProviders(<CategoryForm opened onClose={vi.fn()} />);
+    await screen.findByLabelText(/^Nombre/);
+
+    await save();
+
+    expect(screen.getAllByText("Este campo es obligatorio.")).toHaveLength(2);
+    expect(screen.getByLabelText(/^Nombre/)).toHaveAttribute("aria-invalid", "true");
+    await waitFor(() => expect(screen.getByLabelText(/^Nombre/)).toHaveFocus());
+    expect(writes).toEqual([]);
+  });
+
+  it("refuses a slug with spaces and an order out of range", async () => {
+    asManager();
+    const writes = countWrites();
+    renderWithProviders(<CategoryForm opened category={makeCategory()} onClose={vi.fn()} />);
+    const slugInput = await screen.findByLabelText(/Identificador/);
+    await userEvent.clear(slugInput);
+    await userEvent.type(slugInput, "dos palabras");
+    const order = screen.getByLabelText(/Orden/);
+    await userEvent.clear(order);
+    await userEvent.type(order, "40000");
+
+    await save();
+
+    expect(screen.getByText("Usa solo letras, números y guiones.")).toBeInTheDocument();
+    expect(screen.getByText("El valor está fuera del rango permitido.")).toBeInTheDocument();
+    expect(writes).toEqual([]);
+  });
+
+  it("refuses a negative cost and too many decimals, with the column's places", async () => {
+    asManager();
+    const writes = countWrites();
+    renderWithProviders(<IngredientForm opened onClose={vi.fn()} />);
+    await userEvent.type(await screen.findByLabelText(/^Nombre/), "Sal");
+    const cost = screen.getByLabelText(/^Costo por/);
+    await userEvent.clear(cost);
+    await userEvent.type(cost, "-1");
+    const par = screen.getByLabelText(/Nivel objetivo/);
+    await userEvent.clear(par);
+    await userEvent.type(par, "1.0001");
+
+    await save();
+
+    expect(screen.getByText(/hasta 6 decimales/)).toBeInTheDocument();
+    expect(screen.getByText(/hasta 3 decimales/)).toBeInTheDocument();
+    expect(writes).toEqual([]);
+  });
+
+  it("clears a message as soon as the field is corrected", async () => {
+    asManager();
+    renderWithProviders(<CategoryForm opened onClose={vi.fn()} />);
+    await screen.findByLabelText(/^Nombre/);
+    await save();
+
+    await userEvent.type(screen.getByLabelText(/^Nombre/), "Quesos");
+
+    expect(screen.queryByText("Este campo es obligatorio.")).not.toBeInTheDocument();
+  });
+
+  it("refuses a package of size zero", async () => {
+    asManager();
+    const writes = countWrites();
+    server.use(http.get(API.purchasePackages, () => okJson([], { total: 0, pages: 1 })));
+    renderWithProviders(<PackagesModal opened ingredient={makeIngredient()} onClose={vi.fn()} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Nueva presentación" }));
+    await userEvent.type(await screen.findByLabelText(/Etiqueta/), "Costal");
+    await userEvent.type(screen.getByLabelText(/Cantidad/), "0");
+
+    await save();
+
+    expect(screen.getByText("El valor está fuera del rango permitido.")).toBeInTheDocument();
+    expect(writes).toEqual([]);
+  });
+
+  it("shows the server's refusal on its field once the browser is satisfied", async () => {
+    asManager();
+    server.use(
+      http.post(API.categories, () =>
+        failJson(400, "validation_error", "Revisa los campos.", { slug: ["Ya existe."] }),
+      ),
+    );
+    renderWithProviders(<CategoryForm opened onClose={vi.fn()} />);
+    await userEvent.type(await screen.findByLabelText(/^Nombre/), "Quesos");
+
+    await save();
+
+    expect(await screen.findByText("Ya existe.")).toBeInTheDocument();
+  });
+});
+
+describe("adding a related record from the ingredient form", () => {
+  const MANAGER_WITH_BRANDS = [...MANAGER, "catalog.manage_brands"];
+
+  function asBrandManager() {
+    server.use(http.get(API.me, () => okJson(makeMe({ permissions: MANAGER_WITH_BRANDS }))));
+  }
+
+  it.each([
+    ["Nueva categoría", "Categoría", API.categories],
+    ["Nueva marca", "Marca", API.brands],
+  ])("%s keeps the draft and selects the new row", async (button, label, url) => {
+    asBrandManager();
+    let created = false;
+    const row = { id: 9, name: "Nuevo", slug: "nuevo", sort_order: 100, active: true };
+    server.use(
+      http.get(url, () => okJson(created ? [row] : [], { total: created ? 1 : 0, pages: 1 })),
+      http.post(url, () => {
+        created = true;
+        return okJson(row);
+      }),
+    );
+    const onClose = vi.fn();
+    renderWithProviders(<IngredientForm opened onClose={onClose} />);
+    await userEvent.type(await screen.findByLabelText(/^Nombre/), "Harina");
+
+    await userEvent.click(await screen.findByRole("button", { name: button }));
+    const dialog = await screen.findByRole("dialog", { name: button });
+    await userEvent.type(within(dialog).getByLabelText(/^Nombre/), "Nuevo");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() => expect(screen.getByLabelText(label)).toHaveValue("9"));
+    await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1));
+    expect(screen.getByLabelText(/^Nombre/)).toHaveValue("Harina");
+    expect(screen.getByRole("button", { name: button })).toHaveFocus();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("closes only the top dialog on Escape", async () => {
+    asBrandManager();
+    const onClose = vi.fn();
+    renderWithProviders(<IngredientForm opened onClose={onClose} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Nueva marca" }));
+    await screen.findByRole("dialog", { name: "Nueva marca" });
+
+    await userEvent.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("offers no add button without the permission", async () => {
+    server.use(
+      http.get(API.me, () => okJson(makeMe({ permissions: ["catalog.manage_products"] }))),
+    );
+    renderWithProviders(<IngredientForm opened onClose={vi.fn()} />);
+    await screen.findByLabelText("Marca");
+
+    expect(screen.queryByRole("button", { name: "Nueva marca" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Nueva categoría" })).not.toBeInTheDocument();
+  });
+});
+
+describe("amounts in the unit a person thinks in", () => {
+  it("takes kilos, shows what they equal and sends the unit with them", async () => {
+    asManager();
+    let posted: Record<string, unknown> | null = null;
+    server.use(
+      http.post(API.ingredients, async ({ request }) => {
+        posted = (await request.json()) as Record<string, unknown>;
+        return okJson(makeIngredient());
+      }),
+    );
+    renderWithProviders(<IngredientForm opened onClose={vi.fn()} />);
+    await userEvent.type(await screen.findByLabelText(/^Nombre/), "Harina");
+    const type = async (label: RegExp, value: string) => {
+      const input = screen.getByLabelText(label);
+      await userEvent.clear(input);
+      await userEvent.type(input, value);
+    };
+    await type(/^Costo por kg/, "120");
+    await type(/^Nivel objetivo \(kg\)/, "5");
+
+    expect(screen.getByText("= $0.12 por g")).toBeInTheDocument();
+    expect(screen.getByText("= 5,000 g")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() => expect(posted).not.toBeNull());
+    expect(posted).toMatchObject({ entry_unit: "kg", current_unit_cost: "120", par_qty_base: "5" });
+  });
+
+  it("shows a stored row per kilo, and restates it when the unit changes", async () => {
+    asManager();
+    renderWithProviders(<IngredientForm opened ingredient={makeIngredient()} onClose={vi.fn()} />);
+
+    expect(await screen.findByLabelText(/^Costo por kg/)).toHaveValue("28");
+    expect(screen.getByLabelText(/^Nivel objetivo/)).toHaveValue("50");
+    await userEvent.selectOptions(screen.getByLabelText("Capturar cantidades en"), "g");
+
+    expect(screen.getByLabelText(/^Costo por g/)).toHaveValue("0.028");
+    expect(screen.getByLabelText(/^Nivel objetivo/)).toHaveValue("50000");
+  });
+
+  it("asks for density and catch weight only where they can apply", async () => {
+    asManager();
+    renderWithProviders(<IngredientForm opened onClose={vi.fn()} />);
+    await screen.findByLabelText(/Densidad/);
+    expect(screen.queryByLabelText("Peso variable")).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(screen.getByLabelText("Unidad base"), "each");
+
+    expect(screen.queryByLabelText(/Densidad/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Peso variable")).toBeInTheDocument();
   });
 });

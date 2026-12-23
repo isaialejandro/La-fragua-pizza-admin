@@ -24,6 +24,7 @@ import { ForgotPasswordPage } from "@/auth/ForgotPasswordPage";
 import { LoginPage } from "@/auth/LoginPage";
 import { RequireSession } from "@/auth/RequireSession";
 import { ResetPasswordPage } from "@/auth/ResetPasswordPage";
+import { BrandsPage } from "@/pages/catalog/BrandsPage";
 import { CategoriesPage } from "@/pages/catalog/CategoriesPage";
 import { CustomersPage } from "@/pages/customers/CustomersPage";
 import { DashboardPage } from "@/pages/dashboard/DashboardPage";
@@ -258,6 +259,28 @@ const categoriesRoute = createRoute({
   },
 });
 
+const brandsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/catalog/brands",
+  validateSearch: validateListSearch,
+  component: function BrandsRoute() {
+    const search = brandsRoute.useSearch();
+    const navigate = brandsRoute.useNavigate();
+    const view = toView(search);
+
+    return (
+      <BrandsPage
+        page={view.page}
+        search={view.search}
+        onPageChange={(page) => void navigate({ search: toSearch({ ...view, page }) })}
+        onSearchChange={(text) =>
+          void navigate({ search: toSearch({ ...view, search: text, page: 1 }) })
+        }
+      />
+    );
+  },
+});
+
 const forbiddenRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/403",
@@ -284,6 +307,7 @@ export const routeTree = rootRoute.addChildren([
     reportsRoute,
     ingredientsRoute,
     categoriesRoute,
+    brandsRoute,
     forbiddenRoute,
     notFoundRoute,
   ]),

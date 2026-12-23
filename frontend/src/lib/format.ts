@@ -67,3 +67,14 @@ export function formatDay(
     new Date(`${iso}T00:00:00Z`),
   );
 }
+
+/**
+ * A price per unit: at least cents, and every further place that is not zero.
+ * A cost per gram rounded to cents would read $0.02 for $28.55 a kilo.
+ */
+export function formatUnitMoney(value: string): string {
+  const [whole = "0", fraction = ""] = value.split(".");
+  const places = fraction.replace(/0+$/, "").padEnd(2, "0");
+
+  return `$${groupThousands(whole)}.${places}`;
+}

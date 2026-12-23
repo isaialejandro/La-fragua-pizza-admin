@@ -16,6 +16,7 @@
 import { useMemo, useState } from "react";
 
 import { PageHeader } from "@/components/PageHeader";
+import { useLast } from "@/components/useLast";
 import { SmokeDialog } from "@/components/SmokeDialog";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useI18n } from "@/i18n/context";
@@ -33,6 +34,8 @@ export function OrdersPage() {
   const [filter, setFilter] = useState<OrderStatus | "all">("all");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Order | null>(null);
+  // Kept while the dialog leaves, so it does not empty as it fades.
+  const view = useLast(selected);
 
   const rows = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -151,29 +154,29 @@ export function OrdersPage() {
       <SmokeDialog
         open={selected !== null}
         onClose={() => setSelected(null)}
-        title={selected ? t("orders.detail", { id: selected.id }) : ""}
+        title={view ? t("orders.detail", { id: view.id }) : ""}
         footer={
           <button type="button" className="btn" data-close onClick={() => setSelected(null)}>
             {t("action.cancel")}
           </button>
         }
       >
-        {selected ? (
+        {view ? (
           <div className="list">
-            <Row label={t("order.where")} value={where(selected, t)} />
+            <Row label={t("order.where")} value={where(view, t)} />
             <Row
               label={t("order.status")}
               value={
-                <StatusBadge tone={STATUS_TONE[selected.status]}>
-                  {t(STATUS_LABEL[selected.status])}
+                <StatusBadge tone={STATUS_TONE[view.status]}>
+                  {t(STATUS_LABEL[view.status])}
                 </StatusBadge>
               }
             />
-            <Row label={t("order.server")} value={selected.server} />
-            <Row label={t("order.items")} value={String(selected.items)} />
+            <Row label={t("order.server")} value={view.server} />
+            <Row label={t("order.items")} value={String(view.items)} />
             <div className="trow big">
               <span>{t("order.total")}</span>
-              <span className="figure">{formatMoney(selected.total)}</span>
+              <span className="figure">{formatMoney(view.total)}</span>
             </div>
             <p className="hint">{t("orders.detailPreviewNote")}</p>
           </div>

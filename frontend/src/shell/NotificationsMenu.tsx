@@ -1,112 +1,63 @@
 /**
- * The bell.
+ * The bell: stock lots that expire within a week, or already have.
  *
- * There is no notification backend yet, so this shows example alerts of the
- * kinds the shop will actually raise -- stock below its minimum, a ticket
- * waiting too long -- behind the same preview badge the screens use. It is
- * here because the header's shape is part of what we are building, and a
- * header with a hole where the bell goes is a header nobody can judge.
- *
- * It does not pretend: the panel says these are examples, and nothing in it
- * can be dismissed or acted on.
+ * Only for people who may see stock; for anyone else it says there is nothing.
+ * Low stock and waiting tickets will join once inventory and sales exist.
  */
 
-import { Badge, Group, Menu, Stack, Text } from "@mantine/core";
+import { Menu, Text } from "@mantine/core";
 
+import { useStockLots } from "@/api/queries";
+import { useAuth } from "@/auth/context";
 import { Icon } from "@/components/icons/Icon";
 import { useI18n } from "@/i18n/context";
-import type { MessageKey } from "@/i18n/messages";
-
-interface Alert {
-  messageKey: MessageKey;
-  icon: "alert" | "clock" | "package";
-  tone: "warn" | "err" | "neutral";
-}
-
-const EXAMPLES: readonly Alert[] = [
-  { messageKey: "alerts.lowStock", icon: "alert", tone: "warn" },
-  { messageKey: "alerts.ticketWaiting", icon: "clock", tone: "err" },
-  { messageKey: "alerts.priceChanged", icon: "package", tone: "neutral" },
-];
-
-const TONE: Record<Alert["tone"], string> = {
-  warn: "var(--state-warn)",
-  err: "var(--state-err)",
-  neutral: "var(--border-interactive)",
-};
+import { formatDay } from "@/lib/format";
+import { expiryKey, lotQuantity } from "@/lib/lots";
 
 export function NotificationsMenu() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const { can } = useAuth();
+  const query = useStockLots({ expiring: true }, can("inventory.view_stock"));
+  const lots = query.data?.rows ?? [];
+  const total = query.data?.meta.total ?? lots.length;
 
   return (
     <Menu position="bottom-end" withArrow width={320} shadow="md">
       <Menu.Target>
         <button
           type="button"
-          aria-label={t("alerts.open")}
-          style={{
-            position: "relative",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            minWidth: "var(--touch-min)",
-            minHeight: "var(--touch-min)",
-            background: "none",
-            border: "none",
-            color: "var(--text-muted)",
-            cursor: "pointer",
-          }}
+          className="iconbtn bell"
+          aria-label={total > 0 ? `${t("alerts.open")} (${total})` : t("alerts.open")}
         >
           <Icon name="bell" size="1.25rem" />
-          <span
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              top: "0.55rem",
-              right: "0.6rem",
-              width: "0.5rem",
-              height: "0.5rem",
-              borderRadius: "50%",
-              background: "var(--state-warn)",
-              border: "2px solid var(--surface)",
-            }}
-          />
+          {total > 0 ? (
+            <span className="bell-count" aria-hidden="true">
+              {total}
+            </span>
+          ) : null}
         </button>
       </Menu.Target>
 
       <Menu.Dropdown>
-        <Menu.Label>
-          <Group justify="space-between" wrap="nowrap">
-            <Text size="xs" tt="uppercase" style={{ letterSpacing: "var(--tracking-wide)" }}>
-              {t("alerts.title")}
-            </Text>
-            <Badge size="xs" variant="light" color="honey" radius="sm">
-              {t("preview.short")}
-            </Badge>
-          </Group>
-        </Menu.Label>
-
-        {EXAMPLES.map((alert) => (
-          <Menu.Item key={alert.messageKey} component="div" style={{ cursor: "default" }}>
-            <Group gap="var(--space-3)" wrap="nowrap" align="flex-start">
-              <span style={{ color: TONE[alert.tone], marginTop: "0.15rem" }}>
-                <Icon name={alert.icon} size="1rem" />
-              </span>
-              <Text size="sm" style={{ whiteSpace: "normal" }}>
-                {t(alert.messageKey)}
+        <Menu.Label>{t("alerts.title")}</Menu.Label>
+        {lots.map((lot) => (
+          <Menu.Item key={lot.id} component="div">
+            <div className={lot.days_left < 0 ? "bell-item err" : "bell-item"}>
+              <Icon name={lot.days_left < 0 ? "alert" : "clock"} size="1rem" />
+              <Text size="sm">
+                <strong>
+                  {lot.ingredient_name}
+                  {lot.brand_name ? ` · ${lot.brand_name}` : ""}
+                </strong>{" "}
+                ({lotQuantity(lot)}):{" "}
+                {t(expiryKey(lot.days_left), { days: Math.abs(lot.days_left) })},{" "}
+                {formatDay(lot.expires_on, locale)}
               </Text>
-            </Group>
+            </div>
           </Menu.Item>
         ))}
-
-        <Menu.Divider />
-        <Menu.Label>
-          <Stack gap={2}>
-            <Text size="xs" c="dimmed" style={{ whiteSpace: "normal" }}>
-              {t("alerts.previewNote")}
-            </Text>
-          </Stack>
-        </Menu.Label>
+        {query.isError ? <Menu.Label>{t("alerts.failed")}</Menu.Label> : null}
+        {query.isError || lots.length > 0 ? null : <Menu.Label>{t("alerts.none")}</Menu.Label>}
       </Menu.Dropdown>
     </Menu>
   );

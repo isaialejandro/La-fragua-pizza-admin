@@ -19,6 +19,7 @@ from typing import Any
 from django.core.exceptions import PermissionDenied
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
+from django.db.models import ProtectedError
 from django.http import Http404
 from django.utils.translation import gettext as _
 from rest_framework import exceptions as drf_exceptions
@@ -59,6 +60,15 @@ def exception_handler(exc: Exception, context: dict[str, Any]) -> Response | Non
             status.HTTP_400_BAD_REQUEST,
             ErrorCode.UNIT_CONVERSION_FAILED,
             str(exc),
+        )
+    elif isinstance(exc, ProtectedError):
+        # Before IntegrityError, its parent: this one is not a race, and the
+        # person needs to know what still depends on the row.
+        return _response(
+            status.HTTP_409_CONFLICT,
+            ErrorCode.CONFLICT,
+            _("It cannot be deleted: %(count)s record(s) still use it. Deactivate it instead.")
+            % {"count": len(exc.protected_objects)},
         )
     elif isinstance(exc, IntegrityError):
         # A race the application lost, not a client mistake it can fix by

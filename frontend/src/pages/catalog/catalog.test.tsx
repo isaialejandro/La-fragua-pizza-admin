@@ -115,11 +115,11 @@ describe("creating an ingredient", () => {
 
     renderIngredients();
     await userEvent.click(await screen.findByRole("button", { name: "Nuevo ingrediente" }));
-    await userEvent.type(await screen.findByLabelText(/Nombre \(español\)/), "Queso");
+    await userEvent.type(await screen.findByLabelText(/^Nombre/), "Queso");
     await userEvent.click(await screen.findByRole("button", { name: "Guardar" }));
 
     await waitFor(() => expect(posted).not.toBeNull());
-    expect(posted).toMatchObject({ name: "Queso", name_es: "Queso", base_unit: "g" });
+    expect(posted).toMatchObject({ name: "Queso", base_unit: "g" });
     await waitFor(() =>
       expect(screen.queryByRole("dialog", { name: "Nuevo ingrediente" })).not.toBeInTheDocument(),
     );
@@ -138,7 +138,7 @@ describe("creating an ingredient", () => {
 
     renderIngredients();
     await userEvent.click(await screen.findByRole("button", { name: "Nuevo ingrediente" }));
-    await userEvent.type(await screen.findByLabelText(/Nombre \(español\)/), "Aceite");
+    await userEvent.type(await screen.findByLabelText(/^Nombre/), "Aceite");
     await userEvent.click(await screen.findByRole("button", { name: "Guardar" }));
 
     expect(await screen.findByText("Un líquido pesado necesita densidad.")).toBeInTheDocument();

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from rest_framework import status
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -28,7 +29,12 @@ class EnvelopeMixin:
     def finalize_response(
         self, request: Request, response: Response, *args: Any, **kwargs: Any
     ) -> Response:
-        if isinstance(response, Response) and not self._is_enveloped(response.data):
+        # A 204 has no body: wrapping one sends bytes that break the next response.
+        if (
+            isinstance(response, Response)
+            and response.status_code != status.HTTP_204_NO_CONTENT
+            and not self._is_enveloped(response.data)
+        ):
             response.data = success(
                 response.data,
                 meta={"correlation_id": get_correlation_id()},

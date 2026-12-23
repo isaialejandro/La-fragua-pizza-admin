@@ -24,7 +24,8 @@ export type ErrorCode =
   | "time"
   | "date"
   | "dateOrder"
-  | "percent";
+  | "percent"
+  | "slug";
 
 /** A text value is empty once surrounding spaces are removed. */
 export function isBlank(value: string): boolean {
@@ -124,6 +125,12 @@ export function dateOrder(from: string, to: string): ErrorCode | null {
   return from.trim() <= to.trim() ? null : "dateOrder";
 }
 
+/** Letters, numbers, hyphens and underscores: Django's SlugField. */
+export function slug(value: string): ErrorCode | null {
+  if (isBlank(value)) return null;
+  return /^[-a-zA-Z0-9_]+$/.test(value) ? null : "slug";
+}
+
 /** Spanish wording for each code. The app keeps its own copy in i18n. */
 export const MESSAGES: Record<ErrorCode, string> = {
   required: "Este campo es obligatorio.",
@@ -140,4 +147,5 @@ export const MESSAGES: Record<ErrorCode, string> = {
   date: "Escribe una fecha válida con el formato AAAA-MM-DD.",
   dateOrder: "La fecha de inicio no puede ser posterior a la de fin.",
   percent: "Escribe un porcentaje entre 0 y 30.",
+  slug: "Usa solo letras, números y guiones.",
 };

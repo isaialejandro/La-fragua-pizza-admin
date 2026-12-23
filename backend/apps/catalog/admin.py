@@ -10,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from modeltranslation.admin import TabbedTranslationAdmin
 from unfold.admin import ModelAdmin
 
-from apps.catalog.models import Category, Ingredient, PurchasePackage
+from apps.catalog.models import Brand, Category, Ingredient, PurchasePackage
 
 
 class PurchasePackageInline(admin.TabularInline):
@@ -27,11 +27,20 @@ class CategoryAdmin(ModelAdmin, TabbedTranslationAdmin):
     prepopulated_fields = {"slug": ("name",)}
 
 
+@admin.register(Brand)
+class BrandAdmin(ModelAdmin):
+    list_display = ["name", "slug", "sort_order", "active"]
+    list_filter = ["active"]
+    search_fields = ["name", "slug"]
+    prepopulated_fields = {"slug": ("name",)}
+
+
 @admin.register(Ingredient)
 class IngredientAdmin(ModelAdmin, TabbedTranslationAdmin):
     list_display = [
         "name",
         "category",
+        "brand",
         "base_unit",
         "density_g_per_ml",
         "par_qty_base",
@@ -40,11 +49,11 @@ class IngredientAdmin(ModelAdmin, TabbedTranslationAdmin):
     ]
     list_filter = ["active", "is_tracked", "is_produced", "base_unit", "count_frequency"]
     search_fields = ["name"]
-    autocomplete_fields = ["category"]
+    autocomplete_fields = ["category", "brand"]
     inlines = [PurchasePackageInline]
 
     fieldsets = (
-        (None, {"fields": ("name", "category", "active")}),
+        (None, {"fields": ("name", "category", "brand", "active")}),
         (
             _("Measurement"),
             {

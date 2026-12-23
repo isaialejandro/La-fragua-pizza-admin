@@ -11,10 +11,8 @@
  * the browser would put a second conversion in a second language.
  */
 
-import { Button, Group, Modal, Select, Stack, Table, Text, TextInput } from "@mantine/core";
 import { useState } from "react";
 
-import { ApiError } from "@/api/errors";
 import {
   useCreatePackage,
   useDeletePackage,
@@ -24,33 +22,22 @@ import {
 import { usePackages, type Ingredient, type PurchasePackage } from "@/api/queries";
 import { useAuth } from "@/auth/context";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { SelectField, TextField } from "@/components/Field";
 import { FormModal } from "@/components/FormModal";
 import { RowActions } from "@/components/RowActions";
+import { SmokeDialog } from "@/components/SmokeDialog";
 import { ErrorState, TableSkeleton } from "@/components/StateMessage";
+import { useDialog } from "@/components/useDialog";
+import { useFieldCheck } from "@/components/useFieldCheck";
 import { useT } from "@/i18n/context";
-import { formatDecimalString, formatMoney } from "@/lib/format";
+import { formatDecimalString, formatMoney, formatUnitMoney } from "@/lib/format";
+import { capitalizeFirst } from "@/lib/text";
+import { ENTRY_UNITS, placesOf, shiftDecimal, UNIT_SYMBOL, unitsFor } from "@/lib/units";
+import { decimal, range, required } from "@/lib/validate";
 import type { components } from "@/api/schema";
 
 type EntryUnit = components["schemas"]["UnitEnum"];
 const MANAGE = "catalog.manage_products";
-
-/**
- * Which entry units make sense for an ingredient's dimension, and which one a
- * new package starts on.
- *
- * The default is stated rather than taken from the list's order: the shop buys
- * in kilos and litres, and "the last element" silently meant pounds.
- */
-const UNITS_BY_BASE: Record<
-  string,
-  { readonly units: readonly EntryUnit[]; readonly fallback: EntryUnit }
-> = {
-  g: { units: ["mg", "g", "kg", "oz", "lb"], fallback: "kg" },
-  ml: { units: ["ml", "cl", "l", "fl_oz"], fallback: "l" },
-  each: { units: ["each", "dozen"], fallback: "each" },
-};
-
-const EACH_ONLY = { units: ["each"] as const, fallback: "each" as const };
 
 interface Draft {
   label: string;
@@ -60,13 +47,18 @@ interface Draft {
   supplier_name: string;
 }
 
+/** The server's columns: four places for the typed size and for the price. */
+const PLACES = { qty: 4, last_price: 4 } as const;
+const MIN_QTY = 0.0001;
+const MAX_QTY = 9_999_999_999.9999;
+
 function emptyDraft(baseUnit: string): Draft {
   return {
     label: "",
     qty: "",
     // A package is a sack or a case, not a gram: "25 kg" is one keystroke,
     // "25000 g" is five and a chance to slip a zero.
-    unit: (UNITS_BY_BASE[baseUnit] ?? EACH_ONLY).fallback,
+    unit: unitsFor(baseUnit).fallback,
     last_price: "",
     supplier_name: "",
   };
@@ -80,7 +72,7 @@ function PackageForm({
 }: {
   opened: boolean;
   ingredient: Ingredient;
-  pkg?: PurchasePackage;
+  pkg?: PurchasePackage | undefined;
   onClose: () => void;
 }) {
   const t = useT();
@@ -93,18 +85,26 @@ function PackageForm({
   // as kilos. Left empty, the size is simply unchanged.
   const [draft, setDraft] = useState<Draft>(() => ({
     ...emptyDraft(ingredient.base_unit),
-    label: pkg?.label ?? "",
+    label: capitalizeFirst(pkg?.label ?? ""),
     last_price: pkg?.last_price ?? "",
-    supplier_name: pkg?.supplier_name ?? "",
+    supplier_name: capitalizeFirst(pkg?.supplier_name ?? ""),
   }));
 
   const mutation = pkg ? update : create;
 
-  function fieldError(field: string): string | undefined {
-    return mutation.error instanceof ApiError
-      ? (mutation.error.fieldError(field) ?? undefined)
-      : undefined;
-  }
+  const check = useFieldCheck(
+    {
+      label: required(draft.label),
+      // Required only for a new package: blank on an edit means "unchanged".
+      qty:
+        (pkg ? null : required(draft.qty)) ??
+        decimal(draft.qty, PLACES.qty) ??
+        range(draft.qty || "1", MIN_QTY, MAX_QTY),
+      last_price: decimal(draft.last_price, PLACES.last_price),
+    },
+    mutation.error,
+    PLACES,
+  );
 
   /**
    * The value is read here, not inside the updater.
@@ -118,6 +118,8 @@ function PackageForm({
   }
 
   function submit() {
+    if (!check.passes()) return;
+
     const sizeGiven = draft.qty.trim() !== "";
     const body = {
       ingredient: ingredient.id,
@@ -135,7 +137,7 @@ function PackageForm({
     }
   }
 
-  const { units } = UNITS_BY_BASE[ingredient.base_unit] ?? EACH_ONLY;
+  const { units } = unitsFor(ingredient.base_unit);
 
   return (
     <FormModal
@@ -146,49 +148,53 @@ function PackageForm({
       onSubmit={submit}
       onClose={onClose}
     >
-      <TextInput
-        label={t("catalog.packages.label")}
-        description={t("catalog.packages.labelHint")}
-        required
-        value={draft.label}
-        error={fieldError("label")}
-        onChange={(event) => set("label", event.currentTarget.value)}
-      />
-
-      <Group grow align="flex-start">
-        <TextInput
+      <div className="grid-form">
+        <TextField
+          label={t("catalog.packages.label")}
+          hint={t("catalog.packages.labelHint")}
+          required
+          maxLength={120}
+          capitalize
+          value={draft.label}
+          error={check.errorFor("label")}
+          onChange={(event) => set("label", event.currentTarget.value)}
+        />
+        <TextField
           label={t("catalog.packages.qty")}
           inputMode="decimal"
           required={!pkg}
           value={draft.qty}
-          error={fieldError("qty") ?? fieldError("qty_in_base")}
+          error={check.errorFor("qty", "qty_in_base")}
           onChange={(event) => set("qty", event.currentTarget.value)}
         />
-        <Select
+        <SelectField
           label={t("catalog.packages.unit")}
-          data={units.map((unit) => ({ value: unit, label: unit }))}
           value={draft.unit}
-          allowDeselect={false}
-          error={fieldError("unit")}
-          onChange={(value) => value && set("unit", value)}
-        />
-      </Group>
-
-      <Group grow align="flex-start">
-        <TextInput
+          error={check.errorFor("unit")}
+          onChange={(event) => set("unit", event.currentTarget.value as EntryUnit)}
+        >
+          {units.map((unit) => (
+            <option key={unit} value={unit}>
+              {unit}
+            </option>
+          ))}
+        </SelectField>
+        <TextField
           label={t("catalog.packages.price")}
           inputMode="decimal"
           value={draft.last_price}
-          error={fieldError("last_price")}
+          error={check.errorFor("last_price")}
           onChange={(event) => set("last_price", event.currentTarget.value)}
         />
-        <TextInput
+        <TextField
           label={t("catalog.packages.supplier")}
+          maxLength={120}
+          capitalize
           value={draft.supplier_name}
-          error={fieldError("supplier_name")}
+          error={check.errorFor("supplier_name")}
           onChange={(event) => set("supplier_name", event.currentTarget.value)}
         />
-      </Group>
+      </div>
     </FormModal>
   );
 }
@@ -202,118 +208,103 @@ export interface PackagesModalProps {
 export function PackagesModal({ opened, ingredient, onClose }: PackagesModalProps) {
   const t = useT();
   const { can } = useAuth();
-  const query = usePackages(opened && ingredient ? ingredient.id : undefined);
+  const query = usePackages(ingredient?.id);
   const remove = useDeletePackage();
 
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<PurchasePackage | undefined>(undefined);
+  const form = useDialog<PurchasePackage>();
   const [deleting, setDeleting] = useState<PurchasePackage | undefined>(undefined);
 
   if (!ingredient) return null;
 
   const rows = query.data?.rows ?? [];
+  const priceUnit = ENTRY_UNITS[ingredient.base_unit][0] ?? "each";
 
   return (
     <>
-      {/* A plain Modal, not FormModal: this half is a list, and a list has
-          nothing to submit. The dialogs it opens are the forms. */}
-      <Modal
-        opened={opened && !formOpen && deleting === undefined}
+      {/* Not a FormModal: this half is a list, and a list has nothing to
+          submit. The dialogs it opens are the forms. */}
+      <SmokeDialog
+        open={opened && !form.open && deleting === undefined}
         onClose={onClose}
         title={t("catalog.packages.title", { name: ingredient.name })}
-        centered
-        size="lg"
+        wide
       >
-        <Stack gap="var(--space-4)">
-          {can(MANAGE) ? (
-            <Group justify="flex-end">
-              <Button
-                size="xs"
-                onClick={() => {
-                  setEditing(undefined);
-                  setFormOpen(true);
-                }}
-              >
-                {t("catalog.packages.new")}
-              </Button>
-            </Group>
-          ) : null}
+        {can(MANAGE) ? (
+          <div>
+            <button type="button" className="btn primary" onClick={() => form.show()}>
+              {t("catalog.packages.new")}
+            </button>
+          </div>
+        ) : null}
 
-          {query.isLoading ? <TableSkeleton rows={3} /> : null}
-          {query.isError ? (
-            <ErrorState error={query.error} onRetry={() => void query.refetch()} />
-          ) : null}
+        {query.isLoading ? <TableSkeleton rows={3} /> : null}
+        {query.isError ? (
+          <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+        ) : null}
 
-          {query.isSuccess && rows.length === 0 ? (
-            <Text size="sm" c="dimmed">
-              {t("catalog.packages.empty")}
-            </Text>
-          ) : null}
+        {query.isSuccess && rows.length === 0 ? (
+          <p className="hint">{t("catalog.packages.empty")}</p>
+        ) : null}
 
-          {rows.length > 0 ? (
-            <Table highlightOnHover>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{t("catalog.packages.label")}</Table.Th>
-                  <Table.Th ta="right">{t("catalog.packages.qty")}</Table.Th>
-                  <Table.Th ta="right">{t("catalog.packages.price")}</Table.Th>
-                  <Table.Th ta="right">{t("catalog.packages.unitCost")}</Table.Th>
-                  <Table.Th>
-                    <span className="visually-hidden">t("catalog.col.actions")</span>
-                  </Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
+        {rows.length > 0 ? (
+          <div className="tbl-wrap">
+            <table className="tbl">
+              <thead>
+                <tr>
+                  <th>{t("catalog.packages.label")}</th>
+                  <th className="r">{t("catalog.packages.qty")}</th>
+                  <th className="r">{t("catalog.packages.price")}</th>
+                  <th className="r">{t("catalog.packages.unitCost")}</th>
+                  <th>
+                    <span className="sr">{t("catalog.col.actions")}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
                 {rows.map((row) => (
-                  <Table.Tr key={row.id}>
-                    <Table.Td>
-                      <Text size="sm">{row.label}</Text>
-                      {row.supplier_name ? (
-                        <Text size="xs" c="dimmed">
-                          {row.supplier_name}
-                        </Text>
-                      ) : null}
-                    </Table.Td>
-                    <Table.Td ta="right">
-                      <span className="numeric">
-                        {formatDecimalString(row.qty_in_base)} {ingredient.base_unit}
-                      </span>
-                    </Table.Td>
-                    <Table.Td ta="right">
-                      <span className="numeric">{formatMoney(row.last_price)}</span>
-                    </Table.Td>
-                    <Table.Td ta="right">
-                      <span className="numeric">{formatMoney(row.unit_cost_base)}</span>
-                    </Table.Td>
-                    <Table.Td>
+                  <tr key={row.id}>
+                    <td data-label={t("catalog.packages.label")}>
+                      <div>
+                        {row.label}
+                        {row.supplier_name ? (
+                          <span className="cell-sub">{row.supplier_name}</span>
+                        ) : null}
+                      </div>
+                    </td>
+                    <td data-label={t("catalog.packages.qty")} className="r num">
+                      {formatDecimalString(row.qty_in_base)} {ingredient.base_unit}
+                    </td>
+                    <td data-label={t("catalog.packages.price")} className="r num">
+                      {formatMoney(row.last_price)}
+                    </td>
+                    <td data-label={t("catalog.packages.unitCost")} className="r num">
+                      {row.unit_cost_base
+                        ? `${formatUnitMoney(shiftDecimal(row.unit_cost_base, placesOf(priceUnit)))} / ${UNIT_SYMBOL[priceUnit]}`
+                        : "—"}
+                    </td>
+                    <td className="noLabel">
                       <RowActions
                         permission={MANAGE}
                         name={row.label}
-                        onEdit={() => {
-                          setEditing(row);
-                          setFormOpen(true);
-                        }}
+                        onEdit={() => form.show(row)}
                         onDelete={() => setDeleting(row)}
                       />
-                    </Table.Td>
-                  </Table.Tr>
+                    </td>
+                  </tr>
                 ))}
-              </Table.Tbody>
-            </Table>
-          ) : null}
-        </Stack>
-      </Modal>
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+      </SmokeDialog>
 
-      {/* Mounted only while open: see IngredientsPage. */}
-      {formOpen ? (
+      {form.round > 0 ? (
         <PackageForm
-          opened
+          key={form.round}
+          opened={form.open}
           ingredient={ingredient}
-          pkg={editing}
-          onClose={() => {
-            setFormOpen(false);
-            setEditing(undefined);
-          }}
+          pkg={form.value}
+          onClose={form.hide}
         />
       ) : null}
 

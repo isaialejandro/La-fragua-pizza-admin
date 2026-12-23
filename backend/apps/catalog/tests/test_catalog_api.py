@@ -295,3 +295,57 @@ class TestIngredientInvariants:
         )
 
         assert package.unit_cost_base is None
+
+
+class TestNegativeAmounts:
+    @pytest.mark.parametrize("field", ["current_unit_cost", "par_qty_base", "min_on_hand_base"])
+    def test_an_ingredient_refuses_a_negative_amount_on_its_field(
+        self,
+        field: str,
+        api: APIClient,
+        user: User,
+        grant: Callable[[User, str], User],
+        flour: Ingredient,
+    ) -> None:
+        api.force_authenticate(grant(user, "catalog.manage_products"))
+
+        response = api.patch(f"{INGREDIENTS}{flour.pk}/", {field: "-1"}, format="json")
+
+        assert response.status_code == 400
+        assert field in response.json()["error"]["details"]
+
+    def test_a_package_refuses_a_negative_price(
+        self,
+        api: APIClient,
+        user: User,
+        grant: Callable[[User, str], User],
+        flour: Ingredient,
+    ) -> None:
+        api.force_authenticate(grant(user, "catalog.manage_products"))
+
+        response = api.post(
+            PACKAGES,
+            {"ingredient": flour.pk, "label": "Sack", "qty": "1", "unit": "kg", "last_price": "-1"},
+            format="json",
+        )
+
+        assert response.status_code == 400
+        assert "last_price" in response.json()["error"]["details"]
+
+
+class TestDelete:
+    def test_a_204_carries_no_body(
+        self,
+        api: APIClient,
+        user: User,
+        grant: Callable[[User, str], User],
+        flour: Ingredient,
+    ) -> None:
+        """Bytes after a 204 corrupt the kept-alive connection behind a proxy."""
+        api.force_authenticate(grant(user, "catalog.manage_products"))
+
+        response = api.delete(f"{INGREDIENTS}{flour.pk}/")
+
+        assert response.status_code == 204
+        # Django's test client strips a 204's bytes, so look at what would be sent.
+        assert response.data is None

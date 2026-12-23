@@ -12,15 +12,30 @@
  * to avoid -- so the inputs are text, and the server does the arithmetic.
  */
 
-import { Checkbox, Group, Select, Stack, TextInput } from "@mantine/core";
 import { useState } from "react";
 
-import { ApiError } from "@/api/errors";
 import { useCreateIngredient, useUpdateIngredient, type IngredientInput } from "@/api/mutations";
-import { useCategories, type BaseUnit, type Category, type Ingredient } from "@/api/queries";
+import {
+  useBrands,
+  useCategories,
+  type BaseUnit,
+  type Brand,
+  type Category,
+  type Ingredient,
+} from "@/api/queries";
+import { useAuth } from "@/auth/context";
+import { CheckField, SelectField, TextField } from "@/components/Field";
 import { FormModal } from "@/components/FormModal";
+import { Icon } from "@/components/icons/Icon";
+import { useFieldCheck } from "@/components/useFieldCheck";
 import { useT } from "@/i18n/context";
 import type { MessageKey } from "@/i18n/messages";
+import { capitalizeFirst } from "@/lib/text";
+import { formatDecimalString, formatUnitMoney } from "@/lib/format";
+import { ENTRY_UNITS, placesOf, shiftDecimal, UNIT_SYMBOL, type EntryUnit } from "@/lib/units";
+import { decimal, range, required, type ErrorCode } from "@/lib/validate";
+import { GroupForm } from "./GroupForm";
+import { BRAND, CATEGORY, type GroupKind } from "./groupKinds";
 
 const UNIT_LABEL_KEY: Record<BaseUnit, MessageKey> = {
   g: "unit.g",
@@ -30,10 +45,12 @@ const UNIT_LABEL_KEY: Record<BaseUnit, MessageKey> = {
 
 /** The form's own shape: every field a string or a boolean, as typed. */
 interface Draft {
-  name_es: string;
-  name_en: string;
+  name: string;
   category: string | null;
+  brand: string | null;
   base_unit: BaseUnit;
+  /** The unit the cost and the two levels are typed in. */
+  entry_unit: EntryUnit;
   density_g_per_ml: string;
   catch_weight: boolean;
   current_unit_cost: string;
@@ -45,10 +62,11 @@ interface Draft {
 }
 
 const EMPTY: Draft = {
-  name_es: "",
-  name_en: "",
+  name: "",
   category: null,
+  brand: null,
   base_unit: "g",
+  entry_unit: "kg",
   density_g_per_ml: "",
   catch_weight: false,
   current_unit_cost: "0",
@@ -59,20 +77,50 @@ const EMPTY: Draft = {
   active: true,
 };
 
+function idText(id: number | null | undefined): string | null {
+  return id === null || id === undefined ? null : String(id);
+}
+
 function toDraft(row: Ingredient): Draft {
+  const entry = ENTRY_UNITS[row.base_unit][0] ?? "each";
+  const places = placesOf(entry);
+
   return {
-    name_es: row.name_es ?? row.name,
-    name_en: row.name_en ?? "",
-    category: row.category === null || row.category === undefined ? null : String(row.category),
+    entry_unit: entry,
+    name: capitalizeFirst(row.name),
+    category: idText(row.category),
+    brand: idText(row.brand),
     base_unit: row.base_unit,
     density_g_per_ml: row.density_g_per_ml ?? "",
     catch_weight: row.catch_weight ?? false,
-    current_unit_cost: row.current_unit_cost ?? "0",
-    par_qty_base: row.par_qty_base ?? "0",
-    min_on_hand_base: row.min_on_hand_base ?? "0",
+    // Stored per gram or millilitre; shown per kilo or litre.
+    current_unit_cost: shiftDecimal(row.current_unit_cost ?? "0", places),
+    par_qty_base: shiftDecimal(row.par_qty_base ?? "0", -places),
+    min_on_hand_base: shiftDecimal(row.min_on_hand_base ?? "0", -places),
     is_tracked: row.is_tracked ?? true,
     is_produced: row.is_produced ?? false,
     active: row.active ?? true,
+  };
+}
+
+/** Decimal places of the server's columns. */
+const PLACES = {
+  density_g_per_ml: 5,
+  current_unit_cost: 6,
+  par_qty_base: 3,
+  min_on_hand_base: 3,
+} as const;
+
+function codesFor(draft: Draft): Record<string, ErrorCode | null> {
+  const amount = (value: string, places: number) => required(value) ?? decimal(value, places);
+  return {
+    name: required(draft.name),
+    density_g_per_ml:
+      decimal(draft.density_g_per_ml, PLACES.density_g_per_ml) ??
+      range(draft.density_g_per_ml || "1", 0.00001, 999.99999),
+    current_unit_cost: amount(draft.current_unit_cost, PLACES.current_unit_cost),
+    par_qty_base: amount(draft.par_qty_base, PLACES.par_qty_base),
+    min_on_hand_base: amount(draft.min_on_hand_base, PLACES.min_on_hand_base),
   };
 }
 
@@ -89,16 +137,14 @@ function decimalOrNull(value: string): string | null {
 
 function toPayload(draft: Draft): IngredientInput {
   return {
-    // `name` is the active-language column django-modeltranslation writes
-    // through; sending both halves keeps the Spanish original authoritative
-    // whichever language the form was filled in.
-    name: draft.name_es,
-    name_es: draft.name_es,
-    name_en: draft.name_en.trim() === "" ? null : draft.name_en,
+    name: draft.name,
     category: draft.category === null ? null : Number(draft.category),
+    brand: draft.brand === null ? null : Number(draft.brand),
     base_unit: draft.base_unit,
-    density_g_per_ml: decimalOrNull(draft.density_g_per_ml),
-    catch_weight: draft.catch_weight,
+    entry_unit: draft.entry_unit,
+    // Hidden where they cannot apply, so a leftover value is not sent either.
+    density_g_per_ml: draft.base_unit === "each" ? null : decimalOrNull(draft.density_g_per_ml),
+    catch_weight: draft.base_unit === "each" && draft.catch_weight,
     current_unit_cost: draft.current_unit_cost.trim(),
     par_qty_base: draft.par_qty_base.trim(),
     min_on_hand_base: draft.min_on_hand_base.trim(),
@@ -111,13 +157,22 @@ function toPayload(draft: Draft): IngredientInput {
 export interface IngredientFormProps {
   opened: boolean;
   /** The row being edited, or undefined to create a new one. */
-  ingredient?: Ingredient;
+  ingredient?: Ingredient | undefined;
   onClose: () => void;
 }
 
 export function IngredientForm({ opened, ingredient, onClose }: IngredientFormProps) {
   const t = useT();
+  const { can } = useAuth();
   const categories = useCategories({ active: true });
+  const brands = useBrands({ active: true });
+  // Which related record is being created on top of this form. `round` remounts
+  // the small form so it starts empty; it stays mounted while it fades out.
+  const [adding, setAdding] = useState<{
+    field: "category" | "brand";
+    round: number;
+    open: boolean;
+  }>({ field: "category", round: 0, open: false });
   const create = useCreateIngredient();
   const update = useUpdateIngredient();
   // Seeded once: the parent mounts this component when the dialog opens and
@@ -128,15 +183,15 @@ export function IngredientForm({ opened, ingredient, onClose }: IngredientFormPr
   const mutation = ingredient ? update : create;
   const error = mutation.error;
 
-  function fieldError(field: string): string | undefined {
-    return error instanceof ApiError ? (error.fieldError(field) ?? undefined) : undefined;
-  }
+  const check = useFieldCheck(codesFor(draft), error, PLACES);
 
   function set<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
   }
 
   function submit() {
+    if (!check.passes()) return;
+
     const payload = toPayload(draft);
     const done = { onSuccess: () => onClose() };
 
@@ -147,117 +202,226 @@ export function IngredientForm({ opened, ingredient, onClose }: IngredientFormPr
     }
   }
 
-  const categoryOptions = (categories.data?.rows ?? []).map((row: Category) => ({
-    value: String(row.id),
-    label: row.name,
-  }));
+  /** The same amounts, said in another unit. */
+  function changeEntryUnit(next: EntryUnit) {
+    setDraft((current) => {
+      const delta = placesOf(current.entry_unit) - placesOf(next);
+      return {
+        ...current,
+        entry_unit: next,
+        current_unit_cost: shiftDecimal(current.current_unit_cost, -delta),
+        par_qty_base: shiftDecimal(current.par_qty_base, delta),
+        min_on_hand_base: shiftDecimal(current.min_on_hand_base, delta),
+      };
+    });
+  }
+
+  function changeBaseUnit(next: BaseUnit) {
+    setDraft((current) => ({
+      ...current,
+      base_unit: next,
+      entry_unit: ENTRY_UNITS[next][0] ?? "each",
+    }));
+  }
+
+  const symbol = UNIT_SYMBOL[draft.entry_unit];
+  // The same amount in the other unit of the pair, so a slip of a thousand shows.
+  const other = ENTRY_UNITS[draft.base_unit].find((unit) => unit !== draft.entry_unit);
+  const delta = other ? placesOf(draft.entry_unit) - placesOf(other) : 0;
+
+  function quantityHint(value: string): string | undefined {
+    if (!other || decimal(value, 6) !== null || /^[0.]*$/.test(value.trim())) return undefined;
+    return `= ${formatDecimalString(shiftDecimal(value, delta))} ${UNIT_SYMBOL[other]}`;
+  }
+
+  function costHint(): string | undefined {
+    const value = draft.current_unit_cost;
+    if (!other || decimal(value, 6) !== null || /^[0.]*$/.test(value.trim())) return undefined;
+    return t("catalog.ingredient.equalsCost", {
+      money: formatUnitMoney(shiftDecimal(value, -delta)),
+      unit: UNIT_SYMBOL[other],
+    });
+  }
+
+  function startAdding(field: "category" | "brand") {
+    setAdding((current) => ({ field, round: current.round + 1, open: true }));
+  }
+
+  function relation(
+    field: "category" | "brand",
+    kind: GroupKind,
+    rows: readonly (Category | Brand)[],
+  ) {
+    const value = draft[field];
+    // A row can point at a record the list does not carry (inactive, or past the
+    // first page); keep it selectable so the form does not appear to have none.
+    const unlisted = value !== null && !rows.some((row) => String(row.id) === value);
+
+    return (
+      <SelectField
+        label={t(field === "category" ? "filter.category" : "catalog.brand")}
+        value={value ?? ""}
+        error={check.errorFor(field)}
+        onChange={(event) => set(field, event.currentTarget.value || null)}
+        action={
+          can(kind.permission) ? (
+            <button
+              type="button"
+              className="iconbtn"
+              aria-label={t(kind.keys.create)}
+              title={t(kind.keys.create)}
+              onClick={() => startAdding(field)}
+            >
+              <Icon name="plus" />
+            </button>
+          ) : null
+        }
+      >
+        <option value="">
+          {t(field === "category" ? "catalog.noCategory" : "catalog.noBrand")}
+        </option>
+        {rows.map((row) => (
+          <option key={row.id} value={String(row.id)}>
+            {row.name}
+          </option>
+        ))}
+        {unlisted ? <option value={value}>#{value}</option> : null}
+      </SelectField>
+    );
+  }
 
   return (
-    <FormModal
-      opened={opened}
-      title={ingredient ? t("catalog.ingredient.edit") : t("catalog.ingredient.new")}
-      error={error}
-      pending={mutation.isPending}
-      onSubmit={submit}
-      onClose={onClose}
-    >
-      <TextInput
-        label={t("catalog.ingredient.nameEs")}
-        required
-        value={draft.name_es}
-        error={fieldError("name_es") ?? fieldError("name")}
-        onChange={(event) => set("name_es", event.currentTarget.value)}
-      />
-      <TextInput
-        label={t("catalog.ingredient.nameEn")}
-        value={draft.name_en}
-        error={fieldError("name_en")}
-        onChange={(event) => set("name_en", event.currentTarget.value)}
-      />
+    <>
+      <FormModal
+        opened={opened}
+        title={ingredient ? t("catalog.ingredient.edit") : t("catalog.ingredient.new")}
+        error={error}
+        pending={mutation.isPending}
+        onSubmit={submit}
+        onClose={onClose}
+      >
+        <div className="grid-form">
+          <TextField
+            label={t("catalog.name")}
+            required
+            maxLength={150}
+            capitalize
+            value={draft.name}
+            error={check.errorFor("name")}
+            onChange={(event) => set("name", event.currentTarget.value)}
+          />
 
-      <Select
-        label={t("filter.category")}
-        data={categoryOptions}
-        value={draft.category}
-        clearable
-        searchable
-        error={fieldError("category")}
-        onChange={(value) => set("category", value)}
-      />
+          {relation("category", CATEGORY, categories.data?.rows ?? [])}
+          {relation("brand", BRAND, brands.data?.rows ?? [])}
 
-      <Select
-        label={t("catalog.ingredient.baseUnit")}
-        data={(Object.keys(UNIT_LABEL_KEY) as BaseUnit[]).map((unit) => ({
-          value: unit,
-          label: `${unit} — ${t(UNIT_LABEL_KEY[unit])}`,
-        }))}
-        value={draft.base_unit}
-        allowDeselect={false}
-        error={fieldError("base_unit")}
-        // Not disabled on edit: whether the change is allowed depends on
-        // whether movements exist, which only the server knows. It answers
-        // with a field error, shown right here.
-        description={ingredient ? t("catalog.ingredient.baseUnitLocked") : undefined}
-        onChange={(value) => value && set("base_unit", value)}
-      />
+          <SelectField
+            label={t("catalog.ingredient.baseUnit")}
+            value={draft.base_unit}
+            error={check.errorFor("base_unit")}
+            // Not disabled on edit: whether the change is allowed depends on
+            // whether movements exist, which only the server knows. It answers
+            // with a field error, shown right here.
+            hint={ingredient ? t("catalog.ingredient.baseUnitLocked") : undefined}
+            onChange={(event) => changeBaseUnit(event.currentTarget.value as BaseUnit)}
+          >
+            {(Object.keys(UNIT_LABEL_KEY) as BaseUnit[]).map((unit) => (
+              <option key={unit} value={unit}>
+                {unit} — {t(UNIT_LABEL_KEY[unit])}
+              </option>
+            ))}
+          </SelectField>
 
-      <Group grow align="flex-start">
-        <TextInput
-          label={t("catalog.ingredient.density")}
-          description={t("catalog.ingredient.densityHint")}
-          inputMode="decimal"
-          value={draft.density_g_per_ml}
-          error={fieldError("density_g_per_ml")}
-          onChange={(event) => set("density_g_per_ml", event.currentTarget.value)}
-        />
-        <TextInput
-          label={t("catalog.ingredient.unitCost")}
-          inputMode="decimal"
-          value={draft.current_unit_cost}
-          error={fieldError("current_unit_cost")}
-          onChange={(event) => set("current_unit_cost", event.currentTarget.value)}
-        />
-      </Group>
+          {ENTRY_UNITS[draft.base_unit].length > 1 ? (
+            <SelectField
+              label={t("catalog.ingredient.entryUnit")}
+              value={draft.entry_unit}
+              error={check.errorFor("entry_unit")}
+              onChange={(event) => changeEntryUnit(event.currentTarget.value as EntryUnit)}
+            >
+              {ENTRY_UNITS[draft.base_unit].map((unit) => (
+                <option key={unit} value={unit}>
+                  {UNIT_SYMBOL[unit]}
+                </option>
+              ))}
+            </SelectField>
+          ) : null}
+          <TextField
+            label={t("catalog.ingredient.unitCost", { unit: symbol })}
+            hint={costHint()}
+            inputMode="decimal"
+            required
+            value={draft.current_unit_cost}
+            error={check.errorFor("current_unit_cost")}
+            onChange={(event) => set("current_unit_cost", event.currentTarget.value)}
+          />
+          <TextField
+            label={t("catalog.ingredient.par", { unit: symbol })}
+            hint={quantityHint(draft.par_qty_base)}
+            inputMode="decimal"
+            required
+            value={draft.par_qty_base}
+            error={check.errorFor("par_qty_base")}
+            onChange={(event) => set("par_qty_base", event.currentTarget.value)}
+          />
+          <TextField
+            label={t("catalog.ingredient.min", { unit: symbol })}
+            hint={quantityHint(draft.min_on_hand_base)}
+            inputMode="decimal"
+            required
+            value={draft.min_on_hand_base}
+            error={check.errorFor("min_on_hand_base")}
+            onChange={(event) => set("min_on_hand_base", event.currentTarget.value)}
+          />
+          {draft.base_unit === "each" ? null : (
+            <TextField
+              label={t("catalog.ingredient.density")}
+              hint={t("catalog.ingredient.densityHint")}
+              inputMode="decimal"
+              value={draft.density_g_per_ml}
+              error={check.errorFor("density_g_per_ml")}
+              onChange={(event) => set("density_g_per_ml", event.currentTarget.value)}
+            />
+          )}
+        </div>
 
-      <Group grow align="flex-start">
-        <TextInput
-          label={t("catalog.ingredient.par")}
-          inputMode="decimal"
-          value={draft.par_qty_base}
-          error={fieldError("par_qty_base")}
-          onChange={(event) => set("par_qty_base", event.currentTarget.value)}
-        />
-        <TextInput
-          label={t("catalog.ingredient.min")}
-          inputMode="decimal"
-          value={draft.min_on_hand_base}
-          error={fieldError("min_on_hand_base")}
-          onChange={(event) => set("min_on_hand_base", event.currentTarget.value)}
-        />
-      </Group>
+        <p className="hint">{t("catalog.ingredient.packageHint")}</p>
 
-      <Stack gap="var(--space-2)">
-        <Checkbox
-          label={t("catalog.ingredient.catchWeight")}
-          checked={draft.catch_weight}
-          onChange={(event) => set("catch_weight", event.currentTarget.checked)}
+        <div>
+          {draft.base_unit === "each" ? (
+            <CheckField
+              label={t("catalog.ingredient.catchWeight")}
+              checked={draft.catch_weight}
+              onChange={(checked) => set("catch_weight", checked)}
+            />
+          ) : null}
+          <CheckField
+            label={t("catalog.ingredient.tracked")}
+            checked={draft.is_tracked}
+            onChange={(checked) => set("is_tracked", checked)}
+          />
+          <CheckField
+            label={t("catalog.ingredient.produced")}
+            checked={draft.is_produced}
+            onChange={(checked) => set("is_produced", checked)}
+          />
+          <CheckField
+            label={t("catalog.ingredient.active")}
+            checked={draft.active}
+            onChange={(checked) => set("active", checked)}
+          />
+        </div>
+      </FormModal>
+
+      {/* A sibling, not a child: a form inside a form would submit both. */}
+      {adding.round > 0 ? (
+        <GroupForm
+          key={adding.round}
+          kind={adding.field === "category" ? CATEGORY : BRAND}
+          opened={adding.open}
+          onCreated={(created) => set(adding.field, String(created.id))}
+          onClose={() => setAdding((current) => ({ ...current, open: false }))}
         />
-        <Checkbox
-          label={t("catalog.ingredient.tracked")}
-          checked={draft.is_tracked}
-          onChange={(event) => set("is_tracked", event.currentTarget.checked)}
-        />
-        <Checkbox
-          label={t("catalog.ingredient.produced")}
-          checked={draft.is_produced}
-          onChange={(event) => set("is_produced", event.currentTarget.checked)}
-        />
-        <Checkbox
-          label={t("catalog.ingredient.active")}
-          checked={draft.active}
-          onChange={(event) => set("active", event.currentTarget.checked)}
-        />
-      </Stack>
-    </FormModal>
+      ) : null}
+    </>
   );
 }

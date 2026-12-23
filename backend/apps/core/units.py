@@ -26,6 +26,7 @@ from typing import Final
 
 __all__ = [
     "BASE_QUANTUM",
+    "ENTRY_UNIT_CHOICES",
     "BaseUnit",
     "Dimension",
     "EntryUnit",
@@ -78,6 +79,9 @@ class EntryUnit(StrEnum):
     # Count
     EACH = "each"
     DOZEN = "dozen"
+
+
+ENTRY_UNIT_CHOICES: Final[list[tuple[str, str]]] = [(u.value, u.value) for u in EntryUnit]
 
 
 @dataclass(frozen=True, slots=True)

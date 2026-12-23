@@ -12,8 +12,9 @@ from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import viewsets
 from rest_framework.serializers import BaseSerializer
 
-from apps.catalog.models import Category, Ingredient, PurchasePackage
+from apps.catalog.models import Brand, Category, Ingredient, PurchasePackage
 from apps.catalog.serializers import (
+    BrandSerializer,
     CategorySerializer,
     IngredientSerializer,
     PurchasePackageSerializer,
@@ -24,9 +25,8 @@ from apps.core.api.permissions import RequiresPermissionMixin
 
 _READ = "catalog.view_catalog"
 
-# Searching a bilingual catalogue has to reach both columns, or an English
-# search finds nothing the day somebody fills in `name_en` (ADR-0003).
-_NAME_SEARCH = ["name_es", "name_en"]
+# One name per record (ADR-0012). `name_es` stays the API's ordering key.
+_NAME_SEARCH = ["name_es"]
 
 
 @extend_schema_view(
@@ -41,7 +41,7 @@ class CategoryViewSet(EnvelopeMixin, RequiresPermissionMixin, viewsets.ModelView
     search_fields = _NAME_SEARCH
     # Whitelisted, not open: `ordering` reaches the ORM, and an unrestricted
     # list lets a caller order by any traversable relation.
-    ordering_fields = ["sort_order", "slug", "name_es", "name_en"]
+    ordering_fields = ["sort_order", "slug", "name_es"]
 
     permission_map = {
         "list": _READ,
@@ -54,17 +54,38 @@ class CategoryViewSet(EnvelopeMixin, RequiresPermissionMixin, viewsets.ModelView
 
 
 @extend_schema_view(
+    list=extend_schema(summary="List brands"),
+    retrieve=extend_schema(summary="Retrieve a brand"),
+)
+class BrandViewSet(EnvelopeMixin, RequiresPermissionMixin, viewsets.ModelViewSet[Brand]):
+    queryset = Brand.objects.all()
+    serializer_class = BrandSerializer
+
+    filterset_fields = ["active"]
+    search_fields = ["name"]
+    ordering_fields = ["sort_order", "slug", "name"]
+
+    permission_map = {
+        "list": _READ,
+        "retrieve": _READ,
+        "create": "catalog.manage_brands",
+        "update": "catalog.manage_brands",
+        "partial_update": "catalog.manage_brands",
+        "destroy": "catalog.manage_brands",
+    }
+
+
+@extend_schema_view(
     list=extend_schema(summary="List ingredients"),
     retrieve=extend_schema(summary="Retrieve an ingredient"),
 )
 class IngredientViewSet(EnvelopeMixin, RequiresPermissionMixin, viewsets.ModelViewSet[Ingredient]):
     serializer_class = IngredientSerializer
 
-    filterset_fields = ["category", "base_unit", "active", "is_tracked", "is_produced"]
+    filterset_fields = ["category", "brand", "base_unit", "active", "is_tracked", "is_produced"]
     search_fields = _NAME_SEARCH
     ordering_fields = [
         "name_es",
-        "name_en",
         "base_unit",
         "current_unit_cost",
         "par_qty_base",
@@ -85,9 +106,9 @@ class IngredientViewSet(EnvelopeMixin, RequiresPermissionMixin, viewsets.ModelVi
         # prefetch_related, not a join: one ingredient has many packages, and
         # serialising a page of 50 without this is 51 queries.
         return (
-            Ingredient.objects.select_related("category")
+            Ingredient.objects.select_related("category", "brand")
             .prefetch_related("purchase_packages")
-            .all()
+            .order_by("name_es", "pk")
         )
 
 

@@ -45,10 +45,10 @@ class TestSearch:
 
         assert names(response) == ["Harina 000"]
 
-    def test_finds_by_the_english_name(
+    def test_the_retired_english_column_is_not_searched(
         self, api: APIClient, reader: User, flour: Ingredient
     ) -> None:
-        """The column an English-speaking user fills in has to be searched too."""
+        """One name per record: a hidden English name must not produce a hit."""
         # Through the queryset: `name_en` is added at runtime by
         # django-modeltranslation, so mypy does not see it on the model.
         Ingredient.objects.filter(pk=flour.pk).update(name_en="Bread flour")
@@ -56,7 +56,7 @@ class TestSearch:
 
         response = api.get(INGREDIENTS, {"search": "bread"})
 
-        assert names(response) == ["Harina 000"]
+        assert names(response) == []
 
     def test_a_search_that_matches_nothing_is_an_empty_page_not_an_error(
         self, api: APIClient, reader: User, flour: Ingredient

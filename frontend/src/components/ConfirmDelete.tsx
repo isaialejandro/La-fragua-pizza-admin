@@ -9,9 +9,10 @@
  * clicked rather than a bare "OK" that could have been attached to anything.
  */
 
-import { Alert, Button, Group, Modal, Stack, Text } from "@mantine/core";
+import { useState } from "react";
 
 import { ApiError } from "@/api/errors";
+import { SmokeDialog } from "@/components/SmokeDialog";
 import { useT } from "@/i18n/context";
 
 export interface ConfirmDeleteProps {
@@ -33,30 +34,36 @@ export function ConfirmDelete({
   onClose,
 }: ConfirmDeleteProps) {
   const t = useT();
+  // The caller clears the name as it closes; keep it for the exit animation.
+  const [shown, setShown] = useState(name);
+  if (opened && name !== shown) setShown(name);
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t("action.delete")} centered>
-      <Stack gap="var(--space-4)">
-        {error instanceof ApiError && (
-          // A refused delete is usually a protected relation -- an ingredient
-          // a recipe still points at. The server's message says which, so it
-          // is shown rather than replaced with something generic.
-          <Alert role="alert" color="chili" variant="light">
-            {error.message}
-          </Alert>
-        )}
-
-        <Text size="sm">{t("action.delete.confirm", { name })}</Text>
-
-        <Group justify="flex-end" gap="var(--space-2)">
-          <Button variant="subtle" onClick={onClose} disabled={pending}>
+    <SmokeDialog
+      open={opened}
+      onClose={onClose}
+      title={t("action.delete")}
+      footer={
+        <>
+          {/* First, and without `data-close`, so it takes focus: the safe answer. */}
+          <button type="button" className="btn" onClick={onClose} disabled={pending}>
             {t("action.cancel")}
-          </Button>
-          <Button color="chili" loading={pending} onClick={onConfirm}>
+          </button>
+          <button type="button" className="btn danger" onClick={onConfirm} disabled={pending}>
             {t("action.delete")}
-          </Button>
-        </Group>
-      </Stack>
-    </Modal>
+          </button>
+        </>
+      }
+    >
+      {error instanceof ApiError && (
+        // A refused delete is usually a protected relation -- an ingredient
+        // a recipe still points at. The server's message says which, so it
+        // is shown rather than replaced with something generic.
+        <div className="alert err" role="alert">
+          {error.message}
+        </div>
+      )}
+      <p>{t("action.delete.confirm", { name: shown })}</p>
+    </SmokeDialog>
   );
 }

@@ -19,6 +19,7 @@ from typing import Any
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.units import BaseUnit, Dimension
@@ -31,9 +32,13 @@ _QTY_DECIMAL_PLACES = 3
 # does not lose precision before it is rounded for display.
 _MONEY_MAX_DIGITS = 14
 _MONEY_DECIMAL_PLACES = 4
+# A cost per gram needs more places than money: $28.55/kg is 0.02855 per gram.
+UNIT_COST_DECIMAL_PLACES = 6
+# Two more places than money, and two more digits so no whole part is lost.
+UNIT_COST_MAX_DIGITS = 16
 
 BASE_UNIT_IMMUTABLE = _(
-    "The base unit cannot change once stock movements exist. " "Create a new ingredient instead."
+    "The base unit cannot change once packages or stock movements are counted in it."
 )
 
 
@@ -65,7 +70,16 @@ def ingredient_invariants(
     return errors
 
 
-class Category(models.Model):
+class SpanishNameMixin:
+    """The API reads `name_es`, so a row saved through `name` alone must fill it."""
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        if not getattr(self, "name_es", None):
+            self.name_es = self.name  # type: ignore[attr-defined]
+        super().save(*args, **kwargs)  # type: ignore[misc]
+
+
+class Category(SpanishNameMixin, models.Model):
     """A grouping for ingredients and, later, menu products.
 
     Bilingual: ``name`` is registered with modeltranslation, which adds real
@@ -93,7 +107,25 @@ class Category(models.Model):
         return self.name
 
 
-class Ingredient(models.Model):
+class Brand(models.Model):
+    """Whose product an ingredient is. One name: a brand is not translated."""
+
+    name = models.CharField(_("name"), max_length=100)
+    slug = models.SlugField(_("slug"), max_length=120, unique=True)
+    sort_order = models.PositiveSmallIntegerField(_("sort order"), default=100)
+    active = models.BooleanField(_("active"), default=True)
+
+    class Meta:
+        verbose_name = _("brand")
+        verbose_name_plural = _("brands")
+        ordering = ["sort_order", "slug"]
+        permissions = [("manage_brands", _("Can create and edit brands"))]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class Ingredient(SpanishNameMixin, models.Model):
     """Something bought, stocked or produced, measured in exactly one base unit."""
 
     class DueType(models.TextChoices):
@@ -113,6 +145,15 @@ class Ingredient(models.Model):
         null=True,
         blank=True,
         verbose_name=_("category"),
+    )
+
+    brand = models.ForeignKey(
+        Brand,
+        on_delete=models.PROTECT,
+        related_name="ingredients",
+        null=True,
+        blank=True,
+        verbose_name=_("brand"),
     )
 
     base_unit = models.CharField(
@@ -138,8 +179,9 @@ class Ingredient(models.Model):
 
     current_unit_cost = models.DecimalField(
         _("current unit cost"),
-        max_digits=_MONEY_MAX_DIGITS,
-        decimal_places=_MONEY_DECIMAL_PLACES,
+        validators=[MinValueValidator(Decimal("0"))],
+        max_digits=UNIT_COST_MAX_DIGITS,
+        decimal_places=UNIT_COST_DECIMAL_PLACES,
         default=Decimal("0"),
         help_text=_("Cost of one base unit, in MXN."),
     )
@@ -173,6 +215,7 @@ class Ingredient(models.Model):
 
     par_qty_base = models.DecimalField(
         _("par quantity"),
+        validators=[MinValueValidator(Decimal("0"))],
         max_digits=_QTY_MAX_DIGITS,
         decimal_places=_QTY_DECIMAL_PLACES,
         default=Decimal("0"),
@@ -180,6 +223,7 @@ class Ingredient(models.Model):
     )
     min_on_hand_base = models.DecimalField(
         _("minimum on hand"),
+        validators=[MinValueValidator(Decimal("0"))],
         max_digits=_QTY_MAX_DIGITS,
         decimal_places=_QTY_DECIMAL_PLACES,
         default=Decimal("0"),
@@ -195,6 +239,14 @@ class Ingredient(models.Model):
         verbose_name_plural = _("ingredients")
         ordering = ["name"]
         constraints = [
+            # Same name under another brand is another ingredient; the same
+            # name and brand is one, and its deliveries are lots of it.
+            models.UniqueConstraint(
+                Lower("name_es"),
+                "brand",
+                name="catalog_ingredient_unique_name_per_brand",
+                nulls_distinct=False,
+            ),
             models.CheckConstraint(
                 condition=models.Q(density_g_per_ml__isnull=True)
                 | models.Q(density_g_per_ml__gt=0),
@@ -203,6 +255,10 @@ class Ingredient(models.Model):
             models.CheckConstraint(
                 condition=models.Q(par_qty_base__gte=0) & models.Q(min_on_hand_base__gte=0),
                 name="catalog_ingredient_levels_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(current_unit_cost__gte=0),
+                name="catalog_ingredient_cost_non_negative",
             ),
         ]
 
@@ -228,19 +284,14 @@ class Ingredient(models.Model):
             )
         )
 
-        if self._base_unit_changed_with_movements():
+        if self._base_unit_changed_under_history():
             errors["base_unit"] = BASE_UNIT_IMMUTABLE
 
         if errors:
             raise ValidationError(errors)
 
-    def _base_unit_changed_with_movements(self) -> bool:
-        """True when this save would relabel the base unit under live history.
-
-        The movement table arrives in Slice 1. Until that relation exists this
-        returns False, but the guard is written now so it lands *with* the
-        ledger rather than after it.
-        """
+    def _base_unit_changed_under_history(self) -> bool:
+        """True when this save would relabel quantities already counted in the unit."""
         # django-stubs types `pk` as non-optional, so it calls this branch
         # unreachable. It is not: an unsaved instance has pk None, and that is
         # exactly the case where there is no history to protect.
@@ -250,11 +301,15 @@ class Ingredient(models.Model):
         previous = type(self).objects.filter(pk=self.pk).values_list("base_unit", flat=True).first()
         if previous == self.base_unit:
             return False
+        return self.has_quantities_in_base_unit()
 
-        movements = getattr(self, "stock_movements", None)
-        if movements is None:  # Slice 1 has not landed yet
-            return False
-        return bool(movements.exists())
+    def has_quantities_in_base_unit(self) -> bool:
+        """Packages and lots today; stock movements once Slice 1 adds them."""
+        for relation in ("stock_movements", "lots"):
+            rows = getattr(self, relation, None)
+            if rows is not None and rows.exists():
+                return True
+        return PurchasePackage.objects.filter(ingredient_id=self.pk).exists()
 
 
 class PurchasePackage(models.Model):
@@ -267,7 +322,7 @@ class PurchasePackage(models.Model):
 
     ingredient = models.ForeignKey(
         Ingredient,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="purchase_packages",
         verbose_name=_("ingredient"),
     )
@@ -281,6 +336,7 @@ class PurchasePackage(models.Model):
     )
     last_price = models.DecimalField(
         _("last price"),
+        validators=[MinValueValidator(Decimal("0"))],
         max_digits=_MONEY_MAX_DIGITS,
         decimal_places=_MONEY_DECIMAL_PLACES,
         null=True,
@@ -301,6 +357,10 @@ class PurchasePackage(models.Model):
             models.CheckConstraint(
                 condition=models.Q(qty_in_base__gt=0),
                 name="catalog_purchasepackage_qty_positive",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(last_price__isnull=True) | models.Q(last_price__gte=0),
+                name="catalog_purchasepackage_price_non_negative",
             ),
             models.UniqueConstraint(
                 fields=["ingredient", "label"],

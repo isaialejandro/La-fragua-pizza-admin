@@ -113,14 +113,12 @@ class TestPurchasePackage:
 
         assert PurchasePackage.objects.filter(label="Caja").count() == 2
 
-    def test_deleting_an_ingredient_removes_its_packages(
+    def test_an_ingredient_with_packages_cannot_be_deleted(
         self, flour_sack: PurchasePackage, flour: Ingredient
     ) -> None:
-        """CASCADE here is right: a package has no meaning without its ingredient."""
-        package_pk = flour_sack.pk
-        flour.delete()
-
-        assert not PurchasePackage.objects.filter(pk=package_pk).exists()
+        """A package records what was paid; deleting it silently loses that."""
+        with pytest.raises(ProtectedError):
+            flour.delete()
 
     def test_str_names_both(self, flour_sack: PurchasePackage) -> None:
         assert str(flour_sack) == "Harina 000: Costal 25 kg"
@@ -133,7 +131,7 @@ class TestTranslations:
         )
         reloaded = Ingredient.objects.get(pk=ingredient.pk)
 
-        assert reloaded.name_es == "Queso mozzarella"  # type: ignore[attr-defined]
+        assert reloaded.name_es == "Queso mozzarella"
         assert reloaded.name_en == "Mozzarella cheese"  # type: ignore[attr-defined]
 
     def test_the_active_language_drives_the_plain_attribute(self) -> None:

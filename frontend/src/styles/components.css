@@ -824,8 +824,8 @@ table.tbl {
   justify-content: flex-end;
 }
 .tbl .acts .iconbtn {
-  min-height: 36px;
-  min-width: 36px;
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
   border: 0;
   background: transparent;
 }
@@ -2187,4 +2187,146 @@ input[type="file"]::file-selector-button:hover {
   .mantine-AppShell-header > .mantine-Group-root {
     padding-inline: var(--space-2);
   }
+}
+
+/* ---------- catalogue lists ---------- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.filters > .field {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+}
+.search-clear {
+  position: absolute;
+  right: 0;
+  top: 0;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+}
+.search input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+.th-sort {
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  white-space: nowrap;
+}
+th[aria-sort="ascending"] .th-sort,
+th[aria-sort="descending"] .th-sort {
+  color: var(--action);
+}
+.field.sort-field {
+  display: none;
+}
+.cell-sub {
+  display: block;
+  font-size: var(--text-small);
+  color: var(--text-muted);
+}
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+}
+.iconbtn.danger {
+  color: var(--state-err-text);
+}
+.skeleton {
+  height: var(--touch-min);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+.alert.state {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.empty h2 {
+  font-size: var(--text-lead);
+  color: var(--text);
+}
+.dialog.wide {
+  width: min(40rem, 100%);
+}
+@media (max-width: 767px) {
+  /* Card rows hide the header, so sorting moves into a select. */
+  .field.sort-field {
+    display: grid;
+  }
+  .filters > .field {
+    max-width: none;
+  }
+}
+
+/* A tablet keeps the table, so the columns give up some air to fit. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .tbl th,
+  .tbl td {
+    padding-inline: var(--space-2);
+  }
+  .tbl th {
+    white-space: normal;
+  }
+  .th-sort {
+    white-space: normal;
+    text-align: inherit;
+  }
+}
+
+/* A control with its "new record" button beside it. */
+.with-action {
+  display: flex;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+.with-action > select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The bell: its count, and one line per expiring lot. */
+.bell {
+  position: relative;
+}
+.bell-count {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 1.1rem;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--state-warn);
+  color: var(--surface);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+}
+.bell-item {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  white-space: normal;
+}
+.bell-item > svg {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--state-warn);
+}
+.bell-item.err > svg {
+  color: var(--state-err);
 }

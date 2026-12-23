@@ -61,6 +61,13 @@ export const ROUTES: readonly RouteMeta[] = [
     permission: "catalog.view_catalog",
   },
   {
+    path: "/catalog/brands",
+    titleKey: "nav.brands",
+    icon: "star",
+    section: "catalog",
+    permission: "catalog.view_catalog",
+  },
+  {
     path: "/customers",
     titleKey: "nav.customers",
     icon: "customers",

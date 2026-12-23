@@ -242,28 +242,28 @@ class TestBaseUnitGuardOnTheModel:
     def test_unsaved_instance_has_no_history_to_protect(self) -> None:
         fresh = Ingredient(name="Nuevo", base_unit="g")
 
-        assert fresh._base_unit_changed_with_movements() is False
+        assert fresh._base_unit_changed_under_history() is False
 
     def test_unchanged_base_unit_is_not_a_relabel(self, flour: Ingredient) -> None:
-        assert flour._base_unit_changed_with_movements() is False
+        assert flour._base_unit_changed_under_history() is False
 
     def test_changed_base_unit_without_the_ledger_is_permitted(self, flour: Ingredient) -> None:
         """Slice 1 has not landed; there is nothing to corrupt yet."""
         flour.base_unit = "ml"
 
-        assert flour._base_unit_changed_with_movements() is False
+        assert flour._base_unit_changed_under_history() is False
 
     def test_changed_base_unit_with_movements_is_refused(self, flour: Ingredient) -> None:
         _with_movements(flour, any_rows=True)
         flour.base_unit = "ml"
 
-        assert flour._base_unit_changed_with_movements() is True
+        assert flour._base_unit_changed_under_history() is True
 
     def test_changed_base_unit_with_an_empty_ledger_is_permitted(self, flour: Ingredient) -> None:
         _with_movements(flour, any_rows=False)
         flour.base_unit = "ml"
 
-        assert flour._base_unit_changed_with_movements() is False
+        assert flour._base_unit_changed_under_history() is False
 
     def test_clean_surfaces_the_guard_as_a_field_error(self, flour: Ingredient) -> None:
         _with_movements(flour, any_rows=True)

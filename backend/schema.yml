@@ -4,6 +4,380 @@ info:
   version: 0.1.0
   description: Inventory, recipes, production and sales for a single pizzeria.
 paths:
+  /api/v1/brands/:
+    get:
+      operationId: brands_list
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: List brands
+      parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - brands
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBrandList'
+          description: ''
+    post:
+      operationId: brands_create
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      tags:
+      - brands
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrandRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BrandRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BrandRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Brand'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/brands/{id}/:
+    get:
+      operationId: brands_retrieve
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: Retrieve a brand
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este brand.
+        required: true
+      tags:
+      - brands
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Brand'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+    put:
+      operationId: brands_update
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este brand.
+        required: true
+      tags:
+      - brands
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrandRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BrandRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BrandRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Brand'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+    patch:
+      operationId: brands_partial_update
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este brand.
+        required: true
+      tags:
+      - brands
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBrandRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBrandRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBrandRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Brand'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+    delete:
+      operationId: brands_destroy
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este brand.
+        required: true
+      tags:
+      - brands
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/categories/:
     get:
       operationId: categories_list
@@ -422,6 +796,10 @@ paths:
           * `g` - g
           * `ml` - ml
           * `each` - each
+      - in: query
+        name: brand
+        schema:
+          type: integer
       - in: query
         name: category
         schema:
@@ -1295,6 +1673,389 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/stock-lots/:
+    get:
+      operationId: stock_lots_list
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: List stock lots
+      parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+      - in: query
+        name: expiring
+        schema:
+          type: boolean
+        description: Lots in stock that expire within a week, or already have.
+      - in: query
+        name: ingredient
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - stock-lots
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStockLotList'
+          description: ''
+    post:
+      operationId: stock_lots_create
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      tags:
+      - stock-lots
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockLotCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockLotCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockLotCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/StockLotCreate'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/stock-lots/{id}/:
+    get:
+      operationId: stock_lots_retrieve
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: Retrieve a stock lot
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este stock lot.
+        required: true
+      tags:
+      - stock-lots
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/StockLot'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+    put:
+      operationId: stock_lots_update
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este stock lot.
+        required: true
+      tags:
+      - stock-lots
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockLotRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockLotRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockLotRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/StockLot'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+    patch:
+      operationId: stock_lots_partial_update
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este stock lot.
+        required: true
+      tags:
+      - stock-lots
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStockLotRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStockLotRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStockLotRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/StockLot'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+    delete:
+      operationId: stock_lots_destroy
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este stock lot.
+        required: true
+      tags:
+      - stock-lots
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
     BaseUnitEnum:
@@ -1307,7 +2068,7 @@ components:
         * `g` - g
         * `ml` - ml
         * `each` - each
-    Category:
+    Brand:
       type: object
       properties:
         id:
@@ -1317,15 +2078,52 @@ components:
           type: string
           title: Nombre
           maxLength: 100
-        name_es:
+        slug:
           type: string
-          nullable: true
-          title: Nombre [es]
+          maxLength: 120
+          pattern: ^[-a-zA-Z0-9_]+$
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        active:
+          type: boolean
+          title: Activo
+      required:
+      - id
+      - name
+      - slug
+    BrandRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Nombre
           maxLength: 100
-        name_en:
+        slug:
           type: string
-          nullable: true
-          title: Nombre [en]
+          minLength: 1
+          maxLength: 120
+          pattern: ^[-a-zA-Z0-9_]+$
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        active:
+          type: boolean
+          title: Activo
+      required:
+      - name
+      - slug
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
           maxLength: 100
         slug:
           type: string
@@ -1348,18 +2146,6 @@ components:
         name:
           type: string
           minLength: 1
-          title: Nombre
-          maxLength: 100
-        name_es:
-          type: string
-          nullable: true
-          minLength: 1
-          title: Nombre [es]
-          maxLength: 100
-        name_en:
-          type: string
-          nullable: true
-          title: Nombre [en]
           maxLength: 100
         slug:
           type: string
@@ -1402,19 +2188,11 @@ components:
           readOnly: true
         name:
           type: string
-          title: Nombre
-          maxLength: 150
-        name_es:
-          type: string
-          nullable: true
-          title: Nombre [es]
-          maxLength: 150
-        name_en:
-          type: string
-          nullable: true
-          title: Nombre [en]
           maxLength: 150
         category:
+          type: integer
+          nullable: true
+        brand:
           type: integer
           nullable: true
         base_unit:
@@ -1443,7 +2221,7 @@ components:
         current_unit_cost:
           type: string
           format: decimal
-          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          pattern: ^-?\d{0,10}(?:\.\d{0,6})?$
           description: Cost of one base unit, in MXN.
         is_tracked:
           type: boolean
@@ -1495,20 +2273,11 @@ components:
         name:
           type: string
           minLength: 1
-          title: Nombre
-          maxLength: 150
-        name_es:
-          type: string
-          nullable: true
-          minLength: 1
-          title: Nombre [es]
-          maxLength: 150
-        name_en:
-          type: string
-          nullable: true
-          title: Nombre [en]
           maxLength: 150
         category:
+          type: integer
+          nullable: true
+        brand:
           type: integer
           nullable: true
         base_unit:
@@ -1520,6 +2289,24 @@ components:
             * `g` - g
             * `ml` - ml
             * `each` - each
+        entry_unit:
+          allOf:
+          - $ref: '#/components/schemas/UnitEnum'
+          writeOnly: true
+          description: |-
+            The unit the cost and stock levels in this request are typed in.
+
+            * `mg` - mg
+            * `g` - g
+            * `kg` - kg
+            * `oz` - oz
+            * `lb` - lb
+            * `ml` - ml
+            * `cl` - cl
+            * `l` - l
+            * `fl_oz` - fl_oz
+            * `each` - each
+            * `dozen` - dozen
         density_g_per_ml:
           type: string
           format: decimal
@@ -1534,7 +2321,7 @@ components:
         current_unit_cost:
           type: string
           format: decimal
-          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          pattern: ^-?\d{0,10}(?:\.\d{0,6})?$
           description: Cost of one base unit, in MXN.
         is_tracked:
           type: boolean
@@ -1646,6 +2433,64 @@ components:
       - permissions
       - roles
       - username
+    PaginatedBrandList:
+      type: object
+      required:
+      - success
+      - data
+      - error
+      - meta
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Brand'
+        error:
+          type: object
+          nullable: true
+          required:
+          - code
+          - message
+          - details
+          properties:
+            code:
+              type: string
+              description: Stable machine identifier. Safe to branch on; it is never
+                reworded.
+              example: validation_failed
+            message:
+              type: string
+              description: Operator-facing and translated. Do not branch on this.
+            details:
+              type: object
+              additionalProperties: true
+              description: Per-field errors, keyed by field name.
+        meta:
+          type: object
+          properties:
+            correlation_id:
+              type: string
+            total:
+              type: integer
+              example: 137
+            page:
+              type: integer
+              example: 1
+            pages:
+              type: integer
+              example: 3
+            page_size:
+              type: integer
+              example: 50
+            next:
+              type: string
+              nullable: true
+            previous:
+              type: string
+              nullable: true
     PaginatedCategoryList:
       type: object
       required:
@@ -1820,7 +2665,65 @@ components:
             previous:
               type: string
               nullable: true
-    PatchedCategoryRequest:
+    PaginatedStockLotList:
+      type: object
+      required:
+      - success
+      - data
+      - error
+      - meta
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockLot'
+        error:
+          type: object
+          nullable: true
+          required:
+          - code
+          - message
+          - details
+          properties:
+            code:
+              type: string
+              description: Stable machine identifier. Safe to branch on; it is never
+                reworded.
+              example: validation_failed
+            message:
+              type: string
+              description: Operator-facing and translated. Do not branch on this.
+            details:
+              type: object
+              additionalProperties: true
+              description: Per-field errors, keyed by field name.
+        meta:
+          type: object
+          properties:
+            correlation_id:
+              type: string
+            total:
+              type: integer
+              example: 137
+            page:
+              type: integer
+              example: 1
+            pages:
+              type: integer
+              example: 3
+            page_size:
+              type: integer
+              example: 50
+            next:
+              type: string
+              nullable: true
+            previous:
+              type: string
+              nullable: true
+    PatchedBrandRequest:
       type: object
       properties:
         name:
@@ -1828,16 +2731,24 @@ components:
           minLength: 1
           title: Nombre
           maxLength: 100
-        name_es:
+        slug:
           type: string
-          nullable: true
           minLength: 1
-          title: Nombre [es]
-          maxLength: 100
-        name_en:
+          maxLength: 120
+          pattern: ^[-a-zA-Z0-9_]+$
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        active:
+          type: boolean
+          title: Activo
+    PatchedCategoryRequest:
+      type: object
+      properties:
+        name:
           type: string
-          nullable: true
-          title: Nombre [en]
+          minLength: 1
           maxLength: 100
         slug:
           type: string
@@ -1857,20 +2768,11 @@ components:
         name:
           type: string
           minLength: 1
-          title: Nombre
-          maxLength: 150
-        name_es:
-          type: string
-          nullable: true
-          minLength: 1
-          title: Nombre [es]
-          maxLength: 150
-        name_en:
-          type: string
-          nullable: true
-          title: Nombre [en]
           maxLength: 150
         category:
+          type: integer
+          nullable: true
+        brand:
           type: integer
           nullable: true
         base_unit:
@@ -1882,6 +2784,24 @@ components:
             * `g` - g
             * `ml` - ml
             * `each` - each
+        entry_unit:
+          allOf:
+          - $ref: '#/components/schemas/UnitEnum'
+          writeOnly: true
+          description: |-
+            The unit the cost and stock levels in this request are typed in.
+
+            * `mg` - mg
+            * `g` - g
+            * `kg` - kg
+            * `oz` - oz
+            * `lb` - lb
+            * `ml` - ml
+            * `cl` - cl
+            * `l` - l
+            * `fl_oz` - fl_oz
+            * `each` - each
+            * `dozen` - dozen
         density_g_per_ml:
           type: string
           format: decimal
@@ -1896,7 +2816,7 @@ components:
         current_unit_cost:
           type: string
           format: decimal
-          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          pattern: ^-?\d{0,10}(?:\.\d{0,6})?$
           description: Cost of one base unit, in MXN.
         is_tracked:
           type: boolean
@@ -1997,6 +2917,21 @@ components:
           allOf:
           - $ref: '#/components/schemas/UnitEnum'
           writeOnly: true
+    PatchedStockLotRequest:
+      type: object
+      description: Read a lot, or retire it and correct its dates. The quantity is
+        a fact.
+      properties:
+        received_on:
+          type: string
+          format: date
+        expires_on:
+          type: string
+          format: date
+        active:
+          type: boolean
+          title: In stock
+          description: Off once the lot is used up or thrown away.
     PurchasePackage:
       type: object
       properties:
@@ -2031,7 +2966,7 @@ components:
         unit_cost_base:
           type: string
           format: decimal
-          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          pattern: ^-?\d{0,10}(?:\.\d{0,6})?$
           readOnly: true
           description: 'Derived: last_price / qty_in_base.'
       required:
@@ -2112,7 +3047,7 @@ components:
         unit_cost_base:
           type: string
           format: decimal
-          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          pattern: ^-?\d{0,10}(?:\.\d{0,6})?$
           readOnly: true
           description: 'Derived: last_price / qty_in_base.'
       required:
@@ -2166,6 +3101,172 @@ components:
       required:
       - ingredient
       - label
+    StockLot:
+      type: object
+      description: Read a lot, or retire it and correct its dates. The quantity is
+        a fact.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ingredient:
+          type: integer
+          readOnly: true
+        ingredient_name:
+          type: string
+          readOnly: true
+        brand_name:
+          type: string
+          nullable: true
+          readOnly: true
+        base_unit:
+          type: string
+          readOnly: true
+        package:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Purchase package
+        qty_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+          title: Quantity received, in base units
+        received_on:
+          type: string
+          format: date
+        expires_on:
+          type: string
+          format: date
+        days_left:
+          type: integer
+          description: Negative once expired. Counted from the business day, not the
+            calendar.
+          readOnly: true
+        active:
+          type: boolean
+          title: In stock
+          description: Off once the lot is used up or thrown away.
+      required:
+      - base_unit
+      - brand_name
+      - days_left
+      - expires_on
+      - id
+      - ingredient
+      - ingredient_name
+      - package
+      - qty_base
+      - received_on
+    StockLotCreate:
+      type: object
+      description: 'A new lot: either so many packages, or a loose quantity with its
+        unit.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ingredient:
+          type: integer
+        ingredient_name:
+          type: string
+          readOnly: true
+        brand_name:
+          type: string
+          nullable: true
+          readOnly: true
+        base_unit:
+          type: string
+          readOnly: true
+        package:
+          type: integer
+          nullable: true
+        qty_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+          title: Quantity received, in base units
+        received_on:
+          type: string
+          format: date
+        expires_on:
+          type: string
+          format: date
+        days_left:
+          type: integer
+          description: Negative once expired. Counted from the business day, not the
+            calendar.
+          readOnly: true
+        active:
+          type: boolean
+          title: In stock
+          description: Off once the lot is used up or thrown away.
+      required:
+      - base_unit
+      - brand_name
+      - days_left
+      - expires_on
+      - id
+      - ingredient
+      - ingredient_name
+      - qty_base
+    StockLotCreateRequest:
+      type: object
+      description: 'A new lot: either so many packages, or a loose quantity with its
+        unit.'
+      properties:
+        ingredient:
+          type: integer
+        package:
+          type: integer
+          nullable: true
+        received_on:
+          type: string
+          format: date
+        expires_on:
+          type: string
+          format: date
+        active:
+          type: boolean
+          title: In stock
+          description: Off once the lot is used up or thrown away.
+        package_count:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+          writeOnly: true
+        qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          writeOnly: true
+        unit:
+          allOf:
+          - $ref: '#/components/schemas/UnitEnum'
+          writeOnly: true
+      required:
+      - expires_on
+      - ingredient
+    StockLotRequest:
+      type: object
+      description: Read a lot, or retire it and correct its dates. The quantity is
+        a fact.
+      properties:
+        received_on:
+          type: string
+          format: date
+        expires_on:
+          type: string
+          format: date
+        active:
+          type: boolean
+          title: In stock
+          description: Off once the lot is used up or thrown away.
+      required:
+      - expires_on
+      - received_on
     UnitEnum:
       enum:
       - mg

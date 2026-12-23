@@ -8,9 +8,9 @@
  * 300ms is the usual floor for feeling immediate while still batching a word.
  */
 
-import { CloseButton, TextInput } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
+import { Icon } from "@/components/icons/Icon";
 import { useT } from "@/i18n/context";
 
 const DEBOUNCE_MS = 300;
@@ -24,6 +24,7 @@ export interface SearchInputProps {
 
 export function SearchInput({ value, placeholder, onChange }: SearchInputProps) {
   const t = useT();
+  const id = useId();
   const [typed, setTyped] = useState(value);
   const [lastValue, setLastValue] = useState(value);
 
@@ -45,17 +46,28 @@ export function SearchInput({ value, placeholder, onChange }: SearchInputProps) 
   }, [typed, value, onChange]);
 
   return (
-    <TextInput
-      label={t("filter.search")}
-      placeholder={placeholder}
-      type="search"
-      value={typed}
-      onChange={(event) => setTyped(event.currentTarget.value)}
-      rightSection={
-        typed === "" ? null : (
-          <CloseButton aria-label={t("filter.clear")} onClick={() => setTyped("")} />
-        )
-      }
-    />
+    <div className="field">
+      <label htmlFor={id}>{t("filter.search")}</label>
+      <div className="search">
+        <Icon name="search" size="1.05rem" />
+        <input
+          id={id}
+          type="search"
+          placeholder={placeholder}
+          value={typed}
+          onChange={(event) => setTyped(event.currentTarget.value)}
+        />
+        {typed === "" ? null : (
+          <button
+            type="button"
+            className="search-clear"
+            aria-label={t("filter.clear")}
+            onClick={() => setTyped("")}
+          >
+            ×
+          </button>
+        )}
+      </div>
+    </div>
   );
 }

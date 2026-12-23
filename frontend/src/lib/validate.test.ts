@@ -11,6 +11,7 @@ import {
   phone,
   range,
   required,
+  slug,
   rfc,
   time,
 } from "./validate";
@@ -126,5 +127,14 @@ describe("date", () => {
     expect(date("2026-13-01")).toBe("date");
     expect(date("22/12/2026")).toBe("date");
     expect(date("2026-12-22T10:00")).toBe("date");
+  });
+});
+
+describe("slug", () => {
+  it("accepts what Django accepts and refuses spaces and accents", () => {
+    expect(slug("lacteos-y_quesos-2")).toBeNull();
+    expect(slug("")).toBeNull();
+    expect(slug("lácteos")).toBe("slug");
+    expect(slug("dos palabras")).toBe("slug");
   });
 });

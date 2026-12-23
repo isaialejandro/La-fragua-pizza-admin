@@ -18,9 +18,11 @@
 import { useMemo, useState, type FormEvent } from "react";
 
 import { PageHeader } from "@/components/PageHeader";
+import { useLast } from "@/components/useLast";
 import { SmokeDialog } from "@/components/SmokeDialog";
 import { useI18n } from "@/i18n/context";
 import type { MessageKey } from "@/i18n/messages";
+import { capitalizeWords } from "@/lib/text";
 import { formatMoney } from "@/lib/format";
 import { changeDue, fromCents, toCents } from "@/lib/money";
 import { required, money } from "@/lib/validate";
@@ -139,17 +141,19 @@ export function RegisterPage() {
       ? changeDue(tenderedCents, totalCents)
       : 0;
 
+  // Kept while the dialog leaves, so it does not empty as it fades.
+  const view = useLast(draft);
   const draftUnit = useMemo(() => {
-    if (!draft) return "0.00";
-    const size = SIZES.find((s) => s.key === draft.size)?.delta ?? "0.00";
-    const extras = draft.extras.map((k) => EXTRAS.find((e) => e.key === k)?.delta ?? "0.00");
+    if (!view) return "0.00";
+    const size = SIZES.find((s) => s.key === view.size)?.delta ?? "0.00";
+    const extras = view.extras.map((k) => EXTRAS.find((e) => e.key === k)?.delta ?? "0.00");
     const cents = [
-      toCents(draft.item.price),
+      toCents(view.item.price),
       toCents(size),
       ...extras.map((e) => toCents(e)),
     ].reduce((a, b) => a + b, 0);
-    return fromCents(cents * draft.quantity);
-  }, [draft]);
+    return fromCents(cents * view.quantity);
+  }, [view]);
 
   function openDraft(item: MenuItem) {
     setDraft({ item, size: "pos.size.small", extras: [], quantity: 1, note: "" });
@@ -267,7 +271,7 @@ export function RegisterPage() {
                 id="customer"
                 value={customer}
                 placeholder={t("pos.customerPlaceholder")}
-                onChange={(e) => setCustomer(e.currentTarget.value)}
+                onChange={(e) => setCustomer(capitalizeWords(e.currentTarget.value))}
               />
             </div>
             {orderType === "delivery" ? (
@@ -413,7 +417,7 @@ export function RegisterPage() {
       <SmokeDialog
         open={draft !== null}
         onClose={() => setDraft(null)}
-        title={draft?.item.name ?? ""}
+        title={view?.item.name ?? ""}
         subtitle={t("pos.customize")}
         footer={
           <>
@@ -426,7 +430,7 @@ export function RegisterPage() {
           </>
         }
       >
-        {draft ? (
+        {view ? (
           <form
             id="draft-form"
             onSubmit={confirmDraft}
@@ -441,8 +445,8 @@ export function RegisterPage() {
                     key={s.key}
                     type="button"
                     className="opt-btn"
-                    aria-pressed={draft.size === s.key}
-                    onClick={() => setDraft({ ...draft, size: s.key })}
+                    aria-pressed={view.size === s.key}
+                    onClick={() => setDraft({ ...view, size: s.key })}
                   >
                     <span>{t(s.key)}</span>
                     <span className="p">
@@ -456,7 +460,7 @@ export function RegisterPage() {
               <legend className="lbl">{t("pos.extras")}</legend>
               <div className="opts">
                 {EXTRAS.map((e) => {
-                  const on = draft.extras.includes(e.key);
+                  const on = view.extras.includes(e.key);
                   return (
                     <button
                       key={e.key}
@@ -465,10 +469,10 @@ export function RegisterPage() {
                       aria-pressed={on}
                       onClick={() =>
                         setDraft({
-                          ...draft,
+                          ...view,
                           extras: on
-                            ? draft.extras.filter((k) => k !== e.key)
-                            : [...draft.extras, e.key],
+                            ? view.extras.filter((k) => k !== e.key)
+                            : [...view.extras, e.key],
                         })
                       }
                     >
@@ -482,16 +486,16 @@ export function RegisterPage() {
             <div className="stepper">
               <button
                 type="button"
-                aria-label={t("pos.decrease", { name: draft.item.name })}
-                onClick={() => setDraft({ ...draft, quantity: Math.max(1, draft.quantity - 1) })}
+                aria-label={t("pos.decrease", { name: view.item.name })}
+                onClick={() => setDraft({ ...view, quantity: Math.max(1, view.quantity - 1) })}
               >
                 −
               </button>
-              <span>{draft.quantity}</span>
+              <span>{view.quantity}</span>
               <button
                 type="button"
-                aria-label={t("pos.increase", { name: draft.item.name })}
-                onClick={() => setDraft({ ...draft, quantity: draft.quantity + 1 })}
+                aria-label={t("pos.increase", { name: view.item.name })}
+                onClick={() => setDraft({ ...view, quantity: view.quantity + 1 })}
               >
                 +
               </button>
@@ -500,8 +504,8 @@ export function RegisterPage() {
               <label htmlFor="line-note">{t("pos.lineNote")}</label>
               <textarea
                 id="line-note"
-                value={draft.note}
-                onChange={(e) => setDraft({ ...draft, note: e.currentTarget.value })}
+                value={view.note}
+                onChange={(e) => setDraft({ ...view, note: e.currentTarget.value })}
               />
             </div>
             <div className="trow big">

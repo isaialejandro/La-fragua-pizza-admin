@@ -483,7 +483,7 @@ describe("App", () => {
       renderWithProviders(<App />);
       await screen.findByText("Harina 000");
 
-      await userEvent.click(await screen.findByRole("button", { name: "2" }));
+      await userEvent.click(await screen.findByRole("button", { name: "Siguiente" }));
 
       await waitFor(() => expect(window.location.search).toBe("?page=2"));
     });
@@ -494,7 +494,7 @@ describe("App", () => {
       renderWithProviders(<App />);
       await screen.findByText("Harina 000");
 
-      await userEvent.click(await screen.findByRole("button", { name: "1" }));
+      await userEvent.click(await screen.findByRole("button", { name: "Anterior" }));
 
       await waitFor(() => expect(window.location.search).toBe(""));
     });
@@ -664,14 +664,13 @@ describe("App", () => {
       expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
     });
 
-    it("lists example alerts behind the bell, and says they are examples", async () => {
+    it("opens the bell, which has nothing to warn about yet", async () => {
       renderWithProviders(<App />);
       await screen.findByRole("navigation", { name: "Navegación principal" });
 
       await userEvent.click(screen.getByRole("button", { name: "Avisos" }));
 
-      expect(await screen.findByText(/por debajo del mínimo/)).toBeInTheDocument();
-      expect(screen.getByText(/todavía no hay un sistema de avisos/)).toBeInTheDocument();
+      expect(await screen.findByText("Sin avisos.")).toBeInTheDocument();
     });
   });
 

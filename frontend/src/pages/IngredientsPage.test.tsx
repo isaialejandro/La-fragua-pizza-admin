@@ -84,9 +84,9 @@ describe("IngredientsPage", () => {
   it("renders quantities as grouped decimal strings", async () => {
     renderPage();
 
-    expect(await screen.findByText("50,000")).toBeInTheDocument();
-    expect(screen.getByText("10,000")).toBeInTheDocument();
-    expect(screen.getByText("$0.02")).toBeInTheDocument();
+    expect(await screen.findByText("50 kg")).toBeInTheDocument();
+    expect(screen.getByText("10 kg")).toBeInTheDocument();
+    expect(screen.getByText("$28.00 / kg")).toBeInTheDocument();
   });
 
   it("sends the requested page as a query parameter", async () => {
@@ -190,24 +190,19 @@ describe("IngredientsPage", () => {
     expect(await screen.findByLabelText("Paginación de ingredientes")).toBeInTheDocument();
   });
 
-  it("shows the English name only when it differs", async () => {
+  it("shows the brand under the name of the ingredient that has one", async () => {
     server.use(
+      http.get(API.brands, () =>
+        okJson([{ id: 4, name: "La Costeña", slug: "c", sort_order: 1, active: true }]),
+      ),
       http.get(API.ingredients, () =>
-        okJson(
-          [
-            makeIngredient({ id: 1, name: "Harina", name_en: "Flour" }),
-            makeIngredient({ id: 2, name: "Chorizo", name_en: "Chorizo" }),
-          ],
-          { total: 2, pages: 1 },
-        ),
+        okJson([makeIngredient({ brand: 4 })], { total: 1, pages: 1 }),
       ),
     );
 
     renderPage();
 
-    expect(await screen.findByText("Flour")).toBeInTheDocument();
-    // "Chorizo" appears once as the primary name, not twice.
-    expect(screen.getAllByText("Chorizo")).toHaveLength(1);
+    expect(await screen.findByText("La Costeña")).toBeInTheDocument();
   });
 
   it("has no detectable accessibility violations", async () => {

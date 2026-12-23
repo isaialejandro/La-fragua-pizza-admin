@@ -16,11 +16,11 @@
  *   refuses the write either way; this decides what is on screen (ADR-0007).
  */
 
-import { Badge, Button, Group, Pagination, Select, Stack, Table, Text } from "@mantine/core";
 import { useState } from "react";
 
 import { useDeleteIngredient } from "@/api/mutations";
 import {
+  useBrands,
   useCategories,
   useIngredients,
   type BaseUnit,
@@ -28,19 +28,26 @@ import {
   type IngredientListParams,
 } from "@/api/queries";
 import { useAuth } from "@/auth/context";
+import { useDialog } from "@/components/useDialog";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { SelectField } from "@/components/Field";
 import { PageHeader } from "@/components/PageHeader";
+import { Pager } from "@/components/Pager";
 import { RowActions } from "@/components/RowActions";
 import { SearchInput } from "@/components/SearchInput";
 import { EmptyState, ErrorState, TableSkeleton } from "@/components/StateMessage";
+import { StatusBadge } from "@/components/StatusBadge";
 import { useT } from "@/i18n/context";
 import type { MessageKey } from "@/i18n/messages";
-import { formatDecimalString, formatMoney } from "@/lib/format";
+import { formatDecimalString, formatUnitMoney } from "@/lib/format";
+import { ENTRY_UNITS, placesOf, shiftDecimal, UNIT_SYMBOL } from "@/lib/units";
 import { IngredientForm } from "./catalog/IngredientForm";
+import { LotsModal } from "@/pages/catalog/LotsModal";
 import { PackagesModal } from "./catalog/PackagesModal";
 import { SortableHeader } from "./catalog/SortableHeader";
 
 const MANAGE = "catalog.manage_products";
+const VIEW_STOCK = "inventory.view_stock";
 
 /** How the three base units read to a human, in whichever language is on. */
 const UNIT_LABEL_KEY: Record<BaseUnit, MessageKey> = {
@@ -48,6 +55,17 @@ const UNIT_LABEL_KEY: Record<BaseUnit, MessageKey> = {
   ml: "unit.ml",
   each: "unit.each",
 };
+
+/** The sortable columns, shared by the header row and the phone's sort select. */
+const COLUMNS = [
+  { key: "catalog.col.name", field: "name_es" },
+  { key: "catalog.col.category" },
+  { key: "catalog.col.baseUnit", field: "base_unit" },
+  { key: "catalog.col.par", field: "par_qty_base", align: "right" },
+  { key: "catalog.col.min", field: "min_on_hand_base", align: "right" },
+  { key: "catalog.col.unitCost", field: "current_unit_cost", align: "right" },
+  { key: "catalog.col.status" },
+] as const satisfies readonly { key: MessageKey; field?: string; align?: "right" }[];
 
 /** Everything the URL carries about this list. */
 export interface IngredientsView {
@@ -67,89 +85,80 @@ type IngredientRowsProps = {
    * sending "Lacteos" where the server expects 3.
    */
   categoryName?: ReadonlyMap<string, string>;
+  brandName?: ReadonlyMap<string, string>;
   onEdit?: (row: Ingredient) => void;
   onDelete?: (row: Ingredient) => void;
   onPackages?: (row: Ingredient) => void;
+  onLots?: ((row: Ingredient) => void) | undefined;
 };
 
 /** Presentational: no fetching, no page state. Translation only. */
 export function IngredientRows({
   rows,
   categoryName,
+  brandName,
   onEdit,
   onDelete,
   onPackages,
+  onLots,
 }: IngredientRowsProps) {
   const t = useT();
 
   return (
-    <Table.Tbody>
+    <tbody>
       {rows.map((row) => {
-        const hasEnglishName = Boolean(row.name_en) && row.name_en !== row.name;
         const categoryLabel =
           row.category === null || row.category === undefined
             ? t("catalog.noCategory")
             : (categoryName?.get(String(row.category)) ?? String(row.category));
+        const packageCount = row.purchase_packages?.length ?? 0;
+        const unit = ENTRY_UNITS[row.base_unit][0] ?? "each";
+        const quantity = (value: string | undefined) =>
+          `${formatDecimalString(shiftDecimal(value ?? "0", -placesOf(unit)))} ${UNIT_SYMBOL[unit]}`;
+        const brand = row.brand ? brandName?.get(String(row.brand)) : undefined;
 
         return (
-          <Table.Tr key={row.id}>
-            <Table.Td>
-              <Stack gap={2}>
-                <Text fw={600} size="sm" lh={1.3}>
-                  {row.name}
-                </Text>
-                {hasEnglishName ? (
-                  <Text size="xs" c="dimmed">
-                    {row.name_en}
-                  </Text>
-                ) : null}
-              </Stack>
-            </Table.Td>
-
-            <Table.Td>
-              <Text size="sm" c={row.category === null ? "dimmed" : undefined}>
-                {categoryLabel}
-              </Text>
-            </Table.Td>
-
-            <Table.Td>
-              <Group gap={6} wrap="nowrap">
-                <Badge variant="light" color="clay" radius="sm">
-                  {row.base_unit}
-                </Badge>
-                <Text size="xs" c="dimmed">
-                  {t(UNIT_LABEL_KEY[row.base_unit])}
-                </Text>
-              </Group>
-            </Table.Td>
-
-            <Table.Td ta="right">
-              <span className="numeric">{formatDecimalString(row.par_qty_base)}</span>
-            </Table.Td>
-
-            <Table.Td ta="right">
-              <span className="numeric">{formatDecimalString(row.min_on_hand_base)}</span>
-            </Table.Td>
-
-            <Table.Td ta="right">
-              <span className="numeric">{formatMoney(row.current_unit_cost)}</span>
-            </Table.Td>
-
-            <Table.Td>
-              <Badge variant="light" color={row.active === false ? "clay" : "olive"} radius="sm">
+          <tr key={row.id}>
+            <td data-label={t("catalog.col.name")}>
+              <div>
+                <strong>{row.name}</strong>
+                {brand ? <span className="cell-sub">{brand}</span> : null}
+              </div>
+            </td>
+            <td data-label={t("catalog.col.category")}>{categoryLabel}</td>
+            <td data-label={t("catalog.col.baseUnit")}>
+              <div>
+                {row.base_unit}
+                <span className="cell-sub">{t(UNIT_LABEL_KEY[row.base_unit])}</span>
+              </div>
+            </td>
+            <td data-label={t("catalog.col.par")} className="r num">
+              {quantity(row.par_qty_base)}
+            </td>
+            <td data-label={t("catalog.col.min")} className="r num">
+              {quantity(row.min_on_hand_base)}
+            </td>
+            <td data-label={t("catalog.col.unitCost")} className="r num">
+              {formatUnitMoney(shiftDecimal(row.current_unit_cost ?? "0", placesOf(unit)))} /{" "}
+              {UNIT_SYMBOL[unit]}
+            </td>
+            <td data-label={t("catalog.col.status")}>
+              <StatusBadge tone={row.active === false ? "neutral" : "ok"}>
                 {row.active === false ? t("filter.inactive") : t("filter.active")}
-              </Badge>
-            </Table.Td>
-
-            <Table.Td>
-              <Group gap={4} justify="flex-end" wrap="nowrap">
+              </StatusBadge>
+            </td>
+            <td className="noLabel">
+              <div className="acts">
                 {onPackages ? (
-                  <Button variant="subtle" size="compact-sm" onClick={() => onPackages(row)}>
+                  <button type="button" className="btn" onClick={() => onPackages(row)}>
                     {t("catalog.packages.manage")}
-                    {row.purchase_packages && row.purchase_packages.length > 0
-                      ? ` (${row.purchase_packages.length})`
-                      : ""}
-                  </Button>
+                    {packageCount > 0 ? ` (${packageCount})` : ""}
+                  </button>
+                ) : null}
+                {onLots ? (
+                  <button type="button" className="btn" onClick={() => onLots(row)}>
+                    {t("lots.manage")}
+                  </button>
                 ) : null}
                 {onEdit && onDelete ? (
                   <RowActions
@@ -159,12 +168,12 @@ export function IngredientRows({
                     onDelete={() => onDelete(row)}
                   />
                 ) : null}
-              </Group>
-            </Table.Td>
-          </Table.Tr>
+              </div>
+            </td>
+          </tr>
         );
       })}
-    </Table.Tbody>
+    </tbody>
   );
 }
 
@@ -188,12 +197,13 @@ export function IngredientsPage({ view, onViewChange }: IngredientsPageProps) {
   const query = useIngredients(params);
   // The picker needs the names; the list only carries category ids.
   const categories = useCategories({ active: true });
+  const brands = useBrands({ active: true });
   const remove = useDeleteIngredient();
 
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<Ingredient | undefined>(undefined);
+  const form = useDialog<Ingredient>();
   const [deleting, setDeleting] = useState<Ingredient | undefined>(undefined);
-  const [packagesFor, setPackagesFor] = useState<Ingredient | undefined>(undefined);
+  const packages = useDialog<Ingredient>();
+  const lots = useDialog<Ingredient>();
 
   const rows = query.data?.rows ?? [];
   const totalPages = query.data?.meta.pages ?? 1;
@@ -203,10 +213,14 @@ export function IngredientsPage({ view, onViewChange }: IngredientsPageProps) {
     (categories.data?.rows ?? []).map((row) => [String(row.id), row.name]),
   );
 
+  const brandName = new Map((brands.data?.rows ?? []).map((row) => [String(row.id), row.name]));
+
   const filtered = view.search !== "" || view.category !== "" || view.status !== "";
 
+  const sort = (ordering: string) => onViewChange({ ordering, page: 1 });
+
   return (
-    <Stack gap="lg">
+    <div className="content-stack">
       <PageHeader
         title={t("nav.ingredients")}
         eyebrow={t("nav.section.catalog")}
@@ -219,57 +233,72 @@ export function IngredientsPage({ view, onViewChange }: IngredientsPageProps) {
         }
         actions={
           can(MANAGE) ? (
-            <Button
-              onClick={() => {
-                setEditing(undefined);
-                setFormOpen(true);
-              }}
-            >
+            <button type="button" className="btn primary" onClick={() => form.show()}>
               {t("catalog.ingredient.new")}
-            </Button>
+            </button>
           ) : null
         }
       />
 
-      <Group align="flex-end" gap="var(--space-4)" wrap="wrap">
+      <div className="filters">
         <SearchInput
           value={view.search}
           placeholder={t("filter.searchPlaceholder")}
           onChange={(search) => onViewChange({ search, page: 1 })}
         />
-        <Select
+        <SelectField
           label={t("filter.category")}
-          data={[
-            { value: "", label: t("filter.all") },
-            ...(categories.data?.rows ?? []).map((row) => ({
-              value: String(row.id),
-              label: row.name,
-            })),
-          ]}
           value={view.category}
-          allowDeselect={false}
-          onChange={(value) => onViewChange({ category: value ?? "", page: 1 })}
-        />
-        <Select
+          onChange={(event) => onViewChange({ category: event.currentTarget.value, page: 1 })}
+        >
+          <option value="">{t("filter.all")}</option>
+          {(categories.data?.rows ?? []).map((row) => (
+            <option key={row.id} value={String(row.id)}>
+              {row.name}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
           label={t("filter.status")}
-          data={[
-            { value: "", label: t("filter.all") },
-            { value: "active", label: t("filter.active") },
-            { value: "inactive", label: t("filter.inactive") },
-          ]}
           value={view.status}
-          allowDeselect={false}
-          onChange={(value) => onViewChange({ status: value ?? "", page: 1 })}
-        />
+          onChange={(event) => onViewChange({ status: event.currentTarget.value, page: 1 })}
+        >
+          <option value="">{t("filter.all")}</option>
+          <option value="active">{t("filter.active")}</option>
+          <option value="inactive">{t("filter.inactive")}</option>
+        </SelectField>
+        <div className="field sort-field">
+          <label htmlFor="ingredient-sort">{t("filter.sort")}</label>
+          <select
+            id="ingredient-sort"
+            value={view.ordering}
+            onChange={(event) => sort(event.currentTarget.value)}
+          >
+            <option value="">{t("filter.sortDefault")}</option>
+            {COLUMNS.flatMap((column) =>
+              "field" in column
+                ? [
+                    <option key={column.field} value={column.field}>
+                      {t("filter.sortAsc", { column: t(column.key) })}
+                    </option>,
+                    <option key={`-${column.field}`} value={`-${column.field}`}>
+                      {t("filter.sortDesc", { column: t(column.key) })}
+                    </option>,
+                  ]
+                : [],
+            )}
+          </select>
+        </div>
         {filtered ? (
-          <Button
-            variant="subtle"
+          <button
+            type="button"
+            className="btn ghost"
             onClick={() => onViewChange({ search: "", category: "", status: "", page: 1 })}
           >
             {t("filter.clear")}
-          </Button>
+          </button>
         ) : null}
-      </Group>
+      </div>
 
       {query.isLoading ? <TableSkeleton /> : null}
 
@@ -283,94 +312,75 @@ export function IngredientsPage({ view, onViewChange }: IngredientsPageProps) {
 
       {query.isSuccess && rows.length > 0 ? (
         <>
-          <Table.ScrollContainer minWidth={900}>
-            <Table highlightOnHover striped="even" stickyHeader>
-              <Table.Thead>
-                <Table.Tr>
-                  <SortableHeader
-                    field="name_es"
-                    label={t("catalog.col.name")}
-                    ordering={view.ordering}
-                    onChange={(ordering) => onViewChange({ ordering, page: 1 })}
-                  />
-                  <Table.Th>{t("catalog.col.category")}</Table.Th>
-                  <SortableHeader
-                    field="base_unit"
-                    label={t("catalog.col.baseUnit")}
-                    ordering={view.ordering}
-                    onChange={(ordering) => onViewChange({ ordering, page: 1 })}
-                  />
-                  <SortableHeader
-                    field="par_qty_base"
-                    label={t("catalog.col.par")}
-                    align="right"
-                    ordering={view.ordering}
-                    onChange={(ordering) => onViewChange({ ordering, page: 1 })}
-                  />
-                  <SortableHeader
-                    field="min_on_hand_base"
-                    label={t("catalog.col.min")}
-                    align="right"
-                    ordering={view.ordering}
-                    onChange={(ordering) => onViewChange({ ordering, page: 1 })}
-                  />
-                  <SortableHeader
-                    field="current_unit_cost"
-                    label={t("catalog.col.unitCost")}
-                    align="right"
-                    ordering={view.ordering}
-                    onChange={(ordering) => onViewChange({ ordering, page: 1 })}
-                  />
-                  <Table.Th>{t("catalog.col.status")}</Table.Th>
-                  <Table.Th ta="right">{t("catalog.col.packages")}</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
+          <div className="tbl-wrap">
+            <table className="tbl">
+              <thead>
+                <tr>
+                  {COLUMNS.map((column) =>
+                    "field" in column ? (
+                      <SortableHeader
+                        key={column.key}
+                        field={column.field}
+                        label={t(column.key)}
+                        align={"align" in column ? column.align : "left"}
+                        ordering={view.ordering}
+                        onChange={sort}
+                      />
+                    ) : (
+                      <th key={column.key}>{t(column.key)}</th>
+                    ),
+                  )}
+                  <th className="r">{t("catalog.col.packages")}</th>
+                </tr>
+              </thead>
 
               <IngredientRows
                 rows={rows}
                 categoryName={categoryName}
-                onPackages={(row) => setPackagesFor(row)}
-                onEdit={(row) => {
-                  setEditing(row);
-                  setFormOpen(true);
-                }}
+                brandName={brandName}
+                onPackages={packages.show}
+                onLots={can(VIEW_STOCK) ? lots.show : undefined}
+                onEdit={form.show}
                 onDelete={(row) => setDeleting(row)}
               />
-            </Table>
-          </Table.ScrollContainer>
+            </table>
+          </div>
 
-          {totalPages > 1 ? (
-            <Group justify="center" mt="sm">
-              <Pagination
-                total={totalPages}
-                value={view.page}
-                onChange={(page) => onViewChange({ page })}
-                withEdges
-                aria-label={t("catalog.pagination")}
-              />
-            </Group>
-          ) : null}
+          <Pager
+            page={view.page}
+            pages={totalPages}
+            label={t("catalog.pagination")}
+            onChange={(page) => onViewChange({ page })}
+          />
         </>
       ) : null}
 
-      {/* Mounted only while open, so the form seeds itself from the row it
-          was opened on and leaves no draft behind when it closes. */}
-      {formOpen ? (
+      {form.round > 0 ? (
         <IngredientForm
-          opened
-          ingredient={editing}
-          onClose={() => {
-            setFormOpen(false);
-            setEditing(undefined);
-          }}
+          key={`form-${form.round}`}
+          opened={form.open}
+          ingredient={form.value}
+          onClose={form.hide}
         />
       ) : null}
 
-      <PackagesModal
-        opened={packagesFor !== undefined}
-        ingredient={packagesFor}
-        onClose={() => setPackagesFor(undefined)}
-      />
+      {packages.round > 0 ? (
+        <PackagesModal
+          key={`packages-${packages.round}`}
+          opened={packages.open}
+          ingredient={packages.value}
+          onClose={packages.hide}
+        />
+      ) : null}
+
+      {lots.round > 0 && lots.value ? (
+        <LotsModal
+          key={`lots-${lots.round}`}
+          opened={lots.open}
+          ingredient={lots.value}
+          onClose={lots.hide}
+        />
+      ) : null}
 
       <ConfirmDelete
         opened={deleting !== undefined}
@@ -385,6 +395,6 @@ export function IngredientsPage({ view, onViewChange }: IngredientsPageProps) {
           remove.reset();
         }}
       />
-    </Stack>
+    </div>
   );
 }

@@ -8,6 +8,7 @@
  */
 
 import {
+  keepPreviousData,
   useMutation,
   useQuery,
   useQueryClient,
@@ -39,6 +40,9 @@ export type MePatch = components["schemas"]["PatchedMeRequest"];
 export type Ingredient = components["schemas"]["Ingredient"];
 export type Category = components["schemas"]["Category"];
 export type PurchasePackage = components["schemas"]["PurchasePackage"];
+export type Brand = components["schemas"]["Brand"];
+export type StockLot = components["schemas"]["StockLot"];
+export type LotListParams = NonNullable<operations["stock_lots_list"]["parameters"]["query"]>;
 export type BaseUnit = components["schemas"]["BaseUnitEnum"];
 
 /** Query parameters, also from the contract. */
@@ -46,6 +50,7 @@ export type IngredientListParams = NonNullable<
   operations["ingredients_list"]["parameters"]["query"]
 >;
 export type CategoryListParams = NonNullable<operations["categories_list"]["parameters"]["query"]>;
+export type BrandListParams = NonNullable<operations["brands_list"]["parameters"]["query"]>;
 export type PackageListParams = NonNullable<
   operations["purchase_packages_list"]["parameters"]["query"]
 >;
@@ -57,8 +62,10 @@ export interface Page<T> {
 
 export const queryKeys = {
   me: () => ["me"] as const,
+  lots: (params?: LotListParams) => ["stock-lots", params ?? {}] as const,
   ingredients: (params?: IngredientListParams) => ["ingredients", params ?? {}] as const,
   ingredient: (id: number) => ["ingredients", id] as const,
+  brands: (params?: BrandListParams) => ["brands", params ?? {}] as const,
   categories: (params?: CategoryListParams) => ["categories", params ?? {}] as const,
   packages: (params?: PackageListParams) => ["purchase-packages", params ?? {}] as const,
 } as const;
@@ -82,6 +89,8 @@ export function useIngredients(
 ): UseQueryResult<Page<Ingredient>, ApiError> {
   return useQuery({
     queryKey: queryKeys.ingredients(params),
+    // A new filter keeps the old rows on screen until the new ones arrive.
+    placeholderData: keepPreviousData,
     queryFn: () =>
       resolvePage<Ingredient>(
         client.GET("/api/v1/ingredients/", { params: { query: params ?? {} } }),
@@ -102,11 +111,22 @@ export function useCategories(
 ): UseQueryResult<Page<Category>, ApiError> {
   return useQuery({
     queryKey: queryKeys.categories(params),
+    placeholderData: keepPreviousData,
     queryFn: () =>
       resolvePage<Category>(client.GET("/api/v1/categories/", { params: { query: params ?? {} } })),
     // Categories are a short, slow-moving list that every ingredient form
     // needs for its picker. Keeping it fresh for a minute stops a modal from
     // refetching it on every open.
+    staleTime: 60_000,
+  });
+}
+
+export function useBrands(params?: BrandListParams): UseQueryResult<Page<Brand>, ApiError> {
+  return useQuery({
+    queryKey: queryKeys.brands(params),
+    placeholderData: keepPreviousData,
+    queryFn: () =>
+      resolvePage<Brand>(client.GET("/api/v1/brands/", { params: { query: params ?? {} } })),
     staleTime: 60_000,
   });
 }
@@ -161,5 +181,21 @@ export function useUpdateMe(): UseMutationResult<Me, ApiError, MePatch> {
     // invalidating: the response IS the new state, so a refetch would be a
     // second round trip to learn what we were just told.
     onSuccess: (updated) => queryClient.setQueryData(queryKeys.me(), updated),
+  });
+}
+
+/** Bell and lot list: looked at again on its own, since expiry moves with the day. */
+const LOTS_REFRESH_MS = 15 * 60_000;
+
+export function useStockLots(
+  params: LotListParams,
+  enabled = true,
+): UseQueryResult<Page<StockLot>, ApiError> {
+  return useQuery({
+    queryKey: queryKeys.lots(params),
+    queryFn: () =>
+      resolvePage<StockLot>(client.GET("/api/v1/stock-lots/", { params: { query: params } })),
+    enabled,
+    refetchInterval: LOTS_REFRESH_MS,
   });
 }

@@ -37,6 +37,7 @@ MATRIX: Final[dict[str, tuple[str, ...]]] = {
     "catalog": (
         "view_catalog",
         "manage_categories",
+        "manage_brands",
         "manage_products",
         "manage_units",
         "manage_translations",
@@ -118,6 +119,7 @@ ROLE_PRESETS: Final[dict[str, tuple[str, ...]]] = {
     "Gerente de Inventario": _perms(
         "catalog.view_catalog",
         "catalog.manage_categories",
+        "catalog.manage_brands",
         "catalog.manage_products",
         "catalog.manage_units",
         "inventory.view_stock",

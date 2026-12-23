@@ -9,8 +9,6 @@
  * `aria-sort` is what makes the state audible rather than only visible.
  */
 
-import { Table, UnstyledButton } from "@mantine/core";
-
 import { useT } from "@/i18n/context";
 
 export interface SortableHeaderProps {
@@ -35,19 +33,19 @@ export function SortableHeader({
   const active = ordering === field || descending;
 
   return (
-    <Table.Th ta={align} aria-sort={active ? (descending ? "descending" : "ascending") : "none"}>
-      <UnstyledButton
+    <th
+      className={align === "right" ? "r" : undefined}
+      aria-sort={active ? (descending ? "descending" : "ascending") : "none"}
+    >
+      <button
+        type="button"
+        className="th-sort"
         aria-label={t("filter.sortBy", { column: label })}
         onClick={() => onChange(active && !descending ? `-${field}` : field)}
-        style={{
-          font: "inherit",
-          color: active ? "var(--action)" : "inherit",
-          minHeight: "var(--touch-min)",
-        }}
       >
         {label}
         <span aria-hidden="true">{active ? (descending ? " ↓" : " ↑") : ""}</span>
-      </UnstyledButton>
-    </Table.Th>
+      </button>
+    </th>
   );
 }

@@ -84,6 +84,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.catalog",
+    "apps.inventory",
 ]
 
 MIDDLEWARE = [
@@ -315,6 +316,8 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
+    # Two fields take the same entry units; name the shared enum once.
+    "ENUM_NAME_OVERRIDES": {"UnitEnum": "apps.core.units.ENTRY_UNIT_CHOICES"},
     "TITLE": "La Fragua Pizza Admin API",
     "DESCRIPTION": "Inventory, recipes, production and sales for a single pizzeria.",
     "VERSION": "0.1.0",

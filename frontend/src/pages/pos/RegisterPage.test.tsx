@@ -7,7 +7,7 @@
  * that charging never claims a sale was saved while there is no backend.
  */
 
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
@@ -78,6 +78,8 @@ describe("the register", () => {
     renderWithProviders(<RegisterPage />);
     await addProduct("Margherita");
 
+    // The options dialog has its own "one less"; let it finish leaving.
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await userEvent.click(screen.getByRole("button", { name: "Quitar uno de Margherita" }));
 
     expect(

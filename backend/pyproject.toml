@@ -82,7 +82,7 @@ exclude = ['migrations/', 'config/settings/']
 django_settings_module = "config.settings.test"
 
 [[tool.mypy.overrides]]
-module = ["procrastinate.*", "modeltranslation.*", "unfold.*", "environ.*", "allauth.*"]
+module = ["procrastinate.*", "modeltranslation.*", "unfold.*", "environ.*", "allauth.*", "django_filters.*"]
 ignore_missing_imports = true
 
 # Admin modules subclass unstubbed third-party generics (ModelAdmin,

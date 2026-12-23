@@ -10,9 +10,8 @@
  * (ADR-0007).
  */
 
-import { ActionIcon, Group, Tooltip } from "@mantine/core";
-
 import { useAuth } from "@/auth/context";
+import { Icon } from "@/components/icons/Icon";
 import { useT } from "@/i18n/context";
 
 export interface RowActionsProps {
@@ -31,30 +30,25 @@ export function RowActions({ permission, name, onEdit, onDelete }: RowActionsPro
   if (!can(permission)) return null;
 
   return (
-    <Group gap={4} justify="flex-end" wrap="nowrap">
-      <Tooltip label={t("action.edit")} withArrow>
-        <ActionIcon
-          variant="subtle"
-          aria-label={`${t("action.edit")}: ${name}`}
-          onClick={onEdit}
-          style={{ minHeight: "var(--touch-min)", minWidth: "var(--touch-min)" }}
-        >
-          {/* A glyph, not an icon package: two buttons do not justify a
-              dependency, and both carry a real accessible name. */}
-          <span aria-hidden="true">✎</span>
-        </ActionIcon>
-      </Tooltip>
-      <Tooltip label={t("action.delete")} withArrow>
-        <ActionIcon
-          variant="subtle"
-          color="chili"
-          aria-label={`${t("action.delete")}: ${name}`}
-          onClick={onDelete}
-          style={{ minHeight: "var(--touch-min)", minWidth: "var(--touch-min)" }}
-        >
-          <span aria-hidden="true">🗑</span>
-        </ActionIcon>
-      </Tooltip>
-    </Group>
+    <div className="acts">
+      <button
+        type="button"
+        className="iconbtn"
+        aria-label={`${t("action.edit")}: ${name}`}
+        title={t("action.edit")}
+        onClick={onEdit}
+      >
+        <Icon name="edit" />
+      </button>
+      <button
+        type="button"
+        className="iconbtn danger"
+        aria-label={`${t("action.delete")}: ${name}`}
+        title={t("action.delete")}
+        onClick={onDelete}
+      >
+        <Icon name="trash" />
+      </button>
+    </div>
   );
 }

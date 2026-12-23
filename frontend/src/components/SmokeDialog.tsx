@@ -9,7 +9,7 @@
  * Styling is the template's `.scrim` and `.dialog` classes (styles/components.css).
  */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { useT } from "@/i18n/context";
 
@@ -41,9 +41,12 @@ export function SmokeDialog({
   dismissOnBackdrop = true,
 }: SmokeDialogProps) {
   const t = useT();
+  const titleId = useId();
   const [phase, setPhase] = useState<Phase>(open ? "opening" : "closed");
   const scrim = useRef<HTMLDivElement>(null);
-  const returnTo = useRef<HTMLElement | null>(null);
+  // A dialog mounted already open still remembers what opened it.
+  const [opener] = useState(() => (open ? document.activeElement : null));
+  const returnTo = useRef<HTMLElement | null>(opener instanceof HTMLElement ? opener : null);
 
   // The phase follows `open` during render (React's pattern for state derived
   // from a prop), so no effect has to set state.
@@ -72,7 +75,9 @@ export function SmokeDialog({
   useEffect(() => {
     if (!open) return;
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      // Dialogs stack: only the one on top answers.
+      const scrims = document.querySelectorAll(".scrim:not(.is-closing)");
+      if (event.key === "Escape" && scrims[scrims.length - 1] === scrim.current) {
         event.stopPropagation();
         onClose();
       }
@@ -97,8 +102,12 @@ export function SmokeDialog({
   function finish() {
     if (phase === "opening") setPhase("open");
     if (phase === "closing") {
+      // Another dialog may have opened meanwhile and taken focus: leave it there.
+      const active = document.activeElement;
+      if (!active || active === document.body || scrim.current?.contains(active)) {
+        returnTo.current?.focus();
+      }
       setPhase("closed");
-      returnTo.current?.focus();
     }
   }
 
@@ -118,21 +127,22 @@ export function SmokeDialog({
       ref={scrim}
       className={`scrim ${state}`.trim()}
       data-reduced={reduce ? "true" : undefined}
+      // A leaving dialog takes no more clicks: "Save" cannot be pressed twice.
+      inert={phase === "closing"}
       onClick={(event) => {
         if (dismissOnBackdrop && event.target === event.currentTarget) onClose();
       }}
       onAnimationEnd={onAnimationEnd}
     >
       <div
-        className="dialog"
+        className={wide ? "dialog wide" : "dialog"}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="smoke-dialog-title"
-        style={wide ? { width: "min(40rem, 100%)" } : undefined}
+        aria-labelledby={titleId}
       >
         <header>
           <div>
-            <h2 id="smoke-dialog-title">{title}</h2>
+            <h2 id={titleId}>{title}</h2>
             {subtitle ? <p>{subtitle}</p> : null}
           </div>
           <button
