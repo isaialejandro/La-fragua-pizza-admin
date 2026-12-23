@@ -104,9 +104,11 @@ check: lint types security test ## Everything CI runs
 # 0004_unit_cost_precision likewise: it widens one numeric column (14,4 to
 # 16,6), which loses no value but rewrites the table under a brief lock.
 # 0005 adds the unique name-per-brand index to the same few dozen rows.
+# inventory 0004_drop_lot_active drops a column the ledger replaced; nothing is
+# deployed yet, so no older code can still be reading it.
 	$(RUN) python manage.py lintmigrations --include-apps core accounts catalog inventory \
 		--ignore-name 0003_user_username 0004_unit_cost_precision \
-		0005_ingredient_catalog_ingredient_unique_name_per_brand
+		0005_ingredient_catalog_ingredient_unique_name_per_brand 0004_drop_lot_active
 	@echo ""
 	@echo "All gates passed."
 

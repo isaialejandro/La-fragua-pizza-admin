@@ -75,9 +75,9 @@ class TestSeedRoles:
     def test_reports_permissions_whose_slice_has_not_shipped(self) -> None:
         output = _run()
 
-        # inventory arrives in Slice 1.
+        # Receipt scanning arrives in Slice 6.
         assert "do not exist yet" in output
-        assert "inventory.adjust_stock" in output
+        assert "inventory.submit_receipt_scan" in output
 
     def test_is_idempotent(self) -> None:
         _run()

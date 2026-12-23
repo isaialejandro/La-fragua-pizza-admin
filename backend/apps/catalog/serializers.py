@@ -149,6 +149,9 @@ class PurchasePackageWriteSerializer(PurchasePackageSerializer):
                 )
             except UnitConversionError as exc:
                 raise serializers.ValidationError({"unit": str(exc)}) from exc
+            # Set here, so the model's MinValueValidator never sees it.
+            if not Decimal(0) < attrs["qty_in_base"] <= _MAX_QTY:
+                raise serializers.ValidationError({"qty": _("This quantity is out of range.")})
 
         return attrs
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import uuid
 from collections.abc import Callable
 from decimal import Decimal
 from typing import Any
@@ -45,7 +46,12 @@ def carton(milk: Ingredient) -> PurchasePackage:
 
 
 def add(api: APIClient, ingredient: Ingredient, **fields: Any) -> tuple[int, dict[str, Any]]:
-    response = api.post(LOTS, {"ingredient": ingredient.pk, **fields}, format="json")
+    response = api.post(
+        LOTS,
+        {"ingredient": ingredient.pk, **fields},
+        format="json",
+        HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4()),
+    )
     return response.status_code, response.json()
 
 
@@ -70,14 +76,8 @@ def test_the_expiry_date_is_mandatory(buyer: APIClient, milk: Ingredient) -> Non
 def test_expiring_lists_the_coming_week_and_the_already_expired(
     buyer: APIClient, milk: Ingredient
 ) -> None:
-    for offset, active in ((-1, True), (7, True), (8, True), (2, False)):
-        StockLot.objects.create(
-            ingredient=milk,
-            qty_base=Decimal(1),
-            received_on=day(-30),
-            expires_on=day(offset),
-            active=active,
-        )
+    for offset in (-1, 7, 8):
+        add(buyer, milk, qty="1", unit="l", received_on=day(-30), expires_on=day(offset))
 
     data = buyer.get(LOTS, {"expiring": "true"}).json()["data"]
 
@@ -114,17 +114,18 @@ def test_a_package_must_belong_to_the_ingredient_and_be_counted(
     assert "package_count" in uncounted["error"]["details"]
 
 
-def test_a_lot_can_be_retired_but_its_quantity_cannot_be_rewritten(
+def test_a_lots_dates_can_be_corrected_but_its_quantity_cannot_be_rewritten(
     buyer: APIClient, milk: Ingredient
 ) -> None:
     _, body = add(buyer, milk, qty="1", unit="l", expires_on=day(5))
     url = f"{LOTS}{body['data']['id']}/"
 
-    response = buyer.patch(url, {"active": False, "qty_base": "5"}, format="json")
+    response = buyer.patch(url, {"expires_on": day(9), "qty_base": "5"}, format="json")
 
     assert response.status_code == 200
     lot = StockLot.objects.get()
-    assert (lot.active, lot.qty_base) == (False, Decimal("1000"))
+    assert (str(lot.expires_on), lot.qty_base) == (day(9), Decimal("1000"))
+    assert response.json()["data"]["remaining"] == "1000.000"
     assert str(lot).startswith("Leche")
 
 

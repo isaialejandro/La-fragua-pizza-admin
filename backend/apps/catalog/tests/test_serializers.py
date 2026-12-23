@@ -6,10 +6,8 @@ Two reasons this file exists alongside the API tests:
    validation fires first -- a missing `ingredient` is a required-field error
    long before the conversion code sees it. Calling the serializer with partial
    data is the only way to exercise them.
-2. The base-unit immutability guard depends on a `stock_movements` relation
-   that arrives in Slice 1. Stubbing it here proves the guard will fire when
-   the ledger lands, instead of leaving the most important branch in the module
-   dead until then.
+2. The base-unit immutability guard depends on the ledger. It is exercised here
+   with a real movement and no packages, so the ledger alone must trip it.
 """
 
 from __future__ import annotations
@@ -19,27 +17,25 @@ from typing import Any
 
 import pytest
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.catalog.models import Ingredient, PurchasePackage
 from apps.catalog.serializers import IngredientSerializer, PurchasePackageWriteSerializer
+from apps.inventory.models import StockMovement
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
 
-class _FakeMovements:
-    """Stands in for the Slice 1 reverse relation."""
-
-    def __init__(self, *, any_rows: bool) -> None:
-        self._any_rows = any_rows
-
-    def exists(self) -> bool:
-        return self._any_rows
-
-
 def _with_movements(ingredient: Ingredient, *, any_rows: bool) -> Ingredient:
-    """Attach a stub ledger relation to an ingredient instance."""
-    ingredient.stock_movements = _FakeMovements(any_rows=any_rows)  # type: ignore[attr-defined]
+    """Put a movement in the ledger for this ingredient, or leave it empty."""
+    if any_rows:
+        StockMovement.objects.create(
+            ingredient=ingredient,
+            delta_base=Decimal(1),
+            movement_type=StockMovement.Type.CORRECTION,
+            occurred_at=timezone.now(),
+        )
     return ingredient
 
 

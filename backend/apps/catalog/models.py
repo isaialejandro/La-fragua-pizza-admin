@@ -304,8 +304,8 @@ class Ingredient(SpanishNameMixin, models.Model):
         return self.has_quantities_in_base_unit()
 
     def has_quantities_in_base_unit(self) -> bool:
-        """Packages and lots today; stock movements once Slice 1 adds them."""
-        for relation in ("stock_movements", "lots"):
+        """Anything counted in the base unit: stock, receipt or count lines, or packages."""
+        for relation in ("stock_movements", "lots", "receipt_lines", "count_lines"):
             rows = getattr(self, relation, None)
             if rows is not None and rows.exists():
                 return True

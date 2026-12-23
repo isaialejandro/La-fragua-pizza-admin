@@ -33,9 +33,24 @@ from apps.core.units import UnitConversionError
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["exception_handler"]
+__all__ = ["Conflict", "KeyReused", "exception_handler"]
+
+
+class Conflict(drf_exceptions.APIException):
+    """The request is well formed but the current state does not allow it."""
+
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "conflict"
+
+
+class KeyReused(Conflict):
+    """An Idempotency-Key sent again with a different request."""
+
 
 _CODE_BY_EXCEPTION: dict[type[Exception], str] = {
+    # Subclass first: the lookup takes the first match.
+    KeyReused: ErrorCode.IDEMPOTENCY_KEY_REUSED,
+    Conflict: ErrorCode.CONFLICT,
     drf_exceptions.ValidationError: ErrorCode.VALIDATION_FAILED,
     drf_exceptions.NotFound: ErrorCode.NOT_FOUND,
     drf_exceptions.PermissionDenied: ErrorCode.PERMISSION_DENIED,

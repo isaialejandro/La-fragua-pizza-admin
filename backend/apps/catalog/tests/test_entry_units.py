@@ -90,3 +90,21 @@ def test_a_quantity_too_large_once_converted_is_refused_not_crashed(
 
     assert status == 400
     assert "par_qty_base" in body["error"]["details"]
+
+
+@pytest.mark.parametrize(
+    ("qty", "unit"),
+    [("-1", "kg"), ("0", "kg"), ("0.0001", "g"), ("9999999999", "kg")],
+    ids=["negative", "zero", "rounds-to-zero", "overflows-column"],
+)
+def test_a_package_size_out_of_range_is_refused_on_qty(
+    manager: APIClient, flour: Ingredient, qty: str, unit: str
+) -> None:
+    response = manager.post(
+        "/api/v1/purchase-packages/",
+        {"ingredient": flour.pk, "label": "Costal", "qty": qty, "unit": unit},
+        format="json",
+    )
+
+    assert response.status_code == 400, response.json()
+    assert "qty" in response.json()["error"]["details"]
