@@ -118,7 +118,9 @@ export function GroupsPage({
                     </td>
                     <td data-label={t("catalog.col.status")}>
                       <StatusBadge tone={row.active === false ? "neutral" : "ok"}>
-                        {row.active === false ? t("filter.inactive") : t("filter.active")}
+                        {row.active === false
+                          ? t("catalog.group.inactive")
+                          : t("catalog.group.active")}
                       </StatusBadge>
                     </td>
                     <td className="noLabel">

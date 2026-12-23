@@ -194,10 +194,9 @@ without it a report is "it broke".
 | Component | Notes |
 |---|---|
 | `PageHeader` | Eyebrow, `h1`, caption, actions, preview badge. Renders a `div`, not a `<header>`: the site banner is the only banner landmark. Does **not** draw breadcrumbs — the shell does |
-| `SectionCard` | A titled panel. `order` sets the heading level so a page keeps one `h1`; `flush` removes padding for a table |
-| `StatTile` | A figure with a label and an optional trend. The trend is an arrow **and** a signed number, never a colour alone; `upIsBad` flips the tone for a figure where rising is worse |
 | `StatusBadge` | A state as a fill plus a dot, `Tone = "ok" \| "warn" \| "err" \| "neutral"` |
 | `PreviewBadge` | Marks a screen that runs on example data |
+| `DateField` | Calendar-only date field: shows "24 dic 2026", holds the ISO date. Use it for every date |
 | `Icon` | 26 hand-drawn icons on a 24 grid, in `src/components/icons/Icon.tsx`. `aria-hidden` unless given a `title`. No icon dependency: 26 paths cost less than a package |
 
 ## Charts

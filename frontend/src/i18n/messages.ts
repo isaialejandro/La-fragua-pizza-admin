@@ -10,6 +10,8 @@
  * carries `name_es` and `name_en` as real columns. This file is the chrome.
  */
 
+import { inventoryEn, inventoryEs } from "./inventory";
+
 export const LOCALES = ["es", "en"] as const;
 
 export type Locale = (typeof LOCALES)[number];
@@ -19,6 +21,7 @@ export function isLocale(value: unknown): value is Locale {
 }
 
 const es = {
+  ...inventoryEs,
   "app.name": "La Fragua Pizza Mx",
   "app.subtitle": "Administración",
   "app.skipToContent": "Saltar al contenido",
@@ -64,10 +67,7 @@ const es = {
   "lots.expiresToday": "Caduca hoy",
   "lots.expiresIn": "Caduca en {days} día(s)",
   "lots.usedUp": "Agotado",
-  "lots.markUsed": "Marcar agotado",
-  "lots.restore": "Reactivar",
 
-  "stat.vsPrevious": "vs. periodo anterior",
   "stat.vsYesterday": "vs. ayer",
 
   "dashboard.caption": "Lo que lleva el turno de hoy.",
@@ -178,6 +178,23 @@ const es = {
   "catalog.brands.empty.hint": "Registra la primera para saber de quién es cada ingrediente.",
   "catalog.brands.pagination": "Paginación de marcas",
   "validate.required": "Este campo es obligatorio.",
+  "validate.date": "Escribe una fecha válida.",
+  "validate.dateOrder": "La fecha de inicio no puede ser posterior a la de fin.",
+  "date.open": "Abrir calendario",
+  "date.prev": "Mes anterior",
+  "date.next": "Mes siguiente",
+  "date.today": "Hoy",
+  "date.clear": "Quitar",
+  "date.placeholder": "Elegir fecha",
+  "reports.period": "Periodo: {from} – {to}",
+  "reports.periodTitle": "Periodo del reporte",
+  "reports.from": "Desde",
+  "reports.to": "Hasta",
+  "reports.apply": "Aplicar periodo",
+  "reports.periodTakings": "Venta del periodo",
+  "reports.fullWeek": "Semana completa",
+  "reports.noDays.title": "Sin ventas en este periodo",
+  "reports.noDays.hint": "Elige otras fechas.",
   "validate.decimal": "Escribe un número positivo con hasta {places} decimales.",
   "validate.slug": "Usa solo letras, números y guiones.",
   "pager.previous": "Anterior",
@@ -195,6 +212,7 @@ const es = {
   "reports.asTable": "Ver como tabla",
   "reports.day": "Día",
   "pos.pay.app": "App de pagos",
+  "pos.pay.transfer": "Transferencia",
   "validate.range": "El valor está fuera del rango permitido.",
   "validate.integer": "Escribe un número entero.",
   "kitchen.settings": "Ajustes de cocina",
@@ -340,6 +358,7 @@ const es = {
   "filter.searchPlaceholder": "Nombre del ingrediente…",
   "filter.category": "Categoría",
   "filter.all": "Todas",
+  "filter.allStatus": "Todos",
   "filter.status": "Estado",
   "filter.active": "Activos",
   "filter.inactive": "Inactivos",
@@ -362,7 +381,6 @@ const es = {
   "catalog.col.unitCost": "Costo / unidad",
   "catalog.col.status": "Estado",
   "catalog.col.actions": "Acciones",
-  "catalog.col.packages": "Presentaciones",
 
   "catalog.ingredient.new": "Nuevo ingrediente",
   "catalog.ingredient.edit": "Editar ingrediente",
@@ -379,6 +397,9 @@ const es = {
   "catalog.ingredient.tracked": "Lleva inventario",
   "catalog.ingredient.produced": "Se produce en casa",
   "catalog.ingredient.active": "Activo",
+  "catalog.ingredient.inactive": "Inactivo",
+  "catalog.group.active": "Activa",
+  "catalog.group.inactive": "Inactiva",
 
   "nav.categories": "Categorías",
   "catalog.categories.title": "Categorías",
@@ -427,6 +448,7 @@ const es = {
 } as const;
 
 const en: Record<keyof typeof es, string> = {
+  ...inventoryEn,
   "app.name": "La Fragua Pizza Mx",
   "app.subtitle": "Administration",
   "app.skipToContent": "Skip to content",
@@ -472,10 +494,7 @@ const en: Record<keyof typeof es, string> = {
   "lots.expiresToday": "Expires today",
   "lots.expiresIn": "Expires in {days} day(s)",
   "lots.usedUp": "Used up",
-  "lots.markUsed": "Mark used up",
-  "lots.restore": "Restore",
 
-  "stat.vsPrevious": "vs. previous period",
   "stat.vsYesterday": "vs. yesterday",
 
   "dashboard.caption": "How today is going.",
@@ -586,6 +605,23 @@ const en: Record<keyof typeof es, string> = {
   "catalog.brands.empty.hint": "Record the first one to know whose each ingredient is.",
   "catalog.brands.pagination": "Brand pagination",
   "validate.required": "This field is required.",
+  "validate.date": "Enter a valid date.",
+  "validate.dateOrder": "The start date cannot be after the end date.",
+  "date.open": "Open calendar",
+  "date.prev": "Previous month",
+  "date.next": "Next month",
+  "date.today": "Today",
+  "date.clear": "Clear",
+  "date.placeholder": "Choose a date",
+  "reports.period": "Period: {from} – {to}",
+  "reports.periodTitle": "Report period",
+  "reports.from": "From",
+  "reports.to": "To",
+  "reports.apply": "Apply period",
+  "reports.periodTakings": "Takings in the period",
+  "reports.fullWeek": "Full week",
+  "reports.noDays.title": "No sales in this period",
+  "reports.noDays.hint": "Choose other dates.",
   "validate.decimal": "Enter a positive number with up to {places} decimals.",
   "validate.slug": "Use only letters, numbers and hyphens.",
   "pager.previous": "Previous",
@@ -603,6 +639,7 @@ const en: Record<keyof typeof es, string> = {
   "reports.asTable": "View as table",
   "reports.day": "Day",
   "pos.pay.app": "Payment app",
+  "pos.pay.transfer": "Transfer",
   "validate.range": "The value is outside the allowed range.",
   "validate.integer": "Enter a whole number.",
   "kitchen.settings": "Kitchen settings",
@@ -747,6 +784,7 @@ const en: Record<keyof typeof es, string> = {
   "filter.searchPlaceholder": "Ingredient name…",
   "filter.category": "Category",
   "filter.all": "All",
+  "filter.allStatus": "All",
   "filter.status": "Status",
   "filter.active": "Active",
   "filter.inactive": "Inactive",
@@ -769,7 +807,6 @@ const en: Record<keyof typeof es, string> = {
   "catalog.col.unitCost": "Cost / unit",
   "catalog.col.status": "Status",
   "catalog.col.actions": "Actions",
-  "catalog.col.packages": "Packages",
 
   "catalog.ingredient.new": "New ingredient",
   "catalog.ingredient.edit": "Edit ingredient",
@@ -786,6 +823,9 @@ const en: Record<keyof typeof es, string> = {
   "catalog.ingredient.tracked": "Stock is tracked",
   "catalog.ingredient.produced": "Made in house",
   "catalog.ingredient.active": "Active",
+  "catalog.ingredient.inactive": "Inactive",
+  "catalog.group.active": "Active",
+  "catalog.group.inactive": "Inactive",
 
   "nav.categories": "Categories",
   "catalog.categories.title": "Categories",

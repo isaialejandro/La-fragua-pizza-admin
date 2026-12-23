@@ -33,7 +33,7 @@ import { useT } from "@/i18n/context";
 import { formatDecimalString, formatMoney, formatUnitMoney } from "@/lib/format";
 import { capitalizeFirst } from "@/lib/text";
 import { ENTRY_UNITS, placesOf, shiftDecimal, UNIT_SYMBOL, unitsFor } from "@/lib/units";
-import { decimal, range, required } from "@/lib/validate";
+import { decimal, maxWhole, range, required } from "@/lib/validate";
 import type { components } from "@/api/schema";
 
 type EntryUnit = components["schemas"]["UnitEnum"];
@@ -100,7 +100,7 @@ function PackageForm({
         (pkg ? null : required(draft.qty)) ??
         decimal(draft.qty, PLACES.qty) ??
         range(draft.qty || "1", MIN_QTY, MAX_QTY),
-      last_price: decimal(draft.last_price, PLACES.last_price),
+      last_price: decimal(draft.last_price, PLACES.last_price) ?? maxWhole(draft.last_price, 10),
     },
     mutation.error,
     PLACES,
@@ -147,6 +147,7 @@ function PackageForm({
       pending={mutation.isPending}
       onSubmit={submit}
       onClose={onClose}
+      watch={check.watch}
     >
       <div className="grid-form">
         <TextField
@@ -155,6 +156,7 @@ function PackageForm({
           required
           maxLength={120}
           capitalize
+          name="label"
           value={draft.label}
           error={check.errorFor("label")}
           onChange={(event) => set("label", event.currentTarget.value)}
@@ -163,6 +165,7 @@ function PackageForm({
           label={t("catalog.packages.qty")}
           inputMode="decimal"
           required={!pkg}
+          name="qty"
           value={draft.qty}
           error={check.errorFor("qty", "qty_in_base")}
           onChange={(event) => set("qty", event.currentTarget.value)}
@@ -182,6 +185,7 @@ function PackageForm({
         <TextField
           label={t("catalog.packages.price")}
           inputMode="decimal"
+          name="last_price"
           value={draft.last_price}
           error={check.errorFor("last_price")}
           onChange={(event) => set("last_price", event.currentTarget.value)}

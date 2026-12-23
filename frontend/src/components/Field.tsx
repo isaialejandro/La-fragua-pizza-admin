@@ -27,7 +27,7 @@ interface ControlProps {
   "aria-describedby": string | undefined;
 }
 
-function Frame({
+export function Frame({
   label,
   error,
   hint,

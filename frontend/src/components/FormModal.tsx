@@ -14,9 +14,12 @@ import { useId, type FormEvent, type ReactNode } from "react";
 
 import { ApiError } from "@/api/errors";
 import { SmokeDialog } from "@/components/SmokeDialog";
+import type { useFieldCheck } from "@/components/useFieldCheck";
 import { useT } from "@/i18n/context";
 
 export interface FormModalProps {
+  /** From `useFieldCheck`: judges a field as it is left. */
+  watch?: ReturnType<typeof useFieldCheck>["watch"];
   opened: boolean;
   title: string;
   /** Non-field failure from the server, if the last submit produced one. */
@@ -49,6 +52,7 @@ export function FormModal({
   error,
   pending = false,
   submitLabel,
+  watch,
   children,
   onSubmit,
   onClose,
@@ -71,16 +75,30 @@ export function FormModal({
       dismissOnBackdrop={false}
       footer={
         <>
-          <button type="button" className="btn" data-close onClick={onClose} disabled={pending}>
+          <button
+            type="button"
+            className="btn"
+            data-close
+            // Keeps focus in the field, so no error appears under a moving button.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={onClose}
+            disabled={pending}
+          >
             {t("action.cancel")}
           </button>
-          <button type="submit" form={formId} className="btn primary" disabled={pending}>
+          <button
+            type="submit"
+            form={formId}
+            className="btn primary"
+            onMouseDown={(event) => event.preventDefault()}
+            disabled={pending}
+          >
             {submitLabel ?? t("action.save")}
           </button>
         </>
       }
     >
-      <form id={formId} onSubmit={handleSubmit} noValidate className="content-stack">
+      <form id={formId} onSubmit={handleSubmit} {...watch} noValidate className="content-stack">
         {banner !== null && (
           <div className="alert err" role="alert">
             {banner}

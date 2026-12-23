@@ -105,7 +105,9 @@ export function DashboardPage() {
                     {SALES_BY_HOUR.map((h) => (
                       <tr key={h.hour}>
                         <th scope="row">{h.hour}h</th>
-                        <td className="r num">{formatMoney(h.amount)}</td>
+                        <td data-label={t("dashboard.takings")} className="r num">
+                          {formatMoney(h.amount)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

@@ -161,8 +161,12 @@ data.
 | `/catalog/ingredients` | Ingredients: list, search, filter, sort, and the forms. See below. **Real** |
 | `/catalog/categories` | The groups ingredients belong to. Same controls, fewer columns. **Real** |
 | `/catalog/brands` | Ingredient brands. Same screen as categories. **Real** |
+| `/inventory/stock` | **Existencias** — what is on the shelves against minimum and par, with each ingredient's history. **Real** |
+| `/inventory/receipts` | **Compras y facturas** — supplier bills that bring stock in. **Real** |
+| `/inventory/waste` | **Mermas** — what was thrown away and why. **Real** |
+| `/inventory/counts` | **Conteo físico** — count, submit, approve. **Real** |
 | `/customers` | **Clientes** — who orders, how often, and what they spend. *Preview* |
-| `/reports` | **Reportes** — the week by day, the best sellers, the payment split. *Preview* |
+| `/reports` | **Reportes** — takings by day for a chosen period (**Periodo** button), the best sellers and the payment split for the full week. *Preview* |
 | `/403` | You do not hold the permission |
 | anything else | 404, rendered **inside** the shell, so the navigation is still there to leave with |
 
@@ -200,6 +204,9 @@ out of the address rather than leaving it there set to "all".
 
 **On a phone** each row becomes a card, and a *Sort* list replaces the column
 headings.
+
+**The identifier follows the name** of a category or brand, when you create it
+and when you rename it. Type in the identifier to keep your own.
 
 **Forms check as you save.** A missing or badly written field is marked and
 nothing is sent: names and slugs are required, amounts cannot be negative, and
@@ -246,13 +253,30 @@ The bags you actually receive are *lots*.
 **Lots** on an ingredient's row records each delivery with its own expiry date,
 which is required. A case of 12 cartons of milk today and 3 loose cartons next
 week are two lots of one ingredient: choose the package and how many, or a loose
-quantity and its unit. The quantity of a lot cannot be edited; delete a mistake
-and enter it again. **Mark used up** takes a lot out of stock and out of the
-alerts.
+quantity and its unit. The list shows what is **left** of each lot. A lot cannot
+be edited or deleted: stock changes are kept as history. A mistaken lot is
+reversed from **Existencias → Historial**.
+Retired ingredients and ingredients that do not hold stock take no new lots.
 
 The **bell** shows every lot in stock that expires within 7 days, or already
-has. A lot is a record of what arrived, not a running balance: what is left of it
-is not tracked yet.
+has, while something is left of it.
+
+### Inventory
+
+- **Existencias** marks each ingredient out of stock, below minimum, below par
+  or enough. **Historial** lists every movement; **Revertir** adds the opposite
+  movement and asks why. Nothing is erased.
+- **Compras y facturas**: type the bill as printed. The lines plus tax must add
+  up to the total. Each line of a tracked ingredient needs its expiry date and
+  becomes a lot; what you pay becomes the ingredient's current cost. **Anular**
+  takes the whole bill back, only while none of it has been used.
+- **Mermas** takes from the lot that expires first unless you choose one, and
+  refuses more than is in stock. If the shelf disagrees, count it.
+- **Conteo físico**: one draft at a time. Leave blank what you did not count;
+  zero means there is none. You are compared with the stock at the moment you
+  type each figure. **Enviar** closes the count, and only **Aprobar** moves
+  stock. If an item was corrected after you counted it, count it again. To
+  record a new count that gives the same number, clear the field and save first.
 
 ### One name per brand
 
@@ -278,12 +302,21 @@ never multiply by hand.
 
 ---
 
+### Dates and field errors
+
+A date field opens a calendar; nothing can be typed or pasted into it. With the
+keyboard: Enter opens it, arrows move by day and week, Page Up and Page Down by
+month, Enter picks and Escape closes.
+
+A form checks a field when you change it and leave it, and checks every field
+when you save.
+
 ## 5. What the app does not do yet
 
 The platform was built before the features. As of today:
 
-- **Only the catalogue can be managed.** Ingredients, categories and purchase
-  presentations have their forms, and they talk to the server. Everything else
+- **Only the catalogue and inventory can be managed.** They have their forms,
+  and they talk to the server. Everything else
   is a **preview**: the register, orders, kitchen, tables, customers and
   reports draw invented data, save nothing, and sit on no backend. They are
   there to settle how the app should look and move before that backend is

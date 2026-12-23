@@ -44,6 +44,8 @@ export function AppShell() {
       header={{ height: 64 }}
       navbar={{ width: 260, breakpoint: "lg", collapsed: { mobile: !opened } }}
       padding={0}
+      // Under the dialog scrim (60); Mantine's default of 100 draws the header over it.
+      zIndex={50}
     >
       <a className="skip-link" href="#main">
         {t("app.skipToContent")}

@@ -4,9 +4,7 @@
  * The browser mirrors the server's format rules (ADR-0011), and the server's
  * field errors are shown against the field.
  *
- * The slug is suggested from the name while creating, and left alone once it
- * exists -- it appears in links and reports, so changing it silently because
- * somebody fixed a typo in the name would break them.
+ * The slug follows the name, creating and editing, until it is typed into.
  */
 
 import { useState } from "react";
@@ -61,7 +59,7 @@ export function GroupForm({ opened, kind, row, onCreated, onClose }: GroupFormPr
   // Seeded once, because the parent mounts this component when the dialog
   // opens. No effect, and no stale draft from the row that was open last time.
   const [draft, setDraft] = useState<Draft>(() => toDraft(row));
-  const [slugTouched, setSlugTouched] = useState(Boolean(row));
+  const [slugTouched, setSlugTouched] = useState(false);
 
   const mutation = row ? update : create;
 
@@ -121,6 +119,7 @@ export function GroupForm({ opened, kind, row, onCreated, onClose }: GroupFormPr
       pending={mutation.isPending}
       onSubmit={submit}
       onClose={onClose}
+      watch={check.watch}
     >
       <div className="grid-form">
         <TextField
@@ -128,6 +127,7 @@ export function GroupForm({ opened, kind, row, onCreated, onClose }: GroupFormPr
           required
           maxLength={100}
           capitalize
+          name="name"
           value={draft.name}
           error={check.errorFor("name")}
           onChange={(event) => onNameChange(event.currentTarget.value)}
@@ -137,6 +137,7 @@ export function GroupForm({ opened, kind, row, onCreated, onClose }: GroupFormPr
           hint={t("catalog.categories.slugHint")}
           required
           maxLength={120}
+          name="slug"
           value={draft.slug}
           error={check.errorFor("slug")}
           onChange={(event) => {
@@ -148,13 +149,14 @@ export function GroupForm({ opened, kind, row, onCreated, onClose }: GroupFormPr
           label={t("catalog.categories.sortOrder")}
           inputMode="numeric"
           required
+          name="sort_order"
           value={draft.sort_order}
           error={check.errorFor("sort_order")}
           onChange={(event) => set("sort_order", event.currentTarget.value)}
         />
       </div>
       <CheckField
-        label={t("catalog.ingredient.active")}
+        label={t("catalog.group.active")}
         checked={draft.active}
         onChange={(checked) => set("active", checked)}
       />

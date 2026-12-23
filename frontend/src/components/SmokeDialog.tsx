@@ -150,6 +150,7 @@ export function SmokeDialog({
             className="iconbtn"
             data-close
             aria-label={t("action.close")}
+            onMouseDown={(event) => event.preventDefault()}
             onClick={onClose}
           >
             ×

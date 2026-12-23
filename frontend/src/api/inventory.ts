@@ -1,0 +1,178 @@
+/**
+ * Stock, purchases, waste and counts.
+ *
+ * Every posting sends an Idempotency-Key, and every write refreshes every
+ * inventory list: one movement changes stock, lots, history and costs at once.
+ */
+
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseMutationResult,
+} from "@tanstack/react-query";
+import { useState } from "react";
+
+import { client, resolve, resolvePage } from "./client";
+import type { ApiError } from "./errors";
+import { newIdempotencyKey } from "./mutations";
+import type { components } from "./schema";
+
+type Schemas = components["schemas"];
+export type Stock = Schemas["Stock"];
+export type Movement = Schemas["StockMovement"];
+export type Receipt = Schemas["Receipt"];
+export type ReceiptInput = Schemas["ReceiptRequest"];
+export type Waste = Schemas["Waste"];
+export type WasteInput = Schemas["WasteRequest"];
+export type StockCount = Schemas["StockCount"];
+export type CountLineInput = Schemas["CountLineRequest"];
+
+const PAGE_SIZE = 25;
+// shortcut: one page holds every ingredient of a single pizzeria; page it past 200.
+const ALL = 200;
+
+export function useStock() {
+  return useQuery({
+    queryKey: ["stock"],
+    queryFn: () =>
+      resolvePage<Stock>(client.GET("/api/v1/stock/", { params: { query: { page_size: ALL } } })),
+  });
+}
+
+export function useMovements(ingredient: number) {
+  return useQuery({
+    queryKey: ["movements", ingredient],
+    queryFn: () =>
+      resolvePage<Movement>(
+        client.GET("/api/v1/stock-movements/", {
+          params: { query: { ingredient, page_size: ALL, ordering: "-occurred_at" } },
+        }),
+      ),
+  });
+}
+
+export function useReceipts(page: number) {
+  return useQuery({
+    queryKey: ["receipts", page],
+    placeholderData: keepPreviousData,
+    queryFn: () =>
+      resolvePage<Receipt>(
+        client.GET("/api/v1/receipts/", { params: { query: { page, page_size: PAGE_SIZE } } }),
+      ),
+  });
+}
+
+export function useWaste(page: number) {
+  return useQuery({
+    queryKey: ["waste", page],
+    placeholderData: keepPreviousData,
+    queryFn: () =>
+      resolvePage<Waste>(
+        client.GET("/api/v1/waste/", { params: { query: { page, page_size: PAGE_SIZE } } }),
+      ),
+  });
+}
+
+export function useCounts() {
+  return useQuery({
+    queryKey: ["counts"],
+    queryFn: () => resolvePage<StockCount>(client.GET("/api/v1/stock-counts/")),
+  });
+}
+
+const TOUCHED = ["stock", "movements", "stock-lots", "receipts", "waste", "counts", "ingredients"];
+
+function useWrite<V, R>(run: (input: V) => Promise<R>): UseMutationResult<R, ApiError, V> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    // Also after a refusal: it usually means this screen is out of date.
+    onSettled: () =>
+      Promise.all(TOUCHED.map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
+  });
+}
+
+const header = (key: string) => ({ "Idempotency-Key": key });
+
+/** For a form: one key per opened form, so a retry cannot post twice. */
+export function useCreateReceipt() {
+  const [key] = useState(newIdempotencyKey);
+  return useWrite((body: ReceiptInput) =>
+    resolve(client.POST("/api/v1/receipts/", { params: { header: header(key) }, body })),
+  );
+}
+
+export function useCreateWaste() {
+  const [key] = useState(newIdempotencyKey);
+  return useWrite((body: WasteInput) =>
+    resolve(client.POST("/api/v1/waste/", { params: { header: header(key) }, body })),
+  );
+}
+
+/** For a row action: the caller makes the key when it asks for confirmation. */
+export interface Target {
+  id: number;
+  key: string;
+}
+
+export function useVoidReceipt() {
+  return useWrite(({ id, key, note }: Target & { note: string }) =>
+    resolve(
+      client.POST("/api/v1/receipts/{id}/void/", {
+        params: { path: { id }, header: header(key) },
+        body: { note },
+      }),
+    ),
+  );
+}
+
+export function useReverseMovement() {
+  return useWrite(({ id, key, note }: Target & { note: string }) =>
+    resolve(
+      client.POST("/api/v1/stock-movements/{id}/reverse/", {
+        params: { path: { id }, header: header(key) },
+        body: { note },
+      }),
+    ),
+  );
+}
+
+export function useCreateCount() {
+  return useWrite((body: { name: string; lines: CountLineInput[] }) =>
+    resolve<StockCount>(client.POST("/api/v1/stock-counts/", { body })),
+  );
+}
+
+export function useSaveCount() {
+  return useWrite(({ id, lines }: { id: number; lines: CountLineInput[] }) =>
+    resolve<StockCount>(
+      client.PATCH("/api/v1/stock-counts/{id}/", { params: { path: { id } }, body: { lines } }),
+    ),
+  );
+}
+
+export function useSubmitCount() {
+  return useWrite((id: number) =>
+    resolve<StockCount>(
+      client.POST("/api/v1/stock-counts/{id}/submit/", { params: { path: { id } } }),
+    ),
+  );
+}
+
+export function useApproveCount() {
+  return useWrite(({ id, key }: Target) =>
+    resolve<StockCount>(
+      client.POST("/api/v1/stock-counts/{id}/approve/", {
+        params: { path: { id }, header: header(key) },
+      }),
+    ),
+  );
+}
+
+export function useDiscardCount() {
+  return useWrite((id: number) =>
+    resolve<void>(client.DELETE("/api/v1/stock-counts/{id}/", { params: { path: { id } } })),
+  );
+}

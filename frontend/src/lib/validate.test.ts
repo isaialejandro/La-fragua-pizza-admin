@@ -6,6 +6,7 @@ import {
   decimal,
   email,
   integer,
+  maxWhole,
   money,
   percent,
   phone,
@@ -63,6 +64,15 @@ describe("rfc", () => {
     expect(rfc("ABC850101AB")).toBe("rfc");
     expect(rfc("ABCDE850101AB1")).toBe("rfc");
     expect(rfc("123850101AB1")).toBe("rfc");
+  });
+});
+
+describe("maxWhole", () => {
+  it("limits the digits before the point, ignoring leading zeros", () => {
+    expect(maxWhole("12345678.999", 8)).toBeNull();
+    expect(maxWhole("0012345678", 8)).toBeNull();
+    expect(maxWhole("123456789", 8)).toBe("range");
+    expect(maxWhole("", 8)).toBeNull();
   });
 });
 

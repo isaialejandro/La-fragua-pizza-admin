@@ -196,6 +196,27 @@ describe("reports", () => {
     expect(screen.getByText("$232,240.00")).toBeInTheDocument();
   });
 
+  it("narrows the takings to the period and drops the week comparison", async () => {
+    renderWithProviders(<ReportsPage />);
+    await userEvent.click(screen.getByRole("button", { name: /^Periodo:/ }));
+    await userEvent.click(screen.getByLabelText(/^Desde/, { selector: "input" }));
+    await userEvent.click(screen.getByRole("button", { name: "20 de diciembre de 2026" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aplicar periodo" }));
+
+    expect(screen.getByText("Venta del periodo")).toBeInTheDocument();
+    expect(screen.getByText("$84,960.00")).toBeInTheDocument();
+    expect(screen.queryByText("vs. semana anterior")).not.toBeInTheDocument();
+  });
+
+  it("refuses a period that ends before it starts", async () => {
+    renderWithProviders(<ReportsPage />);
+    await userEvent.click(screen.getByRole("button", { name: /^Periodo:/ }));
+    await userEvent.click(screen.getByLabelText(/^Hasta/, { selector: "input" }));
+    await userEvent.click(screen.getByRole("button", { name: "1 de diciembre de 2026" }));
+
+    expect(screen.getByText(/no puede ser posterior/)).toBeInTheDocument();
+  });
+
   it("works out each item's share of the revenue", () => {
     /** The five best sellers' shares must add up to 100%. */
     renderWithProviders(<ReportsPage />);

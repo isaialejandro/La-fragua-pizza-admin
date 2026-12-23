@@ -13,6 +13,7 @@
  */
 
 import { useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
+import { useState } from "react";
 
 import { client, resolve } from "./client";
 import type { ApiError } from "./errors";
@@ -216,39 +217,26 @@ function useLotInvalidation(): () => Promise<void> {
   return () => queryClient.invalidateQueries({ queryKey: ["stock-lots"] });
 }
 
+/** Not `randomUUID`: that needs HTTPS, and a tablet may reach us over plain HTTP. */
+export function newIdempotencyKey(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
 export function useCreateLot(): UseMutationResult<unknown, ApiError, LotInput> {
   const invalidate = useLotInvalidation();
+  // One key per opened form, so a retry after a lost answer cannot add the lot twice.
+  const [key] = useState(newIdempotencyKey);
 
   return useMutation({
-    mutationFn: (body: LotInput) => resolve(client.POST("/api/v1/stock-lots/", { body })),
-    onSuccess: invalidate,
-  });
-}
-
-/** Used up, or back in stock. A lot's quantity never changes. */
-export function useSetLotActive(): UseMutationResult<
-  unknown,
-  ApiError,
-  { id: number; active: boolean }
-> {
-  const invalidate = useLotInvalidation();
-
-  return useMutation({
-    mutationFn: ({ id, active }: { id: number; active: boolean }) =>
+    mutationFn: (body: LotInput) =>
       resolve(
-        client.PATCH("/api/v1/stock-lots/{id}/", { params: { path: { id } }, body: { active } }),
+        client.POST("/api/v1/stock-lots/", {
+          params: { header: { "Idempotency-Key": key } },
+          body,
+        }),
       ),
-    onSuccess: invalidate,
-  });
-}
-
-export function useDeleteLot(): UseMutationResult<void, ApiError, number> {
-  const invalidate = useLotInvalidation();
-
-  return useMutation({
-    mutationFn: async (id: number) => {
-      await resolve<void>(client.DELETE("/api/v1/stock-lots/{id}/", { params: { path: { id } } }));
-    },
     onSuccess: invalidate,
   });
 }

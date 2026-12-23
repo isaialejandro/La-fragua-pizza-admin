@@ -45,7 +45,6 @@ describe("the category form", () => {
   });
 
   it("stops suggesting once the slug has been typed into", async () => {
-    /** The slug appears in links and reports; a later typo fix must not move it. */
     asManager();
     renderWithProviders(<CategoryForm opened onClose={vi.fn()} />);
 
@@ -55,7 +54,7 @@ describe("the category form", () => {
     expect(screen.getByLabelText(/Identificador/)).toHaveValue("quesos");
   });
 
-  it("leaves an existing category's slug alone when its name is corrected", async () => {
+  it("moves an existing category's slug with its name", async () => {
     asManager();
     renderWithProviders(
       <CategoryForm opened category={makeCategory({ slug: "lacteos" })} onClose={vi.fn()} />,
@@ -63,9 +62,9 @@ describe("the category form", () => {
 
     const name = await screen.findByLabelText(/^Nombre/);
     await userEvent.clear(name);
-    await userEvent.type(name, "Lácteos");
+    await userEvent.type(name, "Quesos finos");
 
-    expect(screen.getByLabelText(/Identificador/)).toHaveValue("lacteos");
+    expect(screen.getByLabelText(/Identificador/)).toHaveValue("quesos-finos");
   });
 
   it("seeds every field from the row it was opened on", async () => {
@@ -363,6 +362,57 @@ describe("validation before the request is sent", () => {
     expect(screen.getByText(/hasta 6 decimales/)).toBeInTheDocument();
     expect(screen.getByText(/hasta 3 decimales/)).toBeInTheDocument();
     expect(writes).toEqual([]);
+  });
+
+  it("refuses amounts too large for the column, by the unit they are typed in", async () => {
+    asManager();
+    const writes = countWrites();
+    renderWithProviders(<IngredientForm opened onClose={vi.fn()} />);
+    await userEvent.type(await screen.findByLabelText(/^Nombre/), "Sal");
+    for (const [label, value] of [
+      [/^Costo por/, "10000000000"],
+      [/Nivel objetivo/, "100000000"],
+      [/mínimo/i, "100000000"],
+    ] as const) {
+      const input = screen.getByLabelText(label);
+      await userEvent.clear(input);
+      await userEvent.type(input, value);
+    }
+
+    await save();
+
+    expect(screen.getAllByText("El valor está fuera del rango permitido.")).toHaveLength(3);
+    expect(writes).toEqual([]);
+  });
+
+  it("refuses a package price too large for the column", async () => {
+    asManager();
+    const writes = countWrites();
+    server.use(http.get(API.purchasePackages, () => okJson([], { total: 0, pages: 1 })));
+    renderWithProviders(<PackagesModal opened ingredient={makeIngredient()} onClose={vi.fn()} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Nueva presentación" }));
+    await userEvent.type(await screen.findByLabelText(/Etiqueta/), "Costal");
+    await userEvent.type(screen.getByLabelText(/Cantidad/), "25");
+    await userEvent.type(screen.getByLabelText(/precio/i), "10000000000");
+
+    await save();
+
+    expect(screen.getByText("El valor está fuera del rango permitido.")).toBeInTheDocument();
+    expect(writes).toEqual([]);
+  });
+
+  it("judges a changed field as it is left, and not one only passed through", async () => {
+    asManager();
+    renderWithProviders(<CategoryForm opened onClose={vi.fn()} />);
+    const name = await screen.findByLabelText(/^Nombre/);
+    await userEvent.tab();
+    expect(screen.queryByText("Este campo es obligatorio.")).not.toBeInTheDocument();
+
+    await userEvent.type(name, "a");
+    await userEvent.clear(name);
+    await userEvent.tab();
+
+    expect(screen.getByText("Este campo es obligatorio.")).toBeInTheDocument();
   });
 
   it("clears a message as soon as the field is corrected", async () => {

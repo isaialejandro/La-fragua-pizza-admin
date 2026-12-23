@@ -18,6 +18,7 @@ import { Button, Menu, Text } from "@mantine/core";
 
 import { logout } from "@/api/auth";
 import { useAuth } from "@/auth/context";
+import { Icon } from "@/components/icons/Icon";
 import { useT } from "@/i18n/context";
 
 export function UserMenu({ onSignedOut }: { onSignedOut: () => void }) {
@@ -33,7 +34,10 @@ export function UserMenu({ onSignedOut }: { onSignedOut: () => void }) {
     <Menu position="bottom-end" withinPortal>
       <Menu.Target>
         <Button variant="subtle" size="sm" aria-label={t("user.menu")} className="user-menu-btn">
-          {label}
+          <span className="user-menu-icon">
+            <Icon name="client" />
+          </span>
+          <span className="user-menu-name">{label}</span>
         </Button>
       </Menu.Target>
 

@@ -320,6 +320,39 @@ h2 {
   gap: 8px;
   flex-wrap: wrap;
 }
+/* The masthead rule: a short heavy stroke under the title, a hairline across. */
+.masthead {
+  position: relative;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--rule);
+}
+.masthead::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 4rem;
+  height: 3px;
+  background: var(--action);
+}
+.masthead .titles {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 48rem;
+}
+.masthead .title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.masthead h1 {
+  font-size: var(--text-title);
+}
+.masthead p {
+  margin: 0;
+  font-size: var(--text-small);
+}
 .muted {
   color: var(--text-muted);
 }
@@ -814,6 +847,7 @@ table.tbl {
 }
 .tbl .num {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .tbl .sel-row {
   background: var(--action-wash);
@@ -2044,10 +2078,11 @@ input[type="file"]::file-selector-button:hover {
   border-color: var(--action);
   font-weight: 700;
 }
-.datepick-day:hover:not([aria-selected="true"]) {
+.datepick-day:hover:not([aria-selected="true"]):not([aria-pressed="true"]) {
   background: var(--action-wash);
 }
-.datepick-day[aria-selected="true"] {
+.datepick-day[aria-selected="true"],
+.datepick-day[aria-pressed="true"] {
   background: var(--action);
   color: var(--action-contrast);
   font-weight: 700;
@@ -2154,8 +2189,13 @@ input[type="file"]::file-selector-button:hover {
   max-width: 14rem;
 }
 .user-menu-btn .mantine-Button-label {
+  display: block;
+  height: auto;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.user-menu-icon {
+  display: none;
 }
 .mantine-Burger-root {
   min-width: var(--touch-min);
@@ -2178,8 +2218,14 @@ input[type="file"]::file-selector-button:hover {
     clip-path: inset(50%);
   }
   .user-menu-btn {
-    max-width: 3rem;
+    min-width: var(--touch-min);
     padding-inline: var(--space-1);
+  }
+  .user-menu-name {
+    display: none;
+  }
+  .user-menu-icon {
+    display: block;
   }
   .mantine-AppShell-header .mantine-Group-root {
     gap: var(--space-1);
@@ -2273,8 +2319,8 @@ th[aria-sort="descending"] .th-sort {
   }
 }
 
-/* A tablet keeps the table, so the columns give up some air to fit. */
-@media (min-width: 768px) and (max-width: 1199px) {
+/* Below a wide desktop the columns give up some air to fit. */
+@media (min-width: 768px) and (max-width: 1599px) {
   .tbl th,
   .tbl td {
     padding-inline: var(--space-2);
@@ -2285,6 +2331,9 @@ th[aria-sort="descending"] .th-sort {
   .th-sort {
     white-space: normal;
     text-align: inherit;
+  }
+  .tbl .acts .btn {
+    padding-inline: var(--space-2);
   }
 }
 
@@ -2329,4 +2378,155 @@ th[aria-sort="descending"] .th-sort {
 }
 .bell-item.err > svg {
   color: var(--state-err);
+}
+
+/* ---------- charts ---------- */
+.chart {
+  margin: 0;
+}
+.columns {
+  display: block;
+  width: 100%;
+  height: 200px;
+  border-bottom: 1px solid var(--rule);
+}
+.columns .bar {
+  fill: var(--action-wash);
+  stroke: var(--action);
+}
+.columns .bar.peak {
+  fill: var(--action);
+}
+.chart-axis {
+  display: flex;
+  margin: var(--space-2) 0;
+}
+.chart-axis span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  font-size: var(--text-micro);
+  color: var(--text-muted);
+}
+.panel > header h2 {
+  font-size: 1.1rem;
+}
+.panel summary {
+  cursor: pointer;
+  line-height: var(--touch-min);
+}
+.panel details .tbl-wrap {
+  margin-top: var(--space-2);
+}
+.donut-ring {
+  width: 140px;
+  height: 140px;
+  flex: none;
+}
+.donut-ring circle {
+  fill: none;
+  stroke: var(--slice);
+  stroke-width: 14;
+}
+.donut-legend {
+  flex: 1;
+  min-width: 11rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+}
+.donut-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.donut-legend b {
+  margin-left: auto;
+}
+.donut-legend i {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 2px;
+  background: var(--slice);
+}
+.slice-1 {
+  --slice: var(--action);
+}
+.slice-2 {
+  --slice: color-mix(in srgb, var(--action) 70%, var(--surface-raised));
+}
+.slice-3 {
+  --slice: color-mix(in srgb, var(--action) 45%, var(--surface-raised));
+}
+.slice-4 {
+  --slice: color-mix(in srgb, var(--action) 25%, var(--surface-raised));
+}
+.slice-5 {
+  --slice: var(--border-interactive);
+}
+.tag.preview {
+  cursor: help;
+}
+
+/* The app's calendar sits in the browser's top layer, so a dialog cannot clip
+ * it; its position is set from the field. */
+.datepick-pop[popover] {
+  position: fixed;
+  margin: 0;
+  inset: auto;
+  width: 22rem;
+  max-width: calc(100vw - 1rem);
+  overflow: visible;
+  color: var(--text);
+}
+.datepick > input {
+  cursor: pointer;
+}
+.datepick .datepick-btn {
+  right: 0;
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+}
+.datepick-pop .datepick-day {
+  min-height: var(--touch-min);
+  padding: 0;
+}
+.datepick-day:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+/* "Diciembre de 2026", not "Diciembre De 2026". */
+.datepick-pop[popover] .datepick-head strong {
+  display: inline-block;
+  text-transform: none;
+}
+.datepick-pop .datepick-head strong::first-letter {
+  text-transform: uppercase;
+}
+
+/* A bill's line: its own box, two fields across inside a dialog. */
+.line-set {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+.line-set .grid-form {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+/* One counted figure and its unit, side by side at the end of the row. */
+.count-entry.field {
+  flex-direction: row;
+  justify-content: flex-end;
+}
+.count-entry.field > input {
+  width: 8rem;
+  min-width: 0;
+  text-align: right;
+}
+.count-entry.field > select {
+  flex: 0 0 6rem;
 }

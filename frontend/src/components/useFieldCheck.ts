@@ -2,12 +2,12 @@
  * The browser half of ADR-0011: a form states each field's rule result, and this
  * decides what to show and whether the request may be sent.
  *
- * Nothing is flagged before the first submit. After it, a field clears as soon as
- * it is corrected. The server's field errors show whenever the browser has
- * nothing to say about that field.
+ * A field is checked once the person has changed it and left it, and every field
+ * after the first submit; from then on it re-checks as they type. The server's
+ * field errors show whenever the browser has nothing to say about that field.
  */
 
-import { useState } from "react";
+import { useRef, useState, type FocusEvent, type FormEvent } from "react";
 
 import { ApiError } from "@/api/errors";
 import { useT } from "@/i18n/context";
@@ -21,10 +21,28 @@ export function useFieldCheck(
 ) {
   const t = useT();
   const [tried, setTried] = useState(false);
+  const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
+  // Only a changed field is judged on leaving: tabbing through says nothing.
+  const edited = useRef(new Set<string>());
+
+  function touch(field: string) {
+    setLeft((current) => new Set([...current, field]));
+  }
+
+  /** Spread onto the form; each control's `name` is its key in `codes`. */
+  const watch = {
+    onInput(event: FormEvent) {
+      edited.current.add((event.target as HTMLInputElement).name);
+    },
+    onBlur(event: FocusEvent) {
+      const { name } = event.target as HTMLInputElement;
+      if (edited.current.has(name)) touch(name);
+    },
+  };
 
   /** `aliases` are other names the server may report the same field under. */
   function errorFor(field: string, ...aliases: string[]): string | undefined {
-    const code = tried ? codes[field] : null;
+    const code = tried || left.has(field) ? codes[field] : null;
     if (code) return t(`validate.${code}` as MessageKey, { places: places[field] ?? 0 });
     if (!(serverError instanceof ApiError)) return undefined;
     for (const name of [field, ...aliases]) {
@@ -48,5 +66,5 @@ export function useFieldCheck(
     return ok;
   }
 
-  return { errorFor, passes };
+  return { errorFor, passes, touch, watch };
 }

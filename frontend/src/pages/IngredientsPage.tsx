@@ -128,7 +128,7 @@ export function IngredientRows({
             <td data-label={t("catalog.col.category")}>{categoryLabel}</td>
             <td data-label={t("catalog.col.baseUnit")}>
               <div>
-                {row.base_unit}
+                {row.base_unit === "each" ? UNIT_SYMBOL.each : row.base_unit}
                 <span className="cell-sub">{t(UNIT_LABEL_KEY[row.base_unit])}</span>
               </div>
             </td>
@@ -144,7 +144,9 @@ export function IngredientRows({
             </td>
             <td data-label={t("catalog.col.status")}>
               <StatusBadge tone={row.active === false ? "neutral" : "ok"}>
-                {row.active === false ? t("filter.inactive") : t("filter.active")}
+                {row.active === false
+                  ? t("catalog.ingredient.inactive")
+                  : t("catalog.ingredient.active")}
               </StatusBadge>
             </td>
             <td className="noLabel">
@@ -263,7 +265,7 @@ export function IngredientsPage({ view, onViewChange }: IngredientsPageProps) {
           value={view.status}
           onChange={(event) => onViewChange({ status: event.currentTarget.value, page: 1 })}
         >
-          <option value="">{t("filter.all")}</option>
+          <option value="">{t("filter.allStatus")}</option>
           <option value="active">{t("filter.active")}</option>
           <option value="inactive">{t("filter.inactive")}</option>
         </SelectField>
@@ -330,7 +332,7 @@ export function IngredientsPage({ view, onViewChange }: IngredientsPageProps) {
                       <th key={column.key}>{t(column.key)}</th>
                     ),
                   )}
-                  <th className="r">{t("catalog.col.packages")}</th>
+                  <th className="r">{t("catalog.col.actions")}</th>
                 </tr>
               </thead>
 

@@ -19,10 +19,11 @@ const lot = (overrides: Partial<StockLot> = {}): StockLot => ({
   base_unit: "ml",
   package: null,
   qty_base: "12000.000",
+  remaining: "12000.000",
+  unit_cost_base: null,
   received_on: "2026-12-01",
   expires_on: "2026-12-24",
   days_left: 2,
-  active: true,
   ...overrides,
 });
 
@@ -53,7 +54,8 @@ describe("lot labels", () => {
     expect(expiryTone(lot({ days_left: -1 }))).toBe("err");
     expect(expiryTone(lot({ days_left: 7 }))).toBe("warn");
     expect(expiryTone(lot({ days_left: 8 }))).toBe("ok");
-    expect(expiryTone(lot({ active: false }))).toBe("neutral");
+    expect(expiryTone(lot({ remaining: "0.000" }))).toBe("neutral");
+    expect(lotQuantity(lot({ remaining: "500.000" }))).toBe("0.5 L");
     expect(today(new Date(2026, 0, 5))).toBe("2026-01-05");
   });
 });
@@ -85,7 +87,7 @@ describe("registering lots", () => {
     signedInWith([]);
     server.use(
       http.post(API.stockLots, async ({ request }) => {
-        sent(await request.json());
+        sent(await request.json(), request.headers.get("Idempotency-Key"));
         return okJson(lot());
       }),
     );
@@ -103,7 +105,8 @@ describe("registering lots", () => {
     expect(within(form).getByText("Este campo es obligatorio.")).toBeInTheDocument();
     expect(sent).not.toHaveBeenCalled();
 
-    await user.type(within(form).getByLabelText("Caducidad", { exact: false }), "2099-01-31");
+    await user.click(within(form).getByRole("textbox", { name: /^Caducidad/ }));
+    await user.click(screen.getByRole("button", { name: "Hoy" }));
     await user.click(within(form).getByRole("button", { name: "Guardar" }));
 
     await waitFor(() =>
@@ -112,35 +115,28 @@ describe("registering lots", () => {
           ingredient: 7,
           package: 3,
           package_count: 12,
-          expires_on: "2099-01-31",
+          expires_on: today(),
         }),
+        expect.stringMatching(/^[0-9a-f]{32}$/),
       ),
     );
   });
 
-  it("marks a lot used up and deletes a mistaken one", async () => {
-    const patched = vi.fn();
-    const deleted = vi.fn();
-    signedInWith([lot()]);
-    server.use(
-      http.patch(API.stockLot, async ({ request }) => {
-        patched(await request.json());
-        return okJson(lot({ active: false }));
-      }),
-      http.delete(API.stockLot, () => {
-        deleted();
-        return new Response(null, { status: 204 });
-      }),
-    );
-    const user = userEvent.setup();
+  it("shows what is left and offers no way to rewrite history", async () => {
+    signedInWith([lot({ remaining: "0.000" })]);
     renderWithProviders(<LotsModal opened ingredient={milk} onClose={() => {}} />);
 
-    await user.click(await screen.findByRole("button", { name: "Marcar agotado" }));
-    await waitFor(() => expect(patched).toHaveBeenCalledWith({ active: false }));
+    expect(await screen.findByText("Agotado")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Eliminar|Marcar/ })).not.toBeInTheDocument();
+  });
 
-    await user.click(screen.getByRole("button", { name: /^Eliminar:/ }));
-    const confirm = screen.getByRole("dialog", { name: "Eliminar" });
-    await user.click(within(confirm).getByRole("button", { name: "Eliminar" }));
-    await waitFor(() => expect(deleted).toHaveBeenCalled());
+  it("offers no new lot for an ingredient that holds no stock", async () => {
+    signedInWith([lot()]);
+    renderWithProviders(
+      <LotsModal opened ingredient={{ ...milk, is_tracked: false }} onClose={() => {}} />,
+    );
+
+    await screen.findByText("Caduca en 2 día(s)");
+    expect(screen.queryByRole("button", { name: "Registrar lote" })).not.toBeInTheDocument();
   });
 });

@@ -20,7 +20,6 @@
  * test that only cares about a table.
  */
 
-import { Box, Group, Stack, Text, Title } from "@mantine/core";
 import type { ReactNode } from "react";
 
 import { PreviewBadge } from "./PreviewBadge";
@@ -39,50 +38,19 @@ export interface PageHeaderProps {
 
 export function PageHeader({ title, eyebrow, caption, actions, preview }: PageHeaderProps) {
   return (
-    <Stack gap="var(--space-4)">
-      <Group justify="space-between" align="flex-end" wrap="wrap" gap="var(--space-4)">
-        <Stack gap={4} style={{ maxWidth: "48rem" }}>
-          {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
+    <div className="page-head masthead">
+      <div className="titles">
+        {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
 
-          <Group gap="var(--space-3)" align="center" wrap="wrap">
-            <Title order={1} fz="var(--text-title)">
-              {title}
-            </Title>
-            {preview ? <PreviewBadge /> : null}
-          </Group>
+        <div className="title-row">
+          <h1>{title}</h1>
+          {preview ? <PreviewBadge /> : null}
+        </div>
 
-          {caption ? (
-            <Text size="sm" c="dimmed">
-              {caption}
-            </Text>
-          ) : null}
-        </Stack>
+        {caption ? <p className="muted">{caption}</p> : null}
+      </div>
 
-        {actions ? <Group gap="var(--space-2)">{actions}</Group> : null}
-      </Group>
-
-      {/* The masthead rule. Thick under the title, hairline across the rest:
-          the oldest trick in page layout, and the thing that stops a screen
-          reading as a stack of identical boxes. */}
-      <Box
-        aria-hidden="true"
-        style={{
-          height: "1px",
-          background: "var(--rule)",
-          position: "relative",
-        }}
-      >
-        <Box
-          style={{
-            position: "absolute",
-            left: 0,
-            top: "-1px",
-            width: "4rem",
-            height: "3px",
-            background: "var(--action)",
-          }}
-        />
-      </Box>
-    </Stack>
+      {actions ? <div className="acts">{actions}</div> : null}
+    </div>
   );
 }

@@ -404,7 +404,7 @@ export interface paths {
     patch: operations["purchase_packages_partial_update"];
     trace?: never;
   };
-  "/api/v1/stock-lots/": {
+  "/api/v1/receipts/": {
     parameters: {
       query?: never;
       header?: never;
@@ -412,7 +412,7 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * List stock lots
+     * List receipts
      * @description Wrap every response body in the project envelope.
      *
      *     Paginated list responses and error responses are already enveloped by
@@ -421,7 +421,7 @@ export interface paths {
      *     create, update -- gets wrapped here, which is what keeps the generated
      *     TypeScript client's response type uniform.
      */
-    get: operations["stock_lots_list"];
+    get: operations["receipts_list"];
     put?: never;
     /**
      * @description Wrap every response body in the project envelope.
@@ -432,6 +432,239 @@ export interface paths {
      *     create, update -- gets wrapped here, which is what keeps the generated
      *     TypeScript client's response type uniform.
      */
+    post: operations["receipts_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/receipts/{id}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Retrieve a receipt
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["receipts_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/receipts/{id}/void/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Void a receipt
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    post: operations["receipts_void_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/stock/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List stock on hand
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["stock_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/stock-counts/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List stock counts
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["stock_counts_list"];
+    put?: never;
+    /**
+     * Start a stock count
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    post: operations["stock_counts_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/stock-counts/{id}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Retrieve a stock count
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["stock_counts_retrieve"];
+    put?: never;
+    post?: never;
+    /**
+     * Discard a count that has not been approved
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    delete: operations["stock_counts_destroy"];
+    options?: never;
+    head?: never;
+    /**
+     * Edit a draft count
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    patch: operations["stock_counts_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/stock-counts/{id}/approve/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Approve a count and adjust stock
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    post: operations["stock_counts_approve_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/stock-counts/{id}/submit/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Submit a count for approval
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    post: operations["stock_counts_submit_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/stock-lots/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List stock lots
+     * @description No delete: a lot with history is corrected by reversing its movement.
+     */
+    get: operations["stock_lots_list"];
+    put?: never;
+    /** @description No delete: a lot with history is corrected by reversing its movement. */
     post: operations["stock_lots_create"];
     delete?: never;
     options?: never;
@@ -448,38 +681,142 @@ export interface paths {
     };
     /**
      * Retrieve a stock lot
-     * @description Wrap every response body in the project envelope.
-     *
-     *     Paginated list responses and error responses are already enveloped by
-     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-     *     handler, so they pass through untouched. Everything else -- retrieve,
-     *     create, update -- gets wrapped here, which is what keeps the generated
-     *     TypeScript client's response type uniform.
+     * @description No delete: a lot with history is corrected by reversing its movement.
      */
     get: operations["stock_lots_retrieve"];
-    /**
-     * @description Wrap every response body in the project envelope.
-     *
-     *     Paginated list responses and error responses are already enveloped by
-     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-     *     handler, so they pass through untouched. Everything else -- retrieve,
-     *     create, update -- gets wrapped here, which is what keeps the generated
-     *     TypeScript client's response type uniform.
-     */
+    /** @description No delete: a lot with history is corrected by reversing its movement. */
     put: operations["stock_lots_update"];
     post?: never;
-    /**
-     * @description Wrap every response body in the project envelope.
-     *
-     *     Paginated list responses and error responses are already enveloped by
-     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-     *     handler, so they pass through untouched. Everything else -- retrieve,
-     *     create, update -- gets wrapped here, which is what keeps the generated
-     *     TypeScript client's response type uniform.
-     */
-    delete: operations["stock_lots_destroy"];
+    delete?: never;
     options?: never;
     head?: never;
+    /** @description No delete: a lot with history is corrected by reversing its movement. */
+    patch: operations["stock_lots_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/stock-movements/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List stock movements
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["stock_movements_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/stock-movements/{id}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Retrieve a stock movement
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["stock_movements_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/stock-movements/{id}/reverse/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reverse a stock movement
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    post: operations["stock_movements_reverse_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/stock/{id}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Stock on hand for one ingredient
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["stock_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/waste/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List waste entries
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["waste_list"];
+    put?: never;
     /**
      * @description Wrap every response body in the project envelope.
      *
@@ -489,7 +826,37 @@ export interface paths {
      *     create, update -- gets wrapped here, which is what keeps the generated
      *     TypeScript client's response type uniform.
      */
-    patch: operations["stock_lots_partial_update"];
+    post: operations["waste_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/waste/{id}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Retrieve a waste entry
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["waste_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
 }
@@ -542,6 +909,27 @@ export interface components {
      * @enum {string}
      */
     CountFrequencyEnum: "daily" | "weekly" | "never";
+    CountLine: {
+      readonly id: number;
+      ingredient: number;
+      readonly ingredient_name: string;
+      readonly base_unit: string;
+      /** Format: decimal */
+      readonly counted_qty_base: string | null;
+      /** Format: decimal */
+      readonly theoretical_qty_base: string | null;
+      /** Format: decimal */
+      readonly variance_base: string | null;
+    };
+    CountLineRequest: {
+      ingredient: number;
+      /**
+       * Format: decimal
+       * @description Leave out for not counted. Zero means there is none.
+       */
+      qty?: string | null;
+      unit?: components["schemas"]["UnitEnum"];
+    };
     /**
      * @description * `best_before` - Best before
      *     * `expiry` - Expiry
@@ -721,6 +1109,14 @@ export interface components {
       readonly permissions: string[];
       readonly admin_url: string | null;
     };
+    /**
+     * @description * `purchase_receive` - Received
+     *     * `waste` - Waste
+     *     * `count_adjust` - Count adjustment
+     *     * `correction` - Correction
+     * @enum {string}
+     */
+    MovementTypeEnum: "purchase_receive" | "waste" | "count_adjust" | "correction";
     PaginatedBrandList: {
       /** @example true */
       success: boolean;
@@ -845,10 +1241,165 @@ export interface components {
         previous?: string | null;
       };
     };
+    PaginatedReceiptList: {
+      /** @example true */
+      success: boolean;
+      data: components["schemas"]["Receipt"][];
+      error: {
+        /**
+         * @description Stable machine identifier. Safe to branch on; it is never reworded.
+         * @example validation_failed
+         */
+        code: string;
+        /** @description Operator-facing and translated. Do not branch on this. */
+        message: string;
+        /** @description Per-field errors, keyed by field name. */
+        details: {
+          [key: string]: unknown;
+        };
+      } | null;
+      meta: {
+        correlation_id?: string;
+        /** @example 137 */
+        total?: number;
+        /** @example 1 */
+        page?: number;
+        /** @example 3 */
+        pages?: number;
+        /** @example 50 */
+        page_size?: number;
+        next?: string | null;
+        previous?: string | null;
+      };
+    };
+    PaginatedStockCountList: {
+      /** @example true */
+      success: boolean;
+      data: components["schemas"]["StockCount"][];
+      error: {
+        /**
+         * @description Stable machine identifier. Safe to branch on; it is never reworded.
+         * @example validation_failed
+         */
+        code: string;
+        /** @description Operator-facing and translated. Do not branch on this. */
+        message: string;
+        /** @description Per-field errors, keyed by field name. */
+        details: {
+          [key: string]: unknown;
+        };
+      } | null;
+      meta: {
+        correlation_id?: string;
+        /** @example 137 */
+        total?: number;
+        /** @example 1 */
+        page?: number;
+        /** @example 3 */
+        pages?: number;
+        /** @example 50 */
+        page_size?: number;
+        next?: string | null;
+        previous?: string | null;
+      };
+    };
+    PaginatedStockList: {
+      /** @example true */
+      success: boolean;
+      data: components["schemas"]["Stock"][];
+      error: {
+        /**
+         * @description Stable machine identifier. Safe to branch on; it is never reworded.
+         * @example validation_failed
+         */
+        code: string;
+        /** @description Operator-facing and translated. Do not branch on this. */
+        message: string;
+        /** @description Per-field errors, keyed by field name. */
+        details: {
+          [key: string]: unknown;
+        };
+      } | null;
+      meta: {
+        correlation_id?: string;
+        /** @example 137 */
+        total?: number;
+        /** @example 1 */
+        page?: number;
+        /** @example 3 */
+        pages?: number;
+        /** @example 50 */
+        page_size?: number;
+        next?: string | null;
+        previous?: string | null;
+      };
+    };
     PaginatedStockLotList: {
       /** @example true */
       success: boolean;
       data: components["schemas"]["StockLot"][];
+      error: {
+        /**
+         * @description Stable machine identifier. Safe to branch on; it is never reworded.
+         * @example validation_failed
+         */
+        code: string;
+        /** @description Operator-facing and translated. Do not branch on this. */
+        message: string;
+        /** @description Per-field errors, keyed by field name. */
+        details: {
+          [key: string]: unknown;
+        };
+      } | null;
+      meta: {
+        correlation_id?: string;
+        /** @example 137 */
+        total?: number;
+        /** @example 1 */
+        page?: number;
+        /** @example 3 */
+        pages?: number;
+        /** @example 50 */
+        page_size?: number;
+        next?: string | null;
+        previous?: string | null;
+      };
+    };
+    PaginatedStockMovementList: {
+      /** @example true */
+      success: boolean;
+      data: components["schemas"]["StockMovement"][];
+      error: {
+        /**
+         * @description Stable machine identifier. Safe to branch on; it is never reworded.
+         * @example validation_failed
+         */
+        code: string;
+        /** @description Operator-facing and translated. Do not branch on this. */
+        message: string;
+        /** @description Per-field errors, keyed by field name. */
+        details: {
+          [key: string]: unknown;
+        };
+      } | null;
+      meta: {
+        correlation_id?: string;
+        /** @example 137 */
+        total?: number;
+        /** @example 1 */
+        page?: number;
+        /** @example 3 */
+        pages?: number;
+        /** @example 50 */
+        page_size?: number;
+        next?: string | null;
+        previous?: string | null;
+      };
+    };
+    PaginatedWasteList: {
+      /** @example true */
+      success: boolean;
+      data: components["schemas"]["Waste"][];
       error: {
         /**
          * @description Stable machine identifier. Safe to branch on; it is never reworded.
@@ -1010,17 +1561,17 @@ export interface components {
       qty?: string;
       unit?: components["schemas"]["UnitEnum"];
     };
-    /** @description Read a lot, or retire it and correct its dates. The quantity is a fact. */
+    PatchedStockCountRequest: {
+      /** Nombre */
+      name?: string;
+      lines?: components["schemas"]["CountLineRequest"][];
+    };
+    /** @description Read a lot or correct its dates. What arrived is a fact. */
     PatchedStockLotRequest: {
       /** Format: date */
       received_on?: string;
       /** Format: date */
       expires_on?: string;
-      /**
-       * In stock
-       * @description Off once the lot is used up or thrown away.
-       */
-      active?: boolean;
     };
     PurchasePackage: {
       readonly id: number;
@@ -1129,7 +1680,157 @@ export interface components {
       qty?: string;
       unit?: components["schemas"]["UnitEnum"];
     };
-    /** @description Read a lot, or retire it and correct its dates. The quantity is a fact. */
+    /**
+     * @description * `spoilage` - Spoilage
+     *     * `overproduction` - Overproduction
+     *     * `quality` - Quality
+     *     * `dropped` - Dropped
+     *     * `prep_error` - Preparation error
+     *     * `expired` - Expired
+     *     * `theft` - Theft
+     *     * `internal_use` - Internal use
+     * @enum {string}
+     */
+    ReasonEnum:
+      | "spoilage"
+      | "overproduction"
+      | "quality"
+      | "dropped"
+      | "prep_error"
+      | "expired"
+      | "theft"
+      | "internal_use";
+    Receipt: {
+      readonly id: number;
+      /** Supplier */
+      supplier_name: string;
+      folio?: string;
+      /** Format: date-time */
+      occurred_at?: string;
+      /**
+       * Format: date
+       * @description Trading day this belongs to, which is not always the calendar day.
+       */
+      readonly business_date: string;
+      /** Format: decimal */
+      tax_total?: string | null;
+      /** Format: decimal */
+      total: string | null;
+      note?: string;
+      readonly actor_name: string | null;
+      /** Format: date-time */
+      readonly voided_at: string | null;
+      lines: components["schemas"]["ReceiptLine"][];
+    };
+    ReceiptLine: {
+      readonly id: number;
+      ingredient: number;
+      readonly ingredient_name: string;
+      readonly base_unit: string;
+      package?: number | null;
+      /**
+       * Quantity, in base units
+       * Format: decimal
+       */
+      readonly qty_base: string;
+      /** Format: decimal */
+      line_total: string | null;
+      /** Format: date */
+      expires_on?: string | null;
+      readonly lot: number | null;
+    };
+    ReceiptLineRequest: {
+      ingredient: number;
+      package?: number | null;
+      package_count?: number;
+      /** Format: decimal */
+      qty?: string;
+      unit?: components["schemas"]["UnitEnum"];
+      /** Format: decimal */
+      line_total: string | null;
+      /** Format: date */
+      expires_on?: string | null;
+    };
+    ReceiptRequest: {
+      /** Supplier */
+      supplier_name: string;
+      folio?: string;
+      /** Format: date-time */
+      occurred_at?: string;
+      /** Format: decimal */
+      tax_total?: string | null;
+      /** Format: decimal */
+      total: string | null;
+      note?: string;
+      lines: components["schemas"]["ReceiptLineRequest"][];
+    };
+    ReversalRequest: {
+      note: string;
+    };
+    /**
+     * @description * `draft` - Draft
+     *     * `submitted` - Submitted
+     *     * `approved` - Approved
+     * @enum {string}
+     */
+    StateEnum: "draft" | "submitted" | "approved";
+    /**
+     * @description * `out` - out
+     *     * `low` - low
+     *     * `below_par` - below_par
+     *     * `ok` - ok
+     * @enum {string}
+     */
+    StatusEnum: "out" | "low" | "below_par" | "ok";
+    /** @description What is on hand, against the ingredient's minimum and par. */
+    Stock: {
+      readonly id: number;
+      readonly ingredient_name: string;
+      readonly brand_name: string | null;
+      readonly category: number | null;
+      /**
+       * @description Immutable once any stock movement references this ingredient.
+       *
+       *     * `g` - g
+       *     * `ml` - ml
+       *     * `each` - each
+       */
+      readonly base_unit: components["schemas"]["BaseUnitEnum"];
+      /** Format: decimal */
+      readonly on_hand: string;
+      /**
+       * Minimum on hand
+       * Format: decimal
+       * @description Reorder threshold, in base units.
+       */
+      readonly min_on_hand_base: string;
+      /**
+       * Par quantity
+       * Format: decimal
+       * @description Target quantity to hold, in base units.
+       */
+      readonly par_qty_base: string;
+      readonly status: components["schemas"]["StatusEnum"];
+    };
+    StockCount: {
+      readonly id: number;
+      /** Nombre */
+      name: string;
+      readonly state: components["schemas"]["StateEnum"];
+      /** Format: date */
+      readonly business_date: string;
+      /** Format: date-time */
+      readonly submitted_at: string | null;
+      /** Format: date-time */
+      readonly approved_at: string | null;
+      lines?: components["schemas"]["CountLine"][];
+    };
+    StockCountRequest: {
+      /** Nombre */
+      name: string;
+      lines?: components["schemas"]["CountLineRequest"][];
+    };
+    /** @description Read a lot or correct its dates. What arrived is a fact. */
     StockLot: {
       readonly id: number;
       readonly ingredient: number;
@@ -1143,17 +1844,16 @@ export interface components {
        * Format: decimal
        */
       readonly qty_base: string;
+      /** Format: decimal */
+      readonly remaining: string;
+      /** Format: decimal */
+      readonly unit_cost_base: string | null;
       /** Format: date */
       received_on: string;
       /** Format: date */
       expires_on: string;
       /** @description Negative once expired. Counted from the business day, not the calendar. */
       readonly days_left: number;
-      /**
-       * In stock
-       * @description Off once the lot is used up or thrown away.
-       */
-      active?: boolean;
     };
     /** @description A new lot: either so many packages, or a loose quantity with its unit. */
     StockLotCreate: {
@@ -1168,17 +1868,16 @@ export interface components {
        * Format: decimal
        */
       readonly qty_base: string;
+      /** Format: decimal */
+      readonly remaining: string;
+      /** Format: decimal */
+      readonly unit_cost_base: string | null;
       /** Format: date */
       received_on?: string;
       /** Format: date */
       expires_on: string;
       /** @description Negative once expired. Counted from the business day, not the calendar. */
       readonly days_left: number;
-      /**
-       * In stock
-       * @description Off once the lot is used up or thrown away.
-       */
-      active?: boolean;
     };
     /** @description A new lot: either so many packages, or a loose quantity with its unit. */
     StockLotCreateRequest: {
@@ -1188,27 +1887,47 @@ export interface components {
       received_on?: string;
       /** Format: date */
       expires_on: string;
-      /**
-       * In stock
-       * @description Off once the lot is used up or thrown away.
-       */
-      active?: boolean;
       package_count?: number;
       /** Format: decimal */
       qty?: string;
       unit?: components["schemas"]["UnitEnum"];
     };
-    /** @description Read a lot, or retire it and correct its dates. The quantity is a fact. */
+    /** @description Read a lot or correct its dates. What arrived is a fact. */
     StockLotRequest: {
       /** Format: date */
       received_on: string;
       /** Format: date */
       expires_on: string;
+    };
+    StockMovement: {
+      readonly id: number;
+      readonly ingredient: number;
+      readonly ingredient_name: string;
+      readonly base_unit: string;
+      readonly lot: number | null;
       /**
-       * In stock
-       * @description Off once the lot is used up or thrown away.
+       * Change, in base units
+       * Format: decimal
        */
-      active?: boolean;
+      readonly delta_base: string;
+      /** Type */
+      readonly movement_type: components["schemas"]["MovementTypeEnum"];
+      /** Format: decimal */
+      readonly unit_cost_base: string | null;
+      /**
+       * Format: date
+       * @description Trading day this belongs to, which is not always the calendar day.
+       */
+      readonly business_date: string;
+      /**
+       * Format: date-time
+       * @description When this happened in the world, which may precede when it was recorded.
+       */
+      readonly occurred_at: string;
+      readonly actor_name: string | null;
+      readonly note: string;
+      readonly reverses: number | null;
+      readonly reversed_by: number | null;
     };
     /**
      * @description * `mg` - mg
@@ -1225,6 +1944,39 @@ export interface components {
      * @enum {string}
      */
     UnitEnum: "mg" | "g" | "kg" | "oz" | "lb" | "ml" | "cl" | "l" | "fl_oz" | "each" | "dozen";
+    Waste: {
+      readonly id: number;
+      ingredient: number;
+      readonly ingredient_name: string;
+      readonly base_unit: string;
+      lot?: number | null;
+      /**
+       * Quantity, in base units
+       * Format: decimal
+       */
+      readonly qty_base: string;
+      reason: components["schemas"]["ReasonEnum"];
+      note?: string;
+      /** Format: date-time */
+      occurred_at?: string;
+      /**
+       * Format: date
+       * @description Trading day this belongs to, which is not always the calendar day.
+       */
+      readonly business_date: string;
+      readonly actor_name: string | null;
+    };
+    WasteRequest: {
+      ingredient: number;
+      lot?: number | null;
+      /** Format: decimal */
+      qty: string;
+      unit: components["schemas"]["UnitEnum"];
+      reason: components["schemas"]["ReasonEnum"];
+      note?: string;
+      /** Format: date-time */
+      occurred_at?: string;
+    };
   };
   responses: never;
   parameters: never;
@@ -2299,10 +3051,492 @@ export interface operations {
       };
     };
   };
+  receipts_list: {
+    parameters: {
+      query?: {
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
+        /** @description Un número de página dentro del conjunto de resultados paginado. */
+        page?: number;
+        /** @description Número de resultados a devolver por página. */
+        page_size?: number;
+        /** @description Un término de búsqueda. */
+        search?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedReceiptList"];
+        };
+      };
+    };
+  };
+  receipts_create: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Unique per operation. Repeating it returns the first answer. */
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReceiptRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["ReceiptRequest"];
+        "multipart/form-data": components["schemas"]["ReceiptRequest"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["Receipt"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  receipts_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este receipt. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["Receipt"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  receipts_void_create: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Unique per operation. Repeating it returns the first answer. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        /** @description Un valor de entero único que identifique este receipt. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReversalRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["ReversalRequest"];
+        "multipart/form-data": components["schemas"]["ReversalRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["Receipt"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  stock_list: {
+    parameters: {
+      query?: {
+        category?: number;
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
+        /** @description Un número de página dentro del conjunto de resultados paginado. */
+        page?: number;
+        /** @description Número de resultados a devolver por página. */
+        page_size?: number;
+        /** @description Un término de búsqueda. */
+        search?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedStockList"];
+        };
+      };
+    };
+  };
+  stock_counts_list: {
+    parameters: {
+      query?: {
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
+        /** @description Un número de página dentro del conjunto de resultados paginado. */
+        page?: number;
+        /** @description Número de resultados a devolver por página. */
+        page_size?: number;
+        /** @description Un término de búsqueda. */
+        search?: string;
+        /**
+         * @description * `draft` - Draft
+         *     * `submitted` - Submitted
+         *     * `approved` - Approved
+         */
+        state?: "approved" | "draft" | "submitted";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedStockCountList"];
+        };
+      };
+    };
+  };
+  stock_counts_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StockCountRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["StockCountRequest"];
+        "multipart/form-data": components["schemas"]["StockCountRequest"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["StockCount"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  stock_counts_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este stock count. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["StockCount"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  stock_counts_destroy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este stock count. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No response body */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  stock_counts_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este stock count. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["PatchedStockCountRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["PatchedStockCountRequest"];
+        "multipart/form-data": components["schemas"]["PatchedStockCountRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["StockCount"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  stock_counts_approve_create: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Unique per operation. Repeating it returns the first answer. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        /** @description Un valor de entero único que identifique este stock count. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["StockCount"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  stock_counts_submit_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este stock count. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["StockCount"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
   stock_lots_list: {
     parameters: {
       query?: {
-        active?: boolean;
         /** @description Lots in stock that expire within a week, or already have. */
         expiring?: boolean;
         ingredient?: number;
@@ -2334,7 +3568,10 @@ export interface operations {
   stock_lots_create: {
     parameters: {
       query?: never;
-      header?: never;
+      header: {
+        /** @description Unique per operation. Repeating it returns the first answer. */
+        "Idempotency-Key": string;
+      };
       path?: never;
       cookie?: never;
     };
@@ -2469,27 +3706,6 @@ export interface operations {
       };
     };
   };
-  stock_lots_destroy: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Un valor de entero único que identifique este stock lot. */
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
   stock_lots_partial_update: {
     parameters: {
       query?: never;
@@ -2517,6 +3733,321 @@ export interface operations {
             /** @example true */
             success: boolean;
             data: components["schemas"]["StockLot"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  stock_movements_list: {
+    parameters: {
+      query?: {
+        ingredient?: number;
+        lot?: number;
+        /**
+         * @description * `purchase_receive` - Received
+         *     * `waste` - Waste
+         *     * `count_adjust` - Count adjustment
+         *     * `correction` - Correction
+         */
+        movement_type?: "correction" | "count_adjust" | "purchase_receive" | "waste";
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
+        /** @description Un número de página dentro del conjunto de resultados paginado. */
+        page?: number;
+        /** @description Número de resultados a devolver por página. */
+        page_size?: number;
+        /** @description Un término de búsqueda. */
+        search?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedStockMovementList"];
+        };
+      };
+    };
+  };
+  stock_movements_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este stock movement. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["StockMovement"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  stock_movements_reverse_create: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Unique per operation. Repeating it returns the first answer. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        /** @description Un valor de entero único que identifique este stock movement. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReversalRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["ReversalRequest"];
+        "multipart/form-data": components["schemas"]["ReversalRequest"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["StockMovement"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  stock_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este ingredient. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["Stock"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  waste_list: {
+    parameters: {
+      query?: {
+        ingredient?: number;
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
+        /** @description Un número de página dentro del conjunto de resultados paginado. */
+        page?: number;
+        /** @description Número de resultados a devolver por página. */
+        page_size?: number;
+        /**
+         * @description * `spoilage` - Spoilage
+         *     * `overproduction` - Overproduction
+         *     * `quality` - Quality
+         *     * `dropped` - Dropped
+         *     * `prep_error` - Preparation error
+         *     * `expired` - Expired
+         *     * `theft` - Theft
+         *     * `internal_use` - Internal use
+         */
+        reason?:
+          | "dropped"
+          | "expired"
+          | "internal_use"
+          | "overproduction"
+          | "prep_error"
+          | "quality"
+          | "spoilage"
+          | "theft";
+        /** @description Un término de búsqueda. */
+        search?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedWasteList"];
+        };
+      };
+    };
+  };
+  waste_create: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Unique per operation. Repeating it returns the first answer. */
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WasteRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["WasteRequest"];
+        "multipart/form-data": components["schemas"]["WasteRequest"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["Waste"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  waste_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este waste entry. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["Waste"];
             error: {
               /**
                * @description Stable machine identifier. Safe to branch on; it is never reworded.

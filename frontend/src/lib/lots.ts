@@ -3,14 +3,13 @@
 import type { StockLot } from "@/api/queries";
 import type { Tone } from "@/components/tone";
 
-import { formatDecimalString } from "./format";
-import { ENTRY_UNITS, placesOf, shiftDecimal, UNIT_SYMBOL } from "./units";
+import { quantity } from "./stock";
 
 export const WARNING_DAYS = 7;
 
-export function lotQuantity(lot: Pick<StockLot, "base_unit" | "qty_base">): string {
-  const unit = ENTRY_UNITS[lot.base_unit as keyof typeof ENTRY_UNITS][0] ?? "each";
-  return `${formatDecimalString(shiftDecimal(lot.qty_base, -placesOf(unit)))} ${UNIT_SYMBOL[unit]}`;
+/** What is left of the lot, not what arrived. */
+export function lotQuantity(lot: Pick<StockLot, "base_unit" | "remaining">): string {
+  return quantity(lot.base_unit, lot.remaining);
 }
 
 export function expiryKey(daysLeft: number) {
@@ -18,8 +17,13 @@ export function expiryKey(daysLeft: number) {
   return daysLeft === 0 ? "lots.expiresToday" : "lots.expiresIn";
 }
 
-export function expiryTone(lot: Pick<StockLot, "active" | "days_left">): Tone {
-  if (lot.active === false) return "neutral";
+/** A decimal string such as "0.000": nothing left of the lot. */
+export function isUsedUp(lot: Pick<StockLot, "remaining">): boolean {
+  return /^-?0(\.0+)?$/.test(lot.remaining);
+}
+
+export function expiryTone(lot: Pick<StockLot, "remaining" | "days_left">): Tone {
+  if (isUsedUp(lot)) return "neutral";
   if (lot.days_left < 0) return "err";
   return lot.days_left <= WARNING_DAYS ? "warn" : "ok";
 }

@@ -30,6 +30,10 @@ import { CustomersPage } from "@/pages/customers/CustomersPage";
 import { DashboardPage } from "@/pages/dashboard/DashboardPage";
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
 import { IngredientsPage, type IngredientsView } from "@/pages/IngredientsPage";
+import { CountsPage } from "@/pages/inventory/CountsPage";
+import { ReceiptsPage } from "@/pages/inventory/ReceiptsPage";
+import { StockPage } from "@/pages/inventory/StockPage";
+import { WastePage } from "@/pages/inventory/WastePage";
 import { KitchenPage } from "@/pages/kitchen/KitchenPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { OrdersPage } from "@/pages/orders/OrdersPage";
@@ -281,6 +285,30 @@ const brandsRoute = createRoute({
   },
 });
 
+const stockRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/inventory/stock",
+  component: StockPage,
+});
+
+const receiptsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/inventory/receipts",
+  component: ReceiptsPage,
+});
+
+const wasteRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/inventory/waste",
+  component: WastePage,
+});
+
+const countsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/inventory/counts",
+  component: CountsPage,
+});
+
 const forbiddenRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/403",
@@ -308,6 +336,10 @@ export const routeTree = rootRoute.addChildren([
     ingredientsRoute,
     categoriesRoute,
     brandsRoute,
+    stockRoute,
+    receiptsRoute,
+    wasteRoute,
+    countsRoute,
     forbiddenRoute,
     notFoundRoute,
   ]),

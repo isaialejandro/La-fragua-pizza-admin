@@ -33,7 +33,7 @@ import type { MessageKey } from "@/i18n/messages";
 import { capitalizeFirst } from "@/lib/text";
 import { formatDecimalString, formatUnitMoney } from "@/lib/format";
 import { ENTRY_UNITS, placesOf, shiftDecimal, UNIT_SYMBOL, type EntryUnit } from "@/lib/units";
-import { decimal, range, required, type ErrorCode } from "@/lib/validate";
+import { decimal, maxWhole, range, required, type ErrorCode } from "@/lib/validate";
 import { GroupForm } from "./GroupForm";
 import { BRAND, CATEGORY, type GroupKind } from "./groupKinds";
 
@@ -112,15 +112,18 @@ const PLACES = {
 } as const;
 
 function codesFor(draft: Draft): Record<string, ErrorCode | null> {
-  const amount = (value: string, places: number) => required(value) ?? decimal(value, places);
+  const amount = (value: string, places: number, digits: number) =>
+    required(value) ?? decimal(value, places) ?? maxWhole(value, digits);
+  // The server's columns. A level holds 11 whole digits of g, so 8 of kg.
+  const levelDigits = 11 - placesOf(draft.entry_unit);
   return {
     name: required(draft.name),
     density_g_per_ml:
       decimal(draft.density_g_per_ml, PLACES.density_g_per_ml) ??
       range(draft.density_g_per_ml || "1", 0.00001, 999.99999),
-    current_unit_cost: amount(draft.current_unit_cost, PLACES.current_unit_cost),
-    par_qty_base: amount(draft.par_qty_base, PLACES.par_qty_base),
-    min_on_hand_base: amount(draft.min_on_hand_base, PLACES.min_on_hand_base),
+    current_unit_cost: amount(draft.current_unit_cost, PLACES.current_unit_cost, 10),
+    par_qty_base: amount(draft.par_qty_base, PLACES.par_qty_base, levelDigits),
+    min_on_hand_base: amount(draft.min_on_hand_base, PLACES.min_on_hand_base, levelDigits),
   };
 }
 
@@ -299,6 +302,7 @@ export function IngredientForm({ opened, ingredient, onClose }: IngredientFormPr
         pending={mutation.isPending}
         onSubmit={submit}
         onClose={onClose}
+        watch={check.watch}
       >
         <div className="grid-form">
           <TextField
@@ -306,6 +310,7 @@ export function IngredientForm({ opened, ingredient, onClose }: IngredientFormPr
             required
             maxLength={150}
             capitalize
+            name="name"
             value={draft.name}
             error={check.errorFor("name")}
             onChange={(event) => set("name", event.currentTarget.value)}
@@ -326,7 +331,7 @@ export function IngredientForm({ opened, ingredient, onClose }: IngredientFormPr
           >
             {(Object.keys(UNIT_LABEL_KEY) as BaseUnit[]).map((unit) => (
               <option key={unit} value={unit}>
-                {unit} — {t(UNIT_LABEL_KEY[unit])}
+                {unit === "each" ? UNIT_SYMBOL.each : unit} — {t(UNIT_LABEL_KEY[unit])}
               </option>
             ))}
           </SelectField>
@@ -350,6 +355,7 @@ export function IngredientForm({ opened, ingredient, onClose }: IngredientFormPr
             hint={costHint()}
             inputMode="decimal"
             required
+            name="current_unit_cost"
             value={draft.current_unit_cost}
             error={check.errorFor("current_unit_cost")}
             onChange={(event) => set("current_unit_cost", event.currentTarget.value)}
@@ -359,6 +365,7 @@ export function IngredientForm({ opened, ingredient, onClose }: IngredientFormPr
             hint={quantityHint(draft.par_qty_base)}
             inputMode="decimal"
             required
+            name="par_qty_base"
             value={draft.par_qty_base}
             error={check.errorFor("par_qty_base")}
             onChange={(event) => set("par_qty_base", event.currentTarget.value)}
@@ -368,6 +375,7 @@ export function IngredientForm({ opened, ingredient, onClose }: IngredientFormPr
             hint={quantityHint(draft.min_on_hand_base)}
             inputMode="decimal"
             required
+            name="min_on_hand_base"
             value={draft.min_on_hand_base}
             error={check.errorFor("min_on_hand_base")}
             onChange={(event) => set("min_on_hand_base", event.currentTarget.value)}
@@ -377,6 +385,7 @@ export function IngredientForm({ opened, ingredient, onClose }: IngredientFormPr
               label={t("catalog.ingredient.density")}
               hint={t("catalog.ingredient.densityHint")}
               inputMode="decimal"
+              name="density_g_per_ml"
               value={draft.density_g_per_ml}
               error={check.errorFor("density_g_per_ml")}
               onChange={(event) => set("density_g_per_ml", event.currentTarget.value)}

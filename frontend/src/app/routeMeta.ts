@@ -18,11 +18,12 @@ import type { IconName } from "@/components/icons/Icon";
 import type { MessageKey } from "@/i18n/messages";
 
 /** The sidebar's groups, in the order they appear. */
-export const SECTIONS = ["operate", "catalog", "insight"] as const;
+export const SECTIONS = ["operate", "inventory", "catalog", "insight"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 export const SECTION_LABEL: Record<Section, MessageKey> = {
   operate: "nav.section.operate",
+  inventory: "nav.section.inventory",
   catalog: "nav.section.catalog",
   insight: "nav.section.insight",
 };
@@ -46,6 +47,34 @@ export const ROUTES: readonly RouteMeta[] = [
   { path: "/orders", titleKey: "nav.orders", icon: "orders", section: "operate", preview: true },
   { path: "/kitchen", titleKey: "nav.kitchen", icon: "kitchen", section: "operate", preview: true },
   { path: "/tables", titleKey: "nav.tables", icon: "tables", section: "operate", preview: true },
+  {
+    path: "/inventory/stock",
+    titleKey: "nav.stock",
+    icon: "inventory",
+    section: "inventory",
+    permission: "inventory.view_stock",
+  },
+  {
+    path: "/inventory/receipts",
+    titleKey: "nav.receipts",
+    icon: "receipt",
+    section: "inventory",
+    permission: "inventory.view_stock",
+  },
+  {
+    path: "/inventory/waste",
+    titleKey: "nav.waste",
+    icon: "trash",
+    section: "inventory",
+    permission: "inventory.view_stock",
+  },
+  {
+    path: "/inventory/counts",
+    titleKey: "nav.counts",
+    icon: "check",
+    section: "inventory",
+    permission: "inventory.view_stock",
+  },
   {
     path: "/catalog/ingredients",
     titleKey: "nav.ingredients",

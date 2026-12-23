@@ -1,17 +1,12 @@
 /**
- * A column chart, drawn by hand.
+ * A column chart, drawn by hand: a `map` over SVG rectangles, so no charting
+ * library and no second palette.
  *
- * A charting library is 50-150 kB for what is, at this size, a `map` over
- * rectangles. It also tends to arrive with its own colour opinions, which is
- * how a design system quietly acquires a second palette.
- *
- * The picture is hidden from assistive technology and the same numbers are
- * given as a table underneath it, visually hidden. A chart with an
- * `aria-label` that says "sales by hour" tells a screen reader user the title
- * and withholds the data; this gives them the data.
+ * The picture is hidden from assistive technology; the same figures are in the
+ * table under it, which anyone can open.
  */
 
-import { Stack, Text } from "@mantine/core";
+import { useT } from "@/i18n/context";
 
 export interface Bar {
   /** The axis label, already translated. */
@@ -23,81 +18,66 @@ export interface Bar {
 
 export interface BarChartProps {
   bars: readonly Bar[];
-  /** Names the figure for the screen-reader table's caption. */
+  /** Names the figure's table. */
   caption: string;
-  /** Column header for the value side of that table. */
+  categoryHeader: string;
   valueHeader: string;
-  height?: number;
 }
 
-export function BarChart({ bars, caption, valueHeader, height = 200 }: BarChartProps) {
+export function BarChart({ bars, caption, categoryHeader, valueHeader }: BarChartProps) {
+  const t = useT();
   const peak = Math.max(...bars.map((bar) => bar.value), 1);
+  const slot = 100 / Math.max(bars.length, 1);
 
   return (
-    <figure style={{ margin: 0 }}>
-      <Stack gap="var(--space-2)">
-        <div
-          aria-hidden="true"
-          style={{
-            display: "grid",
-            gridTemplateColumns: `repeat(${bars.length}, minmax(0, 1fr))`,
-            alignItems: "end",
-            gap: "var(--space-1)",
-            height,
-          }}
-        >
-          {bars.map((bar) => (
-            <div
+    <figure className="chart">
+      <svg className="columns" aria-hidden="true">
+        {bars.map((bar, index) => {
+          const height = Math.max((bar.value / peak) * 100, 1.5);
+          return (
+            <rect
               key={bar.label}
-              title={`${bar.label}: ${bar.display}`}
-              style={{
-                height: `${Math.max((bar.value / peak) * 100, 1.5)}%`,
-                background:
-                  bar.value === peak
-                    ? "var(--action)"
-                    : "color-mix(in srgb, var(--action) 45%, transparent)",
-                borderRadius: "var(--radius-sm) var(--radius-sm) 0 0",
-                transition: "height var(--duration-enter) var(--ease-out)",
-              }}
-            />
-          ))}
-        </div>
+              className={bar.value === peak ? "bar peak" : "bar"}
+              x={`${(index + 0.07) * slot}%`}
+              y={`${100 - height}%`}
+              width={`${slot * 0.86}%`}
+              height={`${height}%`}
+            >
+              <title>{`${bar.label}: ${bar.display}`}</title>
+            </rect>
+          );
+        })}
+      </svg>
 
-        <div
-          aria-hidden="true"
-          style={{
-            display: "grid",
-            gridTemplateColumns: `repeat(${bars.length}, minmax(0, 1fr))`,
-            gap: "var(--space-1)",
-            borderTop: "1px solid var(--border)",
-            paddingTop: "var(--space-2)",
-          }}
-        >
-          {bars.map((bar) => (
-            <Text key={bar.label} size="xs" c="dimmed" ta="center" style={{ overflow: "hidden" }}>
-              {bar.label}
-            </Text>
-          ))}
-        </div>
-      </Stack>
+      <div className="chart-axis" aria-hidden="true">
+        {bars.map((bar) => (
+          <span key={bar.label}>{bar.label}</span>
+        ))}
+      </div>
 
-      <table className="visually-hidden">
-        <caption>{caption}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{caption}</th>
-            <th scope="col">{valueHeader}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {bars.map((bar) => (
-            <tr key={bar.label}>
-              <th scope="row">{bar.label}</th>
-              <td>{bar.display}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <details>
+        <summary className="hint">{t("reports.asTable")}</summary>
+        <div className="tbl-wrap">
+          <table className="tbl" aria-label={caption}>
+            <thead>
+              <tr>
+                <th>{categoryHeader}</th>
+                <th className="r">{valueHeader}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bars.map((bar) => (
+                <tr key={bar.label}>
+                  <td data-label={categoryHeader}>{bar.label}</td>
+                  <td data-label={valueHeader} className="r num">
+                    {bar.display}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </figure>
   );
 }

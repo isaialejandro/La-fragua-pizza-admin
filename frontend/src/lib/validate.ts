@@ -79,6 +79,12 @@ export function money(value: string, max = 1_000_000): ErrorCode | null {
   return n > 0 && n <= max ? null : "money";
 }
 
+/** At most `digits` before the point: a server column's size, checked without a float. */
+export function maxWhole(value: string, digits: number): ErrorCode | null {
+  const whole = value.trim().replace(/\..*$/, "").replace(/^0+/, "");
+  return whole.length > digits ? "range" : null;
+}
+
 export function range(value: string, min: number, max: number): ErrorCode | null {
   if (isBlank(value)) return null;
   const n = Number(value.trim());
