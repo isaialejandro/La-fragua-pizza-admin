@@ -160,6 +160,7 @@ data.
 | `/tables` | **Mesas** — the floor plan, each table free, seated, waiting to pay or needing cleaning. *Preview* |
 | `/catalog/ingredients` | Ingredients: list, search, filter, sort, and the forms. See below. **Real** |
 | `/catalog/categories` | The groups ingredients belong to. Same controls, fewer columns. **Real** |
+| `/catalog/brands` | Ingredient brands. Same screen as categories. **Real** |
 | `/customers` | **Clientes** — who orders, how often, and what they spend. *Preview* |
 | `/reports` | **Reportes** — the week by day, the best sellers, the payment split. *Preview* |
 | `/403` | You do not hold the permission |
@@ -182,12 +183,12 @@ Everything the kitchen buys and uses, one row each:
 
 | Column | Means |
 |---|---|
-| **Name** | The Spanish name, with the English one underneath when it differs |
+| **Name** | The ingredient, with its brand underneath when it has one |
 | **Category** | Its group, or *Sin categoría* when it has none |
 | **Base unit** | `g`, `ml` or `each` — the unit everything is *stored* in |
-| **Par** | The level you want to keep on hand |
+| **Par** | The level you want to keep on hand, in kg, L or pieces |
 | **Min** | The level that should trigger a purchase |
-| **Unit cost** | The current cost of one base unit |
+| **Unit cost** | The current cost of one kg, litre or piece |
 | **Status** | Active, or retired from new use without losing its history |
 | **Packages** | Opens that ingredient's purchase presentations |
 
@@ -196,6 +197,15 @@ category and status filters and the sort column are all part of the URL — a li
 copied from the browser bar reopens exactly the view you were looking at, for
 whoever you send it to, and survives a reload. Clearing a filter takes it back
 out of the address rather than leaving it there set to "all".
+
+**On a phone** each row becomes a card, and a *Sort* list replaces the column
+headings.
+
+**Forms check as you save.** A missing or badly written field is marked and
+nothing is sent: names and slugs are required, amounts cannot be negative, and
+each number allows as many decimals as the database keeps (unit cost 4, par and
+minimum 3, density 5). Anything only the server can know, such as a slug already
+in use, comes back on that same field.
 
 **Who sees the buttons.** *New*, *Edit* and *Delete* appear only for a role that
 holds the matching permission (`catalog.manage_products` for ingredients,
@@ -208,6 +218,47 @@ something else already depends on the row — a recipe using an ingredient, an
 ingredient in a category — the server refuses and the reason is shown. Setting
 the row inactive is usually what you want instead: it stops new use and keeps
 the history.
+
+**Category and brand from inside the form.** The **+** beside each creates one
+without leaving the ingredient you are typing, and selects it. It appears only if
+your role may manage that list.
+
+**What cannot be removed.** An ingredient with packages, and a category or brand
+that any ingredient uses, cannot be deleted: deactivate it instead. A deactivated
+one stays where it is already used but cannot be newly chosen. An ingredient's
+base unit is locked once it has packages.
+
+### Catalogue → Brands
+
+Whose product each ingredient is. Same fields and controls as categories.
+
+**Entering amounts.** *Enter amounts in* chooses kg or g (L or ml). Cost, target
+and minimum are all in that unit, and the line under each shows what it equals.
+For 1 kg bags of flour at $120, wanting 5 bags on hand and buying more below 1:
+cost `120` per kg, target `5`, minimum `1`. **Density** is grams per millilitre,
+not the package size: leave it empty for dry goods.
+
+The bag itself (1 kg, $120) is a *package*, added from the ingredient's row.
+The bags you actually receive are *lots*.
+
+### Lots and expiry dates
+
+**Lots** on an ingredient's row records each delivery with its own expiry date,
+which is required. A case of 12 cartons of milk today and 3 loose cartons next
+week are two lots of one ingredient: choose the package and how many, or a loose
+quantity and its unit. The quantity of a lot cannot be edited; delete a mistake
+and enter it again. **Mark used up** takes a lot out of stock and out of the
+alerts.
+
+The **bell** shows every lot in stock that expires within 7 days, or already
+has. A lot is a record of what arrived, not a running balance: what is left of it
+is not tracked yet.
+
+### One name per brand
+
+The same name with a different brand is a different ingredient. The same name
+and brand twice is refused: add a lot to the existing one. Names get a capital
+first letter as you type.
 
 ### Purchase presentations
 
