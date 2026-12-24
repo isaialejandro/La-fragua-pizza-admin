@@ -1,0 +1,178 @@
+[project]
+name = "lafragua-backend"
+version = "0.1.0"
+description = "La Fragua Pizza Admin - backend"
+requires-python = ">=3.14"
+
+# Dependencies live in requirements.txt / requirements-dev.txt so the Docker
+# build can cache them independently of this file. This section configures
+# tooling only.
+
+# ---------------------------------------------------------------- black ----
+[tool.black]
+line-length = 100
+target-version = ["py314"]
+extend-exclude = '''
+/(
+  | migrations
+)/
+'''
+
+# ---------------------------------------------------------------- isort ----
+[tool.isort]
+profile = "black"
+line_length = 100
+known_first_party = ["config", "apps"]
+skip_glob = ["*/migrations/*"]
+
+# ----------------------------------------------------------------- ruff ----
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort (consistency check; isort itself does the sorting)
+    "B",    # flake8-bugbear
+    "C4",   # comprehensions
+    "DJ",   # flake8-django
+    "UP",   # pyupgrade
+    "RUF",  # ruff-specific
+    "T20",  # no print() -- use logging
+    "S",    # bandit-equivalent lint subset
+]
+ignore = [
+    "E501",   # line length is black's job
+    # Django and DRF are declarative: Meta.constraints, Meta.permissions,
+    # ModelAdmin.list_display, Serializer.Meta.fields and our own
+    # permission_map are all mutable class attributes by framework design.
+    # RUF012 wants ClassVar annotations on every one of them, which neither
+    # Django's documentation nor its ecosystem does. 56 findings, zero bugs.
+    "RUF012",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Assertions and hardcoded test values are fine in tests.
+"*/tests/*" = ["S101", "S105", "S106"]
+"conftest.py" = ["S101", "S105", "S106"]
+# Settings modules legitimately read and re-export names.
+"config/settings/*" = ["F403", "F405"]
+
+# ----------------------------------------------------------------- mypy ----
+[tool.mypy]
+python_version = "3.14"
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+strict = true
+warn_unreachable = true
+# django-unfold and django-modeltranslation ship no type stubs, so their base
+# classes resolve to Any. Under strict mode every `class FooAdmin(ModelAdmin)`
+# would then be an error. Subclassing Any is the price of using them; the rest
+# of strict mode still applies.
+disallow_subclassing_any = false
+# Migrations are generated code. Settings modules are built from `import *`,
+# which makes every re-exported name `object` to mypy -- there is no way to
+# type them without abandoning the layered-settings pattern itself.
+exclude = ['migrations/', 'config/settings/']
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[[tool.mypy.overrides]]
+module = ["procrastinate.*", "modeltranslation.*", "unfold.*", "environ.*", "allauth.*", "django_filters.*"]
+ignore_missing_imports = true
+
+# Admin modules subclass unstubbed third-party generics (ModelAdmin,
+# TabularInline, TabbedTranslationAdmin), which cannot be parameterised
+# without stubs that do not exist.
+[[tool.mypy.overrides]]
+module = ["apps.*.admin"]
+disallow_any_generics = false
+
+# Settings are assembled with `import *`; see the exclude note above. Declared
+# here too because mypy's exclude does not apply to paths passed explicitly on
+# the command line.
+[[tool.mypy.overrides]]
+module = ["config.settings.*"]
+ignore_errors = true
+
+# django-stubs cannot resolve the default manager on a model that
+# modeltranslation has rewritten at app-load time. The manager is Django's own
+# and works at runtime; only the static resolution fails.
+[[tool.mypy.overrides]]
+module = ["apps.catalog.models"]
+disable_error_code = ["django-manager-missing"]
+
+# drf-spectacular ships no complete annotations, so calling into AutoSchema
+# internals or SchemaGenerator trips no-untyped-call / no-any-return. Scoped to
+# the three modules that touch them rather than relaxed project-wide.
+[[tool.mypy.overrides]]
+module = [
+    "apps.core.api.schema",
+    "apps.core.tests.test_schema_contract",
+    "apps.core.tests.test_schema_internals",
+]
+disable_error_code = ["no-untyped-call", "no-any-return"]
+
+# modeltranslation creates name_es / name_en at model-load time, so they are
+# invisible to static analysis by construction. Tests that assert on them are
+# exercising exactly that dynamism.
+[[tool.mypy.overrides]]
+module = ["apps.*.tests.*", "conftest"]
+disallow_any_explicit = false
+warn_unreachable = false
+
+# --------------------------------------------------------------- bandit ----
+[tool.bandit]
+exclude_dirs = ["tests", "migrations", ".venv"]
+
+# --------------------------------------------------------------- pytest ----
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py", "tests.py"]
+addopts = [
+    # Not only DJANGO_SETTINGS_MODULE above: pytest-django lets a real
+    # environment variable win over the ini value, and docker compose sets
+    # DJANGO_SETTINGS_MODULE=config.settings.local for the web service. So
+    # `make test` silently ran the suite against local settings -- DEBUG on,
+    # browsable renderer, the migration linter installed -- while CI ran it
+    # against test settings. The command line beats both.
+    "--ds=config.settings.test",
+    "--strict-markers",
+    "--strict-config",
+    "-ra",
+]
+markers = [
+    "unit: isolated logic, no database",
+    "integration: touches the database or the API surface",
+    "e2e: full user flow",
+]
+filterwarnings = ["error::DeprecationWarning"]
+
+# ------------------------------------------------------------- coverage ----
+[tool.coverage.run]
+source = ["apps", "config"]
+omit = [
+    "*/migrations/*",
+    "*/tests/*",
+    "*/conftest.py",
+    "config/wsgi.py",
+    "config/asgi.py",
+    "manage.py",
+]
+branch = true
+
+[tool.coverage.report]
+# The project standard is 80%; the backend is held to 98% because it is
+# already there and a floor is the only thing that keeps it there. Lower this
+# deliberately and in a commit of its own, never to make a red build pass.
+fail_under = 98
+show_missing = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@abstractmethod",
+]

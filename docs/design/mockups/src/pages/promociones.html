@@ -1,0 +1,79 @@
+<div class="page-head">
+  <div><div class="eyebrow">Ventas</div><h1>Promociones</h1><p class="muted" style="margin:6px 0 0">Descuentos, combos y regalos. Cada uno tiene vigencia y reglas.</p></div>
+  <div class="acts"><button class="btn primary" data-open="#promo-form">{{plus}} Nueva promoción</button></div>
+</div>
+
+<div class="toolbar" role="group" aria-label="Tipo">
+  <button class="chip" data-single aria-pressed="true">Todas</button>
+  <button class="chip" data-single aria-pressed="false">Descuentos</button>
+  <button class="chip" data-single aria-pressed="false">Combos</button>
+  <button class="chip" data-single aria-pressed="false">Regalos</button>
+  <button class="chip" data-single aria-pressed="false">Vencidas</button>
+</div>
+
+<div class="grid-stats" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+  <div class="stat"><div class="k">Activas hoy</div><div class="figure">4</div><div class="d">2 vencen esta semana</div></div>
+  <div class="stat"><div class="k">Canjes hoy</div><div class="figure">27</div><div class="d"><b>+6</b> vs. el viernes pasado</div></div>
+  <div class="stat"><div class="k">Descuento otorgado</div><div class="figure">$1,240</div><div class="d">de $18,420 en ventas</div></div>
+</div>
+
+<div class="split even" style="margin-top:var(--gap)">
+  <article class="promo">
+    <div class="head"><div><span class="tag ok">Activa</span></div><button class="iconbtn" aria-label="Editar Martes de pizza">{{edit}}</button></div>
+    <div class="title">Martes de pizza</div>
+    <div class="sub muted">Martes, 18:00 a 22:00 · todo el menú de pizzas</div>
+    <div class="price">−15%</div>
+    <ul><li>Aplica a pizzas Mediana y Grande</li><li>No combina con otros descuentos</li></ul>
+  </article>
+
+  <article class="promo combo">
+    <div class="head"><div><span class="tag ok">Activo</span></div><button class="iconbtn" aria-label="Editar Combo familiar">{{edit}}</button></div>
+    <div class="title">Combo familiar</div>
+    <div class="sub muted">Siempre · precio fijo</div>
+    <div class="price">$449.00 <span class="muted" style="font-size:13px;text-decoration:line-through">$527.00</span></div>
+    <ul><li>2 pizzas Grandes a elegir</li><li>1 refresco de 2 litros</li><li>1 orden de pan de ajo</li></ul>
+  </article>
+
+  <article class="promo gift">
+    <div class="head"><div><span class="tag warn">Vence en 3 días</span></div><button class="iconbtn" aria-label="Editar Regalo cumpleaños">{{edit}}</button></div>
+    <div class="title">Regalo de cumpleaños</div>
+    <div class="sub muted">Se entrega al cliente en su mes de cumpleaños</div>
+    <div class="price">Postre gratis</div>
+    <ul><li>Un postre a elegir de la carta</li><li>Canje único por cliente y año</li></ul>
+  </article>
+
+  <article class="promo">
+    <div class="head"><div><span class="tag neutral">Programada</span></div><button class="iconbtn" aria-label="Editar Dos x uno lunes">{{edit}}</button></div>
+    <div class="title">2 × 1 en bebidas</div>
+    <div class="sub muted">Lunes y martes, todo el día</div>
+    <div class="price">Lleva 2, paga 1</div>
+    <ul><li>Aplica a bebidas de la categoría Bebidas</li></ul>
+  </article>
+</div>
+
+<div class="scrim" id="promo-form" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="pf-title" style="width:min(560px,100%)">
+    <header><div><h2 id="pf-title">Nueva promoción</h2><p>Elige el tipo primero: el formulario cambia según el tipo.</p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="field"><span class="lbl">Tipo *</span>
+        <div class="seg" role="group" aria-label="Tipo de promoción">
+          <button type="button" data-single aria-pressed="true">Descuento</button>
+          <button type="button" data-single aria-pressed="false">Combo</button>
+          <button type="button" data-single aria-pressed="false">Regalo</button>
+        </div></div>
+      <div class="grid-form">
+        <div class="field wide"><label for="pf-name">Nombre *</label><input id="pf-name" placeholder="Ej. Martes de pizza"/ data-rules="required"></div>
+        <div class="field"><label for="pf-value">Descuento % *</label><input id="pf-value" inputmode="numeric" placeholder="15"/ data-rules="required percent"><span class="hint">Entre 1 y 30.</span></div>
+        <div class="field"><label for="pf-scope">Aplica a</label><select id="pf-scope"><option>Todo el menú</option><option>Pizzas</option><option>Bebidas</option><option>Postres</option></select></div>
+        <div class="field"><label for="pf-from">Desde *</label><input id="pf-from" type="datetime-local"/ data-rules="required dateOrder" data-before="#pf-to"></div>
+        <div class="field"><label for="pf-to">Hasta *</label><input id="pf-to" type="datetime-local"/ data-rules="required"></div>
+        <div class="field"><label for="pf-days">Días</label><select id="pf-days"><option>Todos los días</option><option>Lunes a viernes</option><option>Fin de semana</option><option>Martes</option></select></div>
+        <div class="field"><label for="pf-max">Usos máximos por cliente</label><input id="pf-max" inputmode="numeric" placeholder="Sin límite"/></div>
+        <div class="field wide"><label for="pf-note">Reglas visibles en caja</label><textarea id="pf-note" placeholder="Ej. No combina con otros descuentos"></textarea></div>
+      </div>
+      <div class="bigtoggle"><span>Activa</span><button type="button" class="switch" role="switch" aria-checked="true" aria-label="Activa"></button></div>
+      <div class="alert" hidden id="pf-err"></div>
+    </div>
+    <footer><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" data-close>Guardar promoción</button></footer>
+  </form>
+</div>

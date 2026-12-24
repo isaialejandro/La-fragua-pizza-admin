@@ -1,0 +1,51 @@
+# --- Claude Code / agent files: live in the folder, never tracked ---
+.claude/
+CLAUDE.md
+CONTEXT.md
+AGENTS.md
+.mcp.json
+docs/plan/
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+
+# --- Django ---
+/backend/staticfiles/
+/backend/mediafiles/
+*.log
+
+# --- Node / frontend ---
+node_modules/
+/frontend/dist/
+/frontend/.vite/
+# vitest/istanbul output. The Python equivalents are htmlcov/ and coverage.xml
+# above; this is the JS convention and a different directory.
+coverage/
+npm-debug.log*
+
+# --- Tooling / OS ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Built from the committed .po files
+*.mo

@@ -1,0 +1,41 @@
+<div class="page-head">
+  <div><div class="eyebrow">Base de clientes</div><h1>Clientes</h1><p class="muted" style="margin:6px 0 0">Datos de contacto, historial y canjes. Solo lo necesario para atender.</p></div>
+  <div class="acts"><button class="btn primary" data-open="#client-form">{{plus}} Nuevo cliente</button></div>
+</div>
+
+<section class="panel">
+  <header>
+    <div class="toolbar" style="flex:1"><label class="search"><span class="sr">Buscar cliente</span>{{search}}<input type="search" placeholder="Buscar por nombre o teléfono" data-filter="#clients" data-count="#cl-count"/></label></div>
+    <span class="hint" id="cl-count">5 de 5</span>
+  </header>
+  <div class="body flush" id="clients">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Cliente</th><th>Teléfono</th><th>Último pedido</th><th class="r">Pedidos</th><th class="r">Gasto</th><th>Nivel</th><th><span class="sr">Acciones</span></th></tr></thead>
+      <tbody>
+        <tr data-search="Rocío Hernández 555 441 2093"><td data-label="Cliente"><b>Rocío Hernández</b><div class="hint">Desde mar. 2024</div></td><td data-label="Teléfono" class="num">555 441 2093</td><td data-label="Último pedido">Hoy · 19:12</td><td data-label="Pedidos" class="r num">38</td><td data-label="Gasto" class="r num">$7,240</td><td data-label="Nivel"><span class="tag ok">Frecuente</span></td><td class="noLabel"><div class="acts"><button class="iconbtn" data-open="#client-form" aria-label="Editar Rocío Hernández">{{edit}}</button></div></td></tr>
+        <tr data-search="Jorge Medina 555 230 1188"><td data-label="Cliente"><b>Jorge Medina</b></td><td data-label="Teléfono" class="num">555 230 1188</td><td data-label="Último pedido">Hoy · 20:31</td><td data-label="Pedidos" class="r num">9</td><td data-label="Gasto" class="r num">$1,520</td><td data-label="Nivel"><span class="tag neutral">Nuevo</span></td><td class="noLabel"><div class="acts"><button class="iconbtn" data-open="#client-form" aria-label="Editar Jorge Medina">{{edit}}</button></div></td></tr>
+        <tr data-search="Ana Ruiz 555 900 3317 cumpleaños"><td data-label="Cliente"><b>Ana Ruiz</b><div class="hint">Cumple en enero</div></td><td data-label="Teléfono" class="num">555 900 3317</td><td data-label="Último pedido">Hoy · 20:14</td><td data-label="Pedidos" class="r num">22</td><td data-label="Gasto" class="r num">$4,180</td><td data-label="Nivel"><span class="tag ok">Frecuente</span></td><td class="noLabel"><div class="acts"><button class="iconbtn" data-open="#client-form" aria-label="Editar Ana Ruiz">{{edit}}</button></div></td></tr>
+        <tr data-search="Sara Vidal 555 770 1184 sin gluten"><td data-label="Cliente"><b>Sara Vidal</b><div class="hint">Nota: sin gluten</div></td><td data-label="Teléfono" class="num">555 770 1184</td><td data-label="Último pedido">Ayer</td><td data-label="Pedidos" class="r num">4</td><td data-label="Gasto" class="r num">$690</td><td data-label="Nivel"><span class="tag neutral">Nuevo</span></td><td class="noLabel"><div class="acts"><button class="iconbtn" data-open="#client-form" aria-label="Editar Sara Vidal">{{edit}}</button></div></td></tr>
+        <tr data-search="Luis Ángel 555 302 9921"><td data-label="Cliente"><b>Luis Ángel</b></td><td data-label="Teléfono" class="num">555 302 9921</td><td data-label="Último pedido">Hace 2 semanas</td><td data-label="Pedidos" class="r num">12</td><td data-label="Gasto" class="r num">$2,090</td><td data-label="Nivel"><span class="tag warn">Sin pedidos recientes</span></td><td class="noLabel"><div class="acts"><button class="iconbtn" data-open="#client-form" aria-label="Editar Luis Ángel">{{edit}}</button></div></td></tr>
+        <tr data-empty hidden><td colspan="7"><div class="empty">Ningún cliente coincide con la búsqueda.</div></td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<div class="scrim" id="client-form" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="cf-title" style="width:min(580px,100%)">
+    <header><div><h2 id="cf-title">Cliente</h2><p>Solo el nombre es obligatorio. El teléfono sirve para avisos de pedido.</p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="grid-form">
+        <div class="field"><label for="cf-name">Nombre *</label><input id="cf-name" autocomplete="name"/ data-rules="required"></div>
+        <div class="field"><label for="cf-phone">Teléfono</label><input id="cf-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="55 0000 0000"/ data-rules="phone"></div>
+        <div class="field"><label for="cf-mail">Correo</label><input id="cf-mail" type="email" autocomplete="email"/ data-rules="email"></div>
+        <div class="field"><label for="cf-bday">Cumpleaños</label><input id="cf-bday" type="date"/><span class="hint">Activa el regalo de cumpleaños.</span></div>
+        <div class="field wide"><label for="cf-addr">Dirección de entrega</label><textarea id="cf-addr" placeholder="Para pedidos a domicilio"></textarea></div>
+        <div class="field wide"><label for="cf-note">Preferencias y alergias</label><textarea id="cf-note" placeholder="Ej. sin gluten, sin picante"></textarea></div>
+      </div>
+      <div class="bigtoggle"><span>Aceptó recibir promociones por mensaje</span><button type="button" class="switch" role="switch" aria-checked="false" aria-label="Acepta promociones"></button></div>
+    </div>
+    <footer><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" data-close>Guardar cliente</button></footer>
+  </form>
+</div>

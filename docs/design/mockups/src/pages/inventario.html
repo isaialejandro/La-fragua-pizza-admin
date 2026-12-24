@@ -1,0 +1,72 @@
+<div class="page-head">
+  <div><div class="eyebrow">Almacén · cocina</div><h1>Inventario</h1><p class="muted" style="margin:6px 0 0">Existencias de ingredientes, con movimientos y alertas de mínimo.</p></div>
+  <div class="acts">
+    <button class="btn" data-open="#adjust">{{edit}} Registrar movimiento</button>
+    <button class="btn primary" data-open="#ingredient">{{plus}} Nuevo ingrediente</button>
+  </div>
+</div>
+
+<div class="grid-stats">
+  <div class="stat"><div class="k">Ingredientes activos</div><div class="figure">38</div><div class="d">4 sin existencia</div></div>
+  <div class="stat"><div class="k">Bajo el mínimo</div><div class="figure" style="color:var(--state-err-text)">5</div><div class="d">Revisar antes de la comida</div></div>
+  <div class="stat"><div class="k">Valor en almacén</div><div class="figure">$21,380</div><div class="d">a costo de compra</div></div>
+</div>
+
+<div class="alert err" role="status">Queso mozzarella: quedan 1.2 kg, el mínimo es 4 kg.</div>
+
+<section class="panel">
+  <header>
+    <div class="toolbar" style="flex:1"><label class="search"><span class="sr">Buscar ingrediente</span>{{search}}<input type="search" placeholder="Buscar ingrediente o proveedor" data-filter="#stock" data-count="#stock-count"/></label>
+      <select aria-label="Categoría" class="select select-center" style="min-height:var(--touch-min);width:auto;padding-right:38px"><option>Todas las categorías</option><option>Lácteos</option><option>Harinas</option><option>Verduras</option><option>Carnes</option></select></div>
+    <span class="hint" id="stock-count">9 de 9</span>
+  </header>
+  <div class="tbl-wrap">
+    <table class="tbl" id="stock">
+      <thead><tr><th>Ingrediente</th><th>Categoría</th><th class="r">Existencia</th><th class="r">Mínimo</th><th>Estado</th><th class="r">Costo unitario</th><th>Proveedor</th></tr></thead>
+      <tbody>
+        <tr data-search="Queso mozzarella lácteos proveedor lácteos del valle"><td data-label="Ingrediente" class="noLabel"><b>Queso mozzarella</b></td><td data-label="Categoría">Lácteos</td><td data-label="Existencia" class="r num">1.2 kg</td><td data-label="Mínimo" class="r num">4 kg</td><td data-label="Estado"><span class="tag err">Bajo mínimo</span></td><td data-label="Costo" class="r num">$185.00/kg</td><td data-label="Proveedor">Lácteos del Valle</td></tr>
+        <tr data-search="Harina 000 harinas molinos"><td data-label="Ingrediente" class="noLabel"><b>Harina 000</b></td><td data-label="Categoría">Harinas</td><td data-label="Existencia" class="r num">22 kg</td><td data-label="Mínimo" class="r num">10 kg</td><td data-label="Estado"><span class="tag ok">Suficiente</span></td><td data-label="Costo" class="r num">$32.00/kg</td><td data-label="Proveedor">Molinos Reyes</td></tr>
+        <tr data-search="Jitomate verduras"><td data-label="Ingrediente" class="noLabel"><b>Jitomate saladette</b></td><td data-label="Categoría">Verduras</td><td data-label="Existencia" class="r num">6 kg</td><td data-label="Mínimo" class="r num">5 kg</td><td data-label="Estado"><span class="tag warn">Cerca del mínimo</span></td><td data-label="Costo" class="r num">$28.00/kg</td><td data-label="Proveedor">Huerta Sur</td></tr>
+        <tr data-search="Pepperoni carnes"><td data-label="Ingrediente" class="noLabel"><b>Pepperoni</b></td><td data-label="Categoría">Carnes</td><td data-label="Existencia" class="r num">0 kg</td><td data-label="Mínimo" class="r num">2 kg</td><td data-label="Estado"><span class="tag err">Agotado</span></td><td data-label="Costo" class="r num">$210.00/kg</td><td data-label="Proveedor">Carnes Finas</td></tr>
+        <tr data-search="Tocino carnes"><td data-label="Ingrediente" class="noLabel"><b>Tocino</b></td><td data-label="Categoría">Carnes</td><td data-label="Existencia" class="r num">3.5 kg</td><td data-label="Mínimo" class="r num">2 kg</td><td data-label="Estado"><span class="tag ok">Suficiente</span></td><td data-label="Costo" class="r num">$240.00/kg</td><td data-label="Proveedor">Carnes Finas</td></tr>
+        <tr data-empty hidden><td colspan="7"><div class="empty">Ningún ingrediente coincide con la búsqueda.</div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="scrim" id="adjust" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="a-title">
+    <header><div><h2 id="a-title">Registrar movimiento</h2><p>Cada movimiento queda en el historial del ingrediente.</p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="field"><label for="a-ing">Ingrediente *</label><select id="a-ing" data-combo data-placeholder="Escribe para buscar un ingrediente" data-rules="required"><option>Queso mozzarella</option><option>Harina 000</option><option>Jitomate saladette</option><option>Pepperoni</option></select></div>
+      <div class="field"><span class="lbl">Tipo *</span>
+        <div class="seg" role="group"><button type="button" data-single aria-pressed="true">Entrada</button><button type="button" data-single aria-pressed="false">Salida</button><button type="button" data-single aria-pressed="false">Merma</button><button type="button" data-single aria-pressed="false">Ajuste</button></div></div>
+      <div class="grid-form">
+        <div class="field"><label for="a-qty">Cantidad *</label><input id="a-qty" inputmode="decimal" placeholder="0.00"/ data-rules="required money"></div>
+        <div class="field"><label for="a-unit">Unidad</label><select id="a-unit"><option>kg</option><option>g</option><option>L</option><option>pieza</option></select></div>
+        <div class="field"><label for="a-cost">Costo unitario</label><input id="a-cost" inputmode="decimal" placeholder="0.00"/ data-rules="money"></div>
+        <div class="field"><label for="a-doc">Factura o remisión</label><input id="a-doc" placeholder="Opcional"/></div>
+        <div class="field wide"><label for="a-note">Motivo</label><textarea id="a-note" placeholder="Obligatorio para merma y ajuste"></textarea></div>
+      </div>
+    </div>
+    <footer><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" data-close>Guardar movimiento</button></footer>
+  </form>
+</div>
+
+<div class="scrim" id="ingredient" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="i-title" style="width:min(560px,100%)">
+    <header><div><h2 id="i-title">Nuevo ingrediente</h2><p>Los campos con * son obligatorios.</p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="grid-form">
+        <div class="field wide"><label for="i-name">Nombre *</label><input id="i-name"/ data-rules="required"></div>
+        <div class="field"><label for="i-cat">Categoría *</label><select id="i-cat"><option>Lácteos</option><option>Harinas</option><option>Verduras</option><option>Carnes</option><option>Otros</option></select></div>
+        <div class="field"><label for="i-unit">Unidad *</label><select id="i-unit"><option>kg</option><option>g</option><option>L</option><option>pieza</option></select></div>
+        <div class="field"><label for="i-min">Mínimo *</label><input id="i-min" inputmode="decimal"/ data-rules="required decimal"></div>
+        <div class="field"><label for="i-cost">Costo unitario *</label><input id="i-cost" inputmode="decimal" placeholder="$0.00"/ data-rules="required money"></div>
+        <div class="field wide"><label for="i-sup">Proveedor</label><input id="i-sup"/></div>
+      </div>
+    </div>
+    <footer><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" data-close>Guardar ingrediente</button></footer>
+  </form>
+</div>

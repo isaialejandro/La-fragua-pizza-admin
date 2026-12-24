@@ -1,0 +1,14 @@
+# Runtime dependencies. Versions verified against PyPI 2026-12-07.
+Django==6.1.4
+djangorestframework==3.18.3
+drf-spectacular==0.30.0
+psycopg[binary]==3.3.9
+procrastinate[django]==3.12.0
+django-modeltranslation==0.20.6
+django-allauth[headless]==65.23.1
+django-unfold==0.111.0
+django-cors-headers==4.9.0
+django-environ==0.12.0
+django-filter==26.2
+gunicorn==23.0.0
+whitenoise==6.11.0

@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<title>Finanzas · La Fragua Pizza Mx · mockup</title>
+<link rel="stylesheet" href="assets/design.css"/>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5" />
+<rect x="14" y="3" width="7" height="5" rx="1.5" />
+<rect x="14" y="12" width="7" height="9" rx="1.5" />
+<rect x="3" y="16" width="7" height="5" rx="1.5" /></symbol><symbol id="i-register" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2" />
+<path d="M7 8V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" />
+<path d="M8 13h8M8 17h5" /></symbol><symbol id="i-orders" viewBox="0 0 24 24"><path d="M8 4h8a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2Z" />
+<path d="M9 9h6M9 13h6" /></symbol><symbol id="i-kitchen" viewBox="0 0 24 24"><path d="M4 19h16" />
+<path d="M5 19a7 7 0 0 1 14 0" />
+<path d="M12 8V4" />
+<path d="M9 6h6" /></symbol><symbol id="i-tables" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" />
+<path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></symbol><symbol id="i-customers" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" />
+<path d="M3 20a6 6 0 0 1 12 0" />
+<path d="M16 5.5a3.5 3.5 0 0 1 0 7M18 20a6 6 0 0 0-3-5.2" /></symbol><symbol id="i-reports" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></symbol><symbol id="i-catalog" viewBox="0 0 24 24"><path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3Z" />
+<path d="M4 17h16M9 8h6" /></symbol><symbol id="i-category" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9Z" />
+<path d="M3 7.5 12 12l9-4.5M12 12v9" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" />
+<path d="m20 20-3.5-3.5" /></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6" />
+<path d="M10.5 19a2 2 0 0 0 3 0" /></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 7V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2" />
+<path d="M6 7v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7" />
+<path d="M10 11v6M14 11v6" /></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16Z" />
+<path d="m14 6 4 4" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" />
+<path d="M12 7v5l3 2" /></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2" />
+<circle cx="12" cy="12" r="2.5" /></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" />
+<path d="M2 10h20M6 15h3" /></symbol><symbol id="i-trendUp" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8" />
+<path d="M15 7h6v6" /></symbol><symbol id="i-trendDown" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8" />
+<path d="M15 17h6v-6" /></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19Z" />
+<path d="M12 10v4M12 17.5v.5" /></symbol><symbol id="i-chevronDown" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></symbol><symbol id="i-finance" viewBox="0 0 24 24"><path d="M3 20h18" />
+<path d="M6 16v-5M11 16V7M16 16v-3M21 16V4" /></symbol><symbol id="i-invoice" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z" />
+<path d="M14 3v5h5" />
+<path d="M10 13h6M10 17h6" /></symbol><symbol id="i-inventory" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z" />
+<path d="M3 8l9 5 9-5M12 13v8" /></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="4" rx="1" />
+<path d="M5 13v7h14v-7M12 9v11" />
+<path d="M12 9C10 5 7 5 7 7s3 2 5 2M12 9c2-4 5-4 5-2s-3 2-5 2" /></symbol><symbol id="i-discount" viewBox="0 0 24 24"><path d="M3 3h8l10 10-8 8L3 11z" />
+<circle cx="7.5" cy="7.5" r="1.3" />
+<path d="M14 10l-4 4" /></symbol><symbol id="i-combo" viewBox="0 0 24 24"><rect x="3" y="7" width="8" height="10" rx="2" />
+<rect x="13" y="4" width="8" height="7" rx="2" />
+<rect x="13" y="13" width="8" height="7" rx="2" /></symbol><symbol id="i-client" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" />
+<path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></symbol><symbol id="i-clients" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" />
+<path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5" />
+<path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5" /></symbol><symbol id="i-chef" viewBox="0 0 24 24"><path d="M6 13.5A3.5 3.5 0 0 1 7 6.7a5 5 0 0 1 10 0 3.5 3.5 0 0 1 1 6.8V19H6z" />
+<path d="M6 16h12" /></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2.5 2 3 0-3 0-5 1-8.5z" /></symbol><symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" />
+<path d="M12 9v4l2.5 2M9 2h6" /></symbol><symbol id="i-delivery" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7" />
+<circle cx="7" cy="17.5" r="1.8" />
+<circle cx="17" cy="17.5" r="1.8" /></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+<path d="M9 8h6M9 12h6" /></symbol><symbol id="i-recipe" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
+<path d="M5 17a3 3 0 0 1 3-3h11" /></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z" /></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" />
+<path d="M3 10h18M8 3v4M16 3v4" /></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6" />
+<rect x="3" y="9" width="18" height="8" rx="2" />
+<path d="M7 14h10v7H7z" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></symbol><symbol id="i-arrowLeft" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" />
+<path d="M12 11v6M12 7.5v.5" /></symbol><symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" />
+<path d="M8 11V7a4 4 0 0 1 8 0v4" /></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" />
+<path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" />
+<circle cx="12" cy="12" r="2.8" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" />
+<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7" /></symbol><symbol id="i-chevronRight" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol></defs></svg>
+<div class="app">
+  <aside class="rail" aria-label="Navegación principal">
+    <div class="mark"><span class="logo" aria-hidden="true"><svg class="i" style="width:30px;height:30px;color:var(--action)" aria-hidden="true" focusable="false"><use href="#i-flame"/></svg></span><span>La Fragua<small>Pizza Mx</small></span></div>
+    <nav class="nav"><h2>Operación</h2><a href="caja.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-register"/></svg><span>Caja</span></a><a href="comandas.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-orders"/></svg><span>Comandas</span></a><a href="cocina.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-kitchen"/></svg><span>Cocina</span></a><a href="mesas.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-tables"/></svg><span>Mesas</span></a><h2>Catálogo y ventas</h2><a href="promociones.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-discount"/></svg><span>Promociones</span></a><a href="inventario.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-inventory"/></svg><span>Inventario</span></a><a href="facturas.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-invoice"/></svg><span>Facturas</span></a><a href="finanzas.html" aria-current="page"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-finance"/></svg><span>Finanzas</span></a><h2>Análisis</h2><a href="resumen.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-dashboard"/></svg><span>Resumen</span></a><a href="clientes.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-clients"/></svg><span>Clientes</span></a><a href="reportes.html"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-reports"/></svg><span>Reportes</span></a></nav>
+    <p class="hint" style="margin-top:auto;padding:0 8px"><span class="pv-tag">Vista previa</span><br/>Datos de ejemplo. Nada se guarda.</p>
+  </aside>
+  <div class="scrim-nav" aria-hidden="true"></div>
+  <div class="main">
+    <header class="top">
+      <button class="burger" data-burger aria-label="Abrir navegación" aria-expanded="false"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></button>
+      <div class="crumbs">Catálogo y ventas / Finanzas</div>
+      <div class="grow"></div>
+      <span class="pv-tag">Vista previa</span>
+      <button class="iconbtn" data-theme-toggle aria-label="Cambiar a tema oscuro" aria-pressed="false"><span class="ico-moon"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg></span><span class="ico-sun"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg></span></button>
+      <span class="who"><span class="avatar" aria-hidden="true">IA</span><span>Caja 1</span></span>
+    </header>
+    <main id="main" class="content" tabindex="-1">
+<div class="page-head">
+  <div><div class="eyebrow">Caja · cierre del día</div><h1>Finanzas</h1><p class="muted" style="margin:6px 0 0">Cierre de caja, gastos y saldo del día.</p></div>
+  <div class="acts">
+    <button class="btn" data-open="#expense"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg> Registrar gasto</button>
+    <button class="btn primary" data-open="#close"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-cash"/></svg> Cerrar caja</button>
+  </div>
+</div>
+
+<div class="grid-stats">
+  <div class="stat"><div class="k">Ventas netas</div><div class="figure">$18,420</div><div class="d">después de descuentos</div></div>
+  <div class="stat"><div class="k">Efectivo esperado</div><div class="figure">$6,240</div><div class="d">fondo inicial $1,000</div></div>
+  <div class="stat"><div class="k">Gastos del día</div><div class="figure">$1,135</div><div class="d">4 registros</div></div>
+  <div class="stat"><div class="k">Utilidad estimada</div><div class="figure">$5,980</div><div class="d">ventas − gastos − costo</div></div>
+</div>
+
+<div class="split" style="margin-top:var(--gap)">
+  <section class="panel">
+    <header><h2>Ventas por método</h2><span class="hint">Hoy</span></header>
+    <div class="body">
+      <div class="donut">
+        <div class="ring" style="background:conic-gradient(var(--action) 0 45%,var(--accent) 45% 80%,var(--state-warn) 80% 100%)" role="img" aria-label="Efectivo 45%, tarjeta 35%, transferencia 20%"><div class="hole"><span>$18,420<br/><small class="muted">total</small></span></div></div>
+        <div class="list" style="flex:1;min-width:200px">
+          <div class="li"><span class="grow">Efectivo</span><span class="num">$8,289</span><span class="tag neutral">45%</span></div>
+          <div class="li"><span class="grow">Tarjeta</span><span class="num">$6,447</span><span class="tag neutral">35%</span></div>
+          <div class="li"><span class="grow">Transferencia</span><span class="num">$3,684</span><span class="tag neutral">20%</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <header><h2>Gastos del día</h2><button class="btn sm" data-open="#expense"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg> Agregar</button></header>
+    <div class="body flush"><div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Concepto</th><th>Categoría</th><th class="r">Monto</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Concepto">Gas LP</td><td data-label="Categoría">Servicios</td><td data-label="Monto" class="r num">$480.00</td></tr>
+        <tr><td data-label="Concepto">Hielo y bebidas</td><td data-label="Categoría">Insumos</td><td data-label="Monto" class="r num">$315.00</td></tr>
+        <tr><td data-label="Concepto">Propina del repartidor</td><td data-label="Categoría">Personal</td><td data-label="Monto" class="r num">$240.00</td></tr>
+        <tr><td data-label="Concepto">Papelería</td><td data-label="Categoría">Administración</td><td data-label="Monto" class="r num">$100.00</td></tr>
+      </tbody></table></div></div>
+  </section>
+</div>
+
+<div class="scrim" id="close" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="cl-title">
+    <header><div><h2 id="cl-title">Cierre de caja</h2><p>Cuenta el efectivo antes de confirmar.</p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="trow"><span>Fondo inicial</span><span class="num">$1,000.00</span></div>
+      <div class="trow"><span>Ventas en efectivo</span><span class="num">$8,289.00</span></div>
+      <div class="trow"><span>Gastos en efectivo</span><span class="num">−$1,135.00</span></div>
+      <div class="trow big"><span>Efectivo esperado</span><span class="figure">$8,154.00</span></div>
+      <div class="field"><label for="cl-count">Efectivo contado *</label><input id="cl-count" inputmode="decimal" placeholder="$0.00"/ data-rules="required money"></div>
+      <div class="field"><label for="cl-note">Nota del cierre</label><textarea id="cl-note" placeholder="Diferencias, incidencias"></textarea></div>
+      <div class="alert" hidden id="cl-diff">La diferencia se registrará en el cierre.</div>
+    </div>
+    <footer><button type="button" class="btn" data-close>Volver</button><button type="button" class="btn primary" data-close>Confirmar cierre</button></footer>
+  </form>
+</div>
+
+<div class="scrim" id="expense" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="ex-title">
+    <header><div><h2 id="ex-title">Registrar gasto</h2><p>Todo gasto se registra con su comprobante cuando exista.</p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="grid-form">
+        <div class="field wide"><label for="ex-concept">Concepto *</label><input id="ex-concept"/ data-rules="required"></div>
+        <div class="field"><label for="ex-cat">Categoría *</label><select id="ex-cat"><option>Insumos</option><option>Servicios</option><option>Personal</option><option>Administración</option><option>Otro</option></select></div>
+        <div class="field"><label for="ex-amount">Monto *</label><input id="ex-amount" inputmode="decimal" placeholder="$0.00"/ data-rules="required money"></div>
+        <div class="field"><label for="ex-pay">Forma de pago *</label><select id="ex-pay" data-rules="required"><option value="">Elegir forma de pago</option><option value="cash" selected>Efectivo</option><option value="card">Tarjeta</option><option value="transfer">Transferencia</option></select></div>
+        <div class="field"><label for="ex-file">Comprobante</label><label class="file-pick" for="ex-file"><span class="btn-file">Elegir archivo</span><span class="file-name" data-file-for="ex-file">Ningún archivo seleccionado</span><input id="ex-file" type="file" accept="image/*,.pdf" aria-label="Comprobante"/></label></div>
+      </div>
+    </div>
+    <footer><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" data-close>Guardar gasto</button></footer>
+  </form>
+</div>
+
+    </main>
+  </div>
+</div>
+<script>(function () {
+/**
+ * Field validation rules, shared by the app and the design mockups.
+ *
+ * Each rule takes the raw text a person typed and returns an error code, or
+ * null when the value is acceptable. Codes, not sentences: the screen turns a
+ * code into a message in the operator's language, so the rules stay the same
+ * in every locale.
+ *
+ * The mockups compile this file to plain JavaScript (see
+ * docs/design/mockups/build.py), so a rule changed here changes the mockups too.
+ */
+/** A text value is empty once surrounding spaces are removed. */
+function isBlank(value) {
+    return value.trim() === "";
+}
+function required(value) {
+    return isBlank(value) ? "required" : null;
+}
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function email(value) {
+    if (isBlank(value))
+        return null;
+    return EMAIL.test(value.trim()) ? null : "email";
+}
+/** Ten digits, spaces and dashes allowed in between. Mexican numbers. */
+function phone(value) {
+    if (isBlank(value))
+        return null;
+    const digits = value.replace(/[\s-]/g, "");
+    return /^\d{10}$/.test(digits) ? null : "phone";
+}
+/** Tax id: 12 characters for a company, 13 for a person. */
+const RFC = /^[A-ZÑ&]{3,4}\d{6}[A-Z\d]{3}$/;
+function rfc(value) {
+    if (isBlank(value))
+        return null;
+    const v = value.trim().toUpperCase();
+    return v.length === 12 || v.length === 13 ? (RFC.test(v) ? null : "rfc") : "rfc";
+}
+function integer(value) {
+    if (isBlank(value))
+        return null;
+    return /^-?\d+$/.test(value.trim()) ? null : "integer";
+}
+/** A positive or zero decimal with at most `places` digits after the point. */
+function decimal(value, places = 2) {
+    if (isBlank(value))
+        return null;
+    const v = value.trim();
+    const pattern = new RegExp(`^\\d+(\\.\\d{1,${places}})?$`);
+    return pattern.test(v) ? null : "decimal";
+}
+/** A money amount: decimal, up to two places, greater than zero. */
+function money(value, max = 1000000) {
+    if (isBlank(value))
+        return null;
+    const err = decimal(value, 2);
+    if (err)
+        return "money";
+    const n = Number(value.trim());
+    return n > 0 && n <= max ? null : "money";
+}
+function range(value, min, max) {
+    if (isBlank(value))
+        return null;
+    const n = Number(value.trim());
+    if (!Number.isFinite(n))
+        return "range";
+    return n >= min && n <= max ? null : "range";
+}
+function percent(value, max = 30) {
+    var _a;
+    if (isBlank(value))
+        return null;
+    return (_a = integer(value)) !== null && _a !== void 0 ? _a : range(value, 0, max);
+}
+function maxLength(value, max) {
+    return value.length > max ? "maxLength" : null;
+}
+function minLength(value, min) {
+    if (isBlank(value))
+        return null;
+    return value.trim().length < min ? "minLength" : null;
+}
+/** HH:MM, 24-hour clock. */
+function time(value) {
+    if (isBlank(value))
+        return null;
+    const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
+    return m ? null : "time";
+}
+/** A calendar date written YYYY-MM-DD that actually exists (no 31 February). */
+function date(value) {
+    if (isBlank(value))
+        return null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+    if (!m)
+        return "date";
+    const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const probe = new Date(Date.UTC(y, mo - 1, d));
+    const real = probe.getUTCFullYear() === y && probe.getUTCMonth() === mo - 1 && probe.getUTCDate() === d;
+    return real ? null : "date";
+}
+/** `from` must not be later than `to`. ISO dates or datetimes compare as text. */
+function dateOrder(from, to) {
+    if (isBlank(from) || isBlank(to))
+        return null;
+    return from.trim() <= to.trim() ? null : "dateOrder";
+}
+/** Spanish wording for each code. The app keeps its own copy in i18n. */
+const MESSAGES = {
+    required: "Este campo es obligatorio.",
+    email: "Escribe un correo válido, por ejemplo nombre@correo.com.",
+    phone: "Escribe un teléfono de 10 dígitos.",
+    rfc: "El RFC debe tener 12 o 13 caracteres válidos.",
+    integer: "Escribe un número entero.",
+    decimal: "Escribe un número con hasta 2 decimales.",
+    money: "Escribe un monto mayor que cero, con hasta 2 decimales.",
+    range: "El valor está fuera del rango permitido.",
+    maxLength: "El texto es demasiado largo.",
+    minLength: "El texto es demasiado corto.",
+    time: "Escribe una hora válida, por ejemplo 19:30.",
+    date: "Escribe una fecha válida con el formato AAAA-MM-DD.",
+    dateOrder: "La fecha de inicio no puede ser posterior a la de fin.",
+    percent: "Escribe un porcentaje entre 0 y 30.",
+};
+
+window.V = { isBlank, required, email, phone, rfc, integer, decimal, money, range, percent, maxLength, minLength, time, date, dateOrder, MESSAGES };
+})();
+
+/* Shared behaviour for every mockup. Plain JS, no dependencies. */
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+
+  // Theme: follow the OS until the user chooses; then remember it for the page.
+  function applyTheme(t) {
+    body.dataset.theme = t;
+    document.querySelectorAll("[data-theme-toggle]").forEach((b) => {
+      const dark = t === "dark";
+      b.setAttribute("aria-pressed", dark);
+      b.setAttribute("aria-label", dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
+    });
+  }
+  const osDark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(osDark ? "dark" : "light");
+  document.querySelectorAll("[data-theme-toggle]").forEach((b) =>
+    b.addEventListener("click", () => applyTheme(body.dataset.theme === "dark" ? "light" : "dark")));
+
+  // Navigation drawer below 1024px.
+  const rail = document.querySelector(".rail");
+  const scrim = document.querySelector(".scrim-nav");
+  function setNav(open) {
+    if (!rail) return;
+    rail.classList.toggle("open", open);
+    if (scrim) scrim.classList.toggle("open", open);
+    const b = document.querySelector("[data-burger]");
+    if (b) b.setAttribute("aria-expanded", open);
+  }
+  document.querySelectorAll("[data-burger]").forEach((b) => b.addEventListener("click", () => setNav(!rail.classList.contains("open"))));
+  if (scrim) scrim.addEventListener("click", () => setNav(false));
+  document.querySelectorAll(".rail a").forEach((a) => a.addEventListener("click", () => setNav(false)));
+
+
+  // ---------- Validation ----------
+  // Each field lists its rules in data-rules ("required phone"). Limits come
+  // from data-min, data-max, data-decimals and data-before (a date that must
+  // not be later than another). Rules live in validate.js; messages here.
+  const MSG = {
+    required: "Este campo es obligatorio.", email: "Escribe un correo válido, por ejemplo nombre@correo.com.",
+    phone: "Escribe un teléfono de 10 dígitos.", rfc: "El RFC debe tener 12 o 13 caracteres válidos.",
+    integer: "Escribe un número entero.", decimal: "Escribe un número con hasta 2 decimales.",
+    money: "Escribe un monto mayor que cero, con hasta 2 decimales.", range: "El valor está fuera del rango permitido.",
+    time: "Escribe una hora válida, por ejemplo 19:30.", date: "Escribe una fecha válida con el formato AAAA-MM-DD.", dateOrder: "La fecha de inicio no puede ser posterior a la de fin.",
+    percent: "Escribe un porcentaje entre 0 y 30.", maxLength: "El texto es demasiado largo.", minLength: "El texto es demasiado corto."
+  };
+  function fieldError(el) {
+    const v = el.value || "";
+    const rules = (el.dataset.rules || "").split(/\s+/).filter(Boolean);
+    for (const r of rules) {
+      let code = null;
+      if (r === "required") code = window.V.required(v);
+      else if (r === "email") code = window.V.email(v);
+      else if (r === "phone") code = window.V.phone(v);
+      else if (r === "rfc") code = window.V.rfc(v);
+      else if (r === "integer") code = window.V.integer(v);
+      else if (r === "decimal") code = window.V.decimal(v);
+      else if (r === "money") code = window.V.money(v);
+      else if (r === "time") code = window.V.time(v);
+      else if (r === "date") code = window.V.date(v.split("T")[0]);
+      else if (r === "percent") code = window.V.percent(v);
+      else if (r === "range") code = window.V.range(v, Number(el.dataset.min), Number(el.dataset.max));
+      else if (r === "dateOrder") {
+        const other = document.querySelector(el.dataset.before);
+        code = other ? window.V.dateOrder(v, other.value) : null;
+      }
+      if (code) return MSG[code];
+    }
+    return "";
+  }
+  function showFieldError(el, message) {
+    const wrap = el.closest(".field");
+    let err = wrap && wrap.querySelector(".err");
+    if (!err) {
+      // Placed after the whole picker box, not inside it: a message inside would
+      // make the box taller, and the calendar icon, centred on the box, would move.
+      err = document.createElement("span"); err.className = "err"; err.hidden = true;
+      (el.closest(".datepick") || el).insertAdjacentElement("afterend", err);
+    }
+    el.setAttribute("aria-invalid", message ? "true" : "false");
+    if (wrap) wrap.dataset.invalid = message ? "true" : "false";
+    if (err) { err.textContent = message; err.hidden = !message; }
+  }
+  function validateForm(scope) {
+    let first = null;
+    scope.querySelectorAll("[data-rules]").forEach((el) => {
+      if (el.closest("[hidden]")) return;
+      const message = fieldError(el);
+      showFieldError(el, message);
+      if (message && !first) first = el;
+    });
+    if (first) first.focus();
+    return !first;
+  }
+
+  // ---------- Calendar picker ----------
+  // Every date field becomes a text box that takes ISO dates (AAAA-MM-DD) plus
+  // a calendar drawn in the palette. Fields with a time (datetime-local) also get
+  // hour and minute choices. The value stays ISO, so the form checks read it
+  // exactly as before.
+  const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const DOW = ["L","M","M","J","V","S","D"];
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const isoOf = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
+  function parseIso(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || "");
+    return m ? { y: +m[1], m: +m[2] - 1, d: +m[3] } : null;
+  }
+  function enhanceDates() {
+    document.querySelectorAll('input[type="date"], input[type="datetime-local"]').forEach((input) => {
+      const withTime = input.type === "datetime-local";
+      const wrap = document.createElement("div");
+      wrap.className = "datepick";
+      input.parentNode.insertBefore(wrap, input);
+      input.type = "text";
+      input.autocomplete = "off";
+      // Calendar only: the value comes from the calendar window, never from
+      // typing or pasting, so the field cannot hold anything the calendar did not pick.
+      input.readOnly = true;
+      input.inputMode = "none";
+      input.setAttribute("aria-haspopup", "dialog");
+      input.placeholder = withTime ? "Elegir fecha y hora" : "Elegir fecha";
+      input.dataset.kind = withTime ? "datetime" : "date";
+      if (input.dataset.rules && !input.dataset.rules.split(/\s+/).includes("date")) input.dataset.rules = "date " + input.dataset.rules;
+      if (!input.dataset.rules) input.dataset.rules = "date";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "datepick-btn";
+      btn.setAttribute("aria-label", "Abrir calendario");
+      btn.setAttribute("aria-haspopup", "dialog");
+      btn.setAttribute("aria-expanded", "false");
+      btn.innerHTML = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg>';
+      const pop = document.createElement("div");
+      pop.className = "datepick-pop";
+      pop.setAttribute("role", "dialog");
+      pop.setAttribute("aria-label", "Calendario");
+      pop.hidden = true;
+      const shown = document.createElement("span");
+      shown.className = "datepick-shown";
+      shown.setAttribute("aria-hidden", "true");
+      wrap.append(input, shown, btn, pop);
+      const MONTHS_SHORT = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+      function paint() {
+        const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(input.value || "");
+        wrap.classList.toggle("has-value", !!m);
+        if (!m) { shown.hidden = true; shown.textContent = ""; return; }
+        const day = `${+m[3]} ${MONTHS_SHORT[+m[2] - 1]} ${m[1]}`;
+        shown.textContent = m[4] ? `${day} · ${m[4]}:${m[5]}` : day;
+        shown.hidden = false;
+      }
+      input.addEventListener("input", paint);
+      paint();
+
+      let view = { y: new Date().getFullYear(), m: new Date().getMonth() };
+      let focusDate = null;
+
+      function current() {
+        const p = parseIso(input.value);
+        return p;
+      }
+      function render() {
+        const sel = current();
+        const today = new Date();
+        const first = new Date(view.y, view.m, 1);
+        const lead = (first.getDay() + 6) % 7; // Monday first
+        const start = new Date(view.y, view.m, 1 - lead);
+        pop.replaceChildren();
+
+        const head = document.createElement("div");
+        head.className = "datepick-head";
+        const prev = document.createElement("button");
+        prev.type = "button"; prev.className = "datepick-nav"; prev.textContent = "‹";
+        prev.setAttribute("aria-label", "Mes anterior");
+        prev.onclick = () => { view.m--; if (view.m < 0) { view.m = 11; view.y--; } render(); };
+        const next = document.createElement("button");
+        next.type = "button"; next.className = "datepick-nav"; next.textContent = "›";
+        next.setAttribute("aria-label", "Mes siguiente");
+        next.onclick = () => { view.m++; if (view.m > 11) { view.m = 0; view.y++; } render(); };
+        const title = document.createElement("strong");
+        title.textContent = `${MONTHS[view.m]} ${view.y}`;
+        title.setAttribute("aria-live", "polite");
+        head.append(prev, title, next);
+        pop.append(head);
+
+        const grid = document.createElement("div");
+        grid.className = "datepick-grid";
+        grid.setAttribute("role", "grid");
+        DOW.forEach((d) => { const h = document.createElement("div"); h.className = "dow"; h.textContent = d; grid.append(h); });
+        for (let i = 0; i < 42; i++) {
+          const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "datepick-day";
+          b.textContent = day.getDate();
+          b.dataset.iso = isoOf(day.getFullYear(), day.getMonth(), day.getDate());
+          if (day.getMonth() !== view.m) b.classList.add("is-out");
+          if (day.toDateString() === today.toDateString()) b.classList.add("is-today");
+          const selected = sel && sel.y === day.getFullYear() && sel.m === day.getMonth() && sel.d === day.getDate();
+          b.setAttribute("aria-selected", selected ? "true" : "false");
+          b.tabIndex = (focusDate ? focusDate === b.dataset.iso : selected) ? 0 : -1;
+          b.onclick = () => pick(day);
+          grid.append(b);
+        }
+        pop.append(grid);
+
+        if (withTime) {
+          const row = document.createElement("div");
+          row.className = "datepick-time";
+          row.style.marginTop = "0.75rem";
+          const cur = (input.value.split("T")[1] || "00:00").split(":");
+          const hh = document.createElement("select"); hh.setAttribute("aria-label", "Hora");
+          const mm = document.createElement("select"); mm.setAttribute("aria-label", "Minutos");
+          for (let h = 0; h < 24; h++) hh.append(new Option(pad2(h), pad2(h), false, pad2(h) === cur[0]));
+          for (let mi = 0; mi < 60; mi += 5) mm.append(new Option(pad2(mi), pad2(mi), false, pad2(mi) === cur[1]));
+          const apply = () => {
+            const date = input.value.split("T")[0] || isoOf(view.y, view.m, new Date().getDate());
+            input.value = `${date}T${hh.value}:${mm.value}`;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          };
+          hh.onchange = apply; mm.onchange = apply;
+          const colon = document.createElement("span");
+          colon.className = "sep"; colon.textContent = ":";
+          row.append(hh, colon, mm);
+          pop.append(row);
+        }
+
+        const foot = document.createElement("div");
+        foot.className = "datepick-foot";
+        const today_ = document.createElement("button");
+        today_.type = "button"; today_.textContent = "Hoy";
+        today_.onclick = () => pick(new Date());
+        const clear = document.createElement("button");
+        clear.type = "button"; clear.textContent = "Quitar";
+        clear.onclick = () => { input.value = ""; input.dispatchEvent(new Event("input", { bubbles: true })); close(); };
+        foot.append(today_, clear);
+        pop.append(foot);
+      }
+      function pick(day) {
+        const iso = isoOf(day.getFullYear(), day.getMonth(), day.getDate());
+        const time = withTime ? (input.value.split("T")[1] || "00:00") : "";
+        input.value = withTime ? `${iso}T${time}` : iso;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("blur"));
+        if (!withTime) close();
+        else render();
+      }
+      // The calendar is lifted out of its field while open. A dialog clips what
+      // is inside it, so the popover is placed on the page, against the field.
+      function place() {
+        const r = input.getBoundingClientRect();
+        const width = Math.min(296, window.innerWidth - 16);
+        const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
+        let top = r.bottom + 6;
+        const height = pop.offsetHeight || 340;
+        if (top + height > window.innerHeight - 8) top = Math.max(8, r.top - height - 6);
+        pop.style.position = "fixed";
+        pop.style.left = `${left}px`;
+        pop.style.top = `${top}px`;
+        pop.style.width = `${width}px`;
+      }
+      function open() {
+        const sel = current();
+        if (sel) view = { y: sel.y, m: sel.m };
+        focusDate = null;
+        render();
+        document.body.append(pop);
+        pop.hidden = false;
+        place();
+        btn.setAttribute("aria-expanded", "true");
+        const selectedBtn = pop.querySelector('[aria-selected="true"]') || pop.querySelector(".datepick-day.is-today");
+        if (selectedBtn) selectedBtn.focus();
+      }
+      function close() {
+        pop.hidden = true;
+        pop.style.position = "";
+        wrap.append(pop);
+        btn.setAttribute("aria-expanded", "false");
+      }
+      btn.addEventListener("click", () => (pop.hidden ? open() : close()));
+      // Clicking or focusing the field opens the calendar; typing is ignored.
+      input.addEventListener("click", () => { if (pop.hidden) open(); });
+      input.addEventListener("keydown", (e) => {
+        if (["ArrowDown", "Enter", " "].includes(e.key)) { e.preventDefault(); if (pop.hidden) open(); }
+        else if (e.key.length === 1 || e.key === "Backspace" || e.key === "Delete") e.preventDefault();
+      });
+      pop.addEventListener("keydown", (e) => {
+        const cur = document.activeElement;
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); btn.focus(); return; }
+        if (!cur || !cur.dataset || !cur.dataset.iso) return;
+        const [y, m, d] = cur.dataset.iso.split("-").map(Number);
+        const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+        if (move !== undefined) {
+          e.preventDefault();
+          const date = new Date(y, m - 1, d + move);
+          view = { y: date.getFullYear(), m: date.getMonth() };
+          focusDate = isoOf(date.getFullYear(), date.getMonth(), date.getDate());
+          render();
+          const next = pop.querySelector(`[data-iso="${focusDate}"]`);
+          if (next) next.focus();
+        } else if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault(); pick(new Date(y, m - 1, d));
+        }
+      });
+      // Typed dates are checked by the rules attached below (`date`).
+      document.addEventListener("click", (e) => {
+        // composedPath is fixed when the click starts, so a target that a
+        // re-render removed from the page still counts as inside.
+        const path = e.composedPath();
+        if (!pop.hidden && !path.includes(wrap) && !path.includes(pop)) close();
+      });
+      window.addEventListener("resize", () => { if (!pop.hidden) place(); });
+    });
+  }
+
+  enhanceDates();
+  // Touched fields re-check as the person types, so the message clears at once.
+  document.querySelectorAll("[data-rules]").forEach((el) => {
+    el.addEventListener("blur", () => showFieldError(el, fieldError(el)));
+    el.addEventListener("input", () => { if (el.getAttribute("aria-invalid") === "true") showFieldError(el, fieldError(el)); });
+  });
+  // A confirm button inside a dialog only closes it when the form is valid.
+  document.querySelectorAll(".scrim .dialog footer .btn.primary[data-close]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      const scrim = btn.closest(".scrim");
+      if (!validateForm(scrim)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+  });
+  // Forms submitted by Enter run the same check.
+  document.querySelectorAll("form").forEach((f) => f.addEventListener("submit", (e) => {
+    if (!validateForm(f)) e.preventDefault();
+  }));
+
+  // Dialogs: [data-open="#id"] opens, [data-close] closes, Escape closes the top one.
+  // Opening and closing play the smoke transition; a dialog is only hidden once
+  // its exit has finished, so the animation is not cut short.
+  function animationDone(el, callback) {
+    let finished = false;
+    const done = () => { if (!finished) { finished = true; el.removeEventListener("animationend", done); callback(); } };
+    el.addEventListener("animationend", done);
+    setTimeout(done, 700); // fallback when no animation runs (reduced motion, no CSS)
+  }
+  window.openScrim = function (sel) {
+    const scrim = typeof sel === "string" ? document.querySelector(sel) : sel;
+    if (!scrim) return;
+    scrim.classList.remove("is-closing");
+    scrim.hidden = false;
+    scrim.classList.add("is-opening");
+    scrim.addEventListener("animationend", function clear(e) {
+      if (e.target === scrim || e.target.classList.contains("dialog")) {
+        scrim.classList.remove("is-opening");
+        scrim.removeEventListener("animationend", clear);
+      }
+    });
+    const first = scrim.querySelector("input,select,textarea,button:not([data-close])");
+    if (first) first.focus();
+    scrim._returnTo = document.activeElement;
+  };
+  window.closeScrim = function (scrim) {
+    if (!scrim || scrim.hidden || scrim.classList.contains("is-closing")) return;
+    scrim.classList.remove("is-opening");
+    scrim.classList.add("is-closing");
+    animationDone(scrim, () => {
+      scrim.hidden = true;
+      scrim.classList.remove("is-closing");
+      if (scrim._returnTo && scrim._returnTo.focus) scrim._returnTo.focus();
+    });
+  };
+  document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => window.openScrim(b.dataset.open)));
+  document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => window.closeScrim(b.closest(".scrim"))));
+  document.querySelectorAll(".scrim").forEach((s) => s.addEventListener("click", (e) => { if (e.target === s) window.closeScrim(s); }));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const open = [...document.querySelectorAll(".scrim:not([hidden]):not(.is-closing)")].pop();
+    if (open) window.closeScrim(open);
+    else setNav(false);
+  });
+
+  // File pickers: show the chosen name beside the Spanish button.
+  document.querySelectorAll('input[type="file"]').forEach((input) => {
+    input.addEventListener("change", () => {
+      const out = document.querySelector(`[data-file-for="${input.id}"]`);
+      if (out) out.textContent = input.files && input.files.length ? [...input.files].map((f) => f.name).join(", ") : "Ningún archivo seleccionado";
+    });
+  });
+
+  // Searchable lists: every <select data-combo> becomes a text field that filters
+  // its options as you type. The select stays in the form, holding the choice, so
+  // validation and submission read the same value as before.
+  function plain(text) {
+    return String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+  document.querySelectorAll("select[data-combo]").forEach((select) => {
+    const wrap = document.createElement("div");
+    wrap.className = "combo";
+    select.parentNode.insertBefore(wrap, select);
+    const input = document.createElement("input");
+    input.type = "text";
+    input.autocomplete = "off";
+    input.id = select.id + "-search";
+    input.placeholder = select.dataset.placeholder || "Escribe para buscar";
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-controls", select.id + "-list");
+    input.className = "input";
+    if (select.dataset.rules) input.dataset.rules = select.dataset.rules;
+    select.removeAttribute("data-rules");
+    const label = select.closest(".field")?.querySelector("label");
+    if (label) label.setAttribute("for", input.id);
+    const list = document.createElement("ul");
+    list.id = select.id + "-list";
+    list.className = "combo-list";
+    list.setAttribute("role", "listbox");
+    list.hidden = true;
+    select.hidden = true;
+    select.setAttribute("aria-hidden", "true");
+    wrap.append(input, list, select);
+    const options = [...select.options].filter((o) => o.value !== "");
+    let active = -1;
+
+    function render(query) {
+      const q = plain(query.trim());
+      const hits = options.filter((o) => !q || plain(o.text).includes(q));
+      list.replaceChildren();
+      if (!hits.length) {
+        const empty = document.createElement("li");
+        empty.className = "combo-empty";
+        empty.setAttribute("role", "option");
+        empty.setAttribute("aria-disabled", "true");
+        empty.textContent = "Ningún resultado. Prueba con otra palabra.";
+        list.append(empty);
+      }
+      hits.forEach((o, i) => {
+        const li = document.createElement("li");
+        li.setAttribute("role", "option");
+        li.dataset.value = o.value;
+        li.setAttribute("aria-selected", "false");
+        li.append(document.createTextNode(o.text));
+        li.addEventListener("mousedown", (e) => { e.preventDefault(); choose(o); });
+        list.append(li);
+      });
+      active = hits.length ? 0 : -1;
+      markActive();
+      return hits;
+    }
+    function markActive() {
+      [...list.querySelectorAll("li[role=option]")].forEach((li, i) => {
+        const on = i === active;
+        li.setAttribute("aria-selected", on);
+        if (on) input.setAttribute("aria-activedescendant", li.id || (li.id = select.id + "-opt-" + i));
+      });
+    }
+    function open() { list.hidden = false; input.setAttribute("aria-expanded", "true"); }
+    function close() { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); }
+    function choose(option) {
+      select.value = option.value;
+      input.value = option.text;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      close();
+    }
+    // The typed text is only accepted when it names an option.
+    input.addEventListener("focus", () => { render(input.value === select.selectedOptions[0]?.text ? "" : input.value); open(); input.select(); });
+    input.addEventListener("input", () => {
+      if (select.value && input.value !== select.selectedOptions[0]?.text) select.value = "";
+      render(input.value); open();
+    });
+    input.addEventListener("keydown", (e) => {
+      const items = [...list.querySelectorAll("li[role=option][data-value]")];
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault(); if (list.hidden) open();
+        if (!items.length) return;
+        active = (active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+        markActive(); items[active].scrollIntoView({ block: "nearest" });
+      } else if (e.key === "Enter" && !list.hidden && items[active]) {
+        e.preventDefault(); choose(options.find((o) => o.value === items[active].dataset.value));
+      } else if (e.key === "Escape" && !list.hidden) {
+        e.preventDefault(); e.stopPropagation(); close();
+      }
+    });
+    // Validation rules now sit on the text field, so it needs its own checks.
+    input.addEventListener("blur", () => showFieldError(input, fieldError(input)));
+    input.addEventListener("blur", () => {
+      close();
+      const current = select.selectedOptions[0];
+      if (current && current.value) input.value = current.text; else input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  });
+
+  // Single-choice groups: [data-single] buttons toggle aria-pressed inside their group.
+  document.querySelectorAll("[data-single]").forEach((btn) => btn.addEventListener("click", () => {
+    btn.parentElement.querySelectorAll("[data-single]").forEach((x) => x.setAttribute("aria-pressed", x === btn));
+    btn.dispatchEvent(new CustomEvent("choose", { bubbles: true }));
+  }));
+  // Multi-choice chips.
+  document.querySelectorAll("[data-multi]").forEach((c) => c.addEventListener("click", () =>
+    c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") !== "true")));
+  // Switches.
+  document.querySelectorAll(".switch").forEach((s) => {
+    const flip = () => s.setAttribute("aria-checked", s.getAttribute("aria-checked") !== "true");
+    s.addEventListener("click", flip);
+    s.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } });
+  });
+  // Live filter for tables and lists: <input data-filter="#listId">.
+  document.querySelectorAll("input[data-filter]").forEach((inp) => {
+    const list = document.querySelector(inp.dataset.filter);
+    const count = document.querySelector(inp.dataset.count || "#none");
+    if (!list) return;
+    const items = [...list.querySelectorAll("[data-search]")];
+    inp.addEventListener("input", () => {
+      const q = inp.value.trim().toLowerCase();
+      let shown = 0;
+      items.forEach((it) => {
+        const hit = !q || it.dataset.search.toLowerCase().includes(q);
+        it.hidden = !hit; if (hit) shown++;
+      });
+      const empty = list.querySelector("[data-empty]");
+      if (empty) empty.hidden = shown !== 0;
+      if (count) count.textContent = shown + " de " + items.length;
+    });
+  });
+  // Money formatting helper shared by the pages.
+  window.money = (n) => "$" + Number(n).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  root.dataset.ready = "1";
+})();
+</script>
+
+</body></html>

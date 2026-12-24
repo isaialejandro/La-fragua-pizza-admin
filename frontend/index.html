@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- No maximum-scale / user-scalable=no: pinch-zoom is an accessibility
+         affordance and the shop tablet will need it. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#b02418" />
+    <meta name="description" content="Administración de inventario y ventas de La Fragua Pizza" />
+    <title>La Fragua Pizza</title>
+    <!-- The theme is chosen before the first paint, from the same key Mantine reads.
+         Kept out of React: a <script> rendered inside a component never runs. -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("lafragua.color-scheme") || "auto";
+          var dark =
+            saved === "dark" ||
+            (saved === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.setAttribute(
+            "data-mantine-color-scheme",
+            dark ? "dark" : "light",
+          );
+        } catch (e) {
+          /* storage blocked: the page falls back to the system scheme */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

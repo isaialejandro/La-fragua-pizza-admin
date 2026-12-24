@@ -1,0 +1,77 @@
+<div class="page-head">
+  <div><div class="eyebrow">Facturación</div><h1>Facturas</h1><p class="muted" style="margin:6px 0 0">Facturas emitidas a clientes y compras a proveedores.</p></div>
+  <div class="acts">
+    <button class="btn" data-open="#supplier">{{plus}} Factura de proveedor</button>
+    <button class="btn primary" data-open="#invoice">{{invoice}} Nueva factura</button>
+  </div>
+</div>
+
+<div class="grid-stats">
+  <div class="stat"><div class="k">Emitidas hoy</div><div class="figure">14</div><div class="d">$6,310 facturado</div></div>
+  <div class="stat"><div class="k">Pendientes de pago</div><div class="figure">3</div><div class="d">$1,820 por cobrar</div></div>
+  <div class="stat"><div class="k">Por pagar a proveedores</div><div class="figure">$8,640</div><div class="d">vence esta semana: $2,100</div></div>
+</div>
+
+<section class="panel" style="margin-top:var(--gap)">
+  <header>
+    <div class="toolbar" style="flex:1"><label class="search"><span class="sr">Buscar factura</span>{{search}}<input type="search" placeholder="Buscar folio o cliente" data-filter="#inv" data-count="#inv-count"/></label></div>
+    <div class="seg" role="group" aria-label="Tipo"><button data-single aria-pressed="true">Clientes</button><button data-single aria-pressed="false">Proveedores</button></div>
+  </header>
+  <div class="tbl-wrap">
+    <table class="tbl" id="inv">
+      <thead><tr><th>Folio</th><th>Fecha</th><th>Cliente / proveedor</th><th class="r">Total</th><th>Estado</th><th><span class="sr">Acciones</span></th></tr></thead>
+      <tbody>
+        <tr data-search="F-0142 Rocío Hernández pagada"><td data-label="Folio" class="num">F-0142</td><td data-label="Fecha" class="num">22/12</td><td data-label="Cliente">Rocío Hernández</td><td data-label="Total" class="r num">$912.00</td><td data-label="Estado"><span class="tag ok">Pagada</span></td><td class="noLabel"><div class="acts"><button class="iconbtn" aria-label="Ver F-0142">{{eye}}</button><button class="iconbtn" aria-label="Imprimir F-0142">{{print}}</button></div></td></tr>
+        <tr data-search="F-0143 Empresa Dulce Sabor pendiente"><td data-label="Folio" class="num">F-0143</td><td data-label="Fecha" class="num">22/12</td><td data-label="Cliente">Dulce Sabor S.A.</td><td data-label="Total" class="r num">$1,820.00</td><td data-label="Estado"><span class="tag warn">Pendiente</span></td><td class="noLabel"><div class="acts"><button class="iconbtn" aria-label="Ver F-0143">{{eye}}</button><button class="iconbtn" aria-label="Imprimir F-0143">{{print}}</button></div></td></tr>
+        <tr data-search="F-0144 Lácteos del Valle proveedor vence"><td data-label="Folio" class="num">F-0144</td><td data-label="Fecha" class="num">21/12</td><td data-label="Cliente">Lácteos del Valle</td><td data-label="Total" class="r num">$2,100.00</td><td data-label="Estado"><span class="tag err">Vence hoy</span></td><td class="noLabel"><div class="acts"><button class="iconbtn" aria-label="Ver F-0144">{{eye}}</button></div></td></tr>
+        <tr data-search="F-0145 cancelada"><td data-label="Folio" class="num">F-0145</td><td data-label="Fecha" class="num">21/12</td><td data-label="Cliente">Público general</td><td data-label="Total" class="r num">$0.00</td><td data-label="Estado"><span class="tag neutral">Cancelada</span></td><td class="noLabel"><div class="acts"><button class="iconbtn" aria-label="Ver F-0145">{{eye}}</button></div></td></tr>
+        <tr data-empty hidden><td colspan="6"><div class="empty">Ninguna factura coincide con la búsqueda.</div></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="hint" id="inv-count" style="padding:10px 18px">4 de 4</div>
+</section>
+
+<div class="scrim" id="invoice" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="inv-title" style="width:min(620px,100%)">
+    <header><div><h2 id="inv-title">Nueva factura</h2><p>Se emite a partir de una comanda pagada o se captura a mano.</p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="grid-form">
+        <div class="field"><label for="iv-cust">Cliente *</label><select id="iv-cust" data-combo data-placeholder="Buscar cliente por nombre"><option>Público general</option><option>Rocío Hernández</option><option>Dulce Sabor S.A.</option></select></div>
+        <div class="field"><label for="iv-rfc">RFC</label><input id="iv-rfc" autocomplete="off" placeholder="13 caracteres" maxlength="13"/ data-rules="rfc"><span class="hint">Déjalo vacío para público general.</span></div>
+        <div class="field"><label for="iv-use">Uso de CFDI *</label><select id="iv-use"><option>Gastos en general</option><option>Adquisición de mercancías</option></select></div>
+        <div class="field"><label for="iv-order">Comanda</label><select id="iv-order" data-combo data-placeholder="Buscar comanda por folio o mesa"><option>Sin comanda</option><option>A-1038 · $912.00</option><option>A-1036 · $388.00</option></select></div>
+        <div class="field wide"><label for="iv-addr">Dirección fiscal</label><textarea id="iv-addr" placeholder="Calle, número, colonia, C.P."></textarea></div>
+      </div>
+      <div class="panel"><header><h2 style="font-size:1.05rem">Conceptos</h2><button class="btn sm">{{plus}} Agregar concepto</button></header>
+        <div class="body flush"><div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Concepto</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Importe</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Concepto">Pizza Diavola Grande</td><td data-label="Cant." class="r num">2</td><td data-label="Precio" class="r num">$279.00</td><td data-label="Importe" class="r num">$558.00</td></tr>
+            <tr><td data-label="Concepto">Refresco 600 ml</td><td data-label="Cant." class="r num">1</td><td data-label="Precio" class="r num">$45.00</td><td data-label="Importe" class="r num">$45.00</td></tr>
+          </tbody></table></div></div></div>
+      <div class="trow"><span>Subtotal</span><span class="num">$603.00</span></div>
+      <div class="trow"><span>IVA 16%</span><span class="num">$96.48</span></div>
+      <div class="trow big"><span>Total</span><span class="figure">$699.48</span></div>
+      <div class="alert" hidden id="iv-err">Revisa el RFC: debe tener 12 o 13 caracteres.</div>
+    </div>
+    <footer><button type="button" class="btn" data-close>Guardar borrador</button><button type="button" class="btn primary" data-close>Emitir factura</button></footer>
+  </form>
+</div>
+
+<div class="scrim" id="supplier" hidden>
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="sp-title">
+    <header><div><h2 id="sp-title">Factura de proveedor</h2><p>Captura lo que llegó con la mercancía.</p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="grid-form">
+        <div class="field"><label for="sp-prov">Proveedor *</label><select id="sp-prov" data-combo data-placeholder="Buscar proveedor" data-rules="required"><option>Lácteos del Valle</option><option>Molinos Reyes</option><option>Carnes Finas</option></select></div>
+        <div class="field"><label for="sp-folio">Folio del proveedor *</label><input id="sp-folio"/ data-rules="required"></div>
+        <div class="field"><label for="sp-date">Fecha *</label><input id="sp-date" type="date"/ data-rules="required"></div>
+        <div class="field"><label for="sp-due">Vence</label><input id="sp-due" type="date"/></div>
+        <div class="field"><label for="sp-total">Total *</label><input id="sp-total" inputmode="decimal" placeholder="$0.00"/ data-rules="required money"></div>
+        <div class="field"><label for="sp-file">Archivo (PDF o XML)</label><label class="file-pick" for="sp-file"><span class="btn-file">Elegir archivo</span><span class="file-name" data-file-for="sp-file">Ningún archivo seleccionado</span><input id="sp-file" type="file" accept=".pdf,.xml" aria-label="Archivo de la factura"/></label></div>
+      </div>
+    </div>
+    <footer><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" data-close>Registrar factura</button></footer>
+  </form>
+</div>

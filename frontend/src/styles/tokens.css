@@ -1,0 +1,385 @@
+/* Design tokens -- "Terracotta editorial".
+ *
+ * A pizzeria is a warm room with a fire in it, and the till should not look
+ * like a cloud console. The palette is baked clay, paper and olive: a warm
+ * paper canvas, roasted-wood ink, terracotta for action, olive and chili for
+ * state. Light-first, because the room it runs in is lit.
+ *
+ * Every ratio below was computed, not estimated, and
+ * `tokens.contrast.test.ts` re-computes them from this file on every run. A
+ * contrast claim nobody checks is a contrast claim nobody maintains.
+ *
+ * Four rules hold the system together:
+ *
+ *   1. A component never holds a raw hex. It reads a semantic token --
+ *      `--surface`, `--text`, `--action`, `--state-*`. That is what makes the
+ *      dark theme a token file rather than an audit.
+ *   2. Each state has three tokens, not one: `--state-X` is the FILL,
+ *      `--state-X-ink` is what may be written ON that fill, and
+ *      `--state-X-text` is the colour for a coloured word on the page. One
+ *      token used three ways is how contrast bugs get shipped.
+ *   3. Display type is for headings and single large figures. Never for a
+ *      column -- see `.numeric`.
+ *   4. Information is never carried by colour alone, in either theme.
+ */
+
+:root,
+[data-mantine-color-scheme="light"] {
+  color-scheme: light;
+
+  /* ---- Surfaces: paper, linen, flour ---- */
+  --canvas: #fbf7f2; /* warm paper */
+  --surface: #f3ebe1; /* linen */
+  --surface-raised: #ffffff;
+  --surface-sunken: #e9decf; /* kraft */
+
+  /* ---- Ink: roasted wood ---- */
+  --text: #241a13; /* 15.98 on canvas, 14.43 on surface, 17.04 on raised */
+  --text-muted: #6b5546; /* 6.53 / 5.90 / 6.97 */
+
+  /* ---- Action: terracotta ---- */
+  --action: #a8402a; /* 5.74 on canvas, 5.18 on surface */
+  --action-hover: #8e3522;
+  --action-contrast: #fff8f2; /* on action 5.82, on hover 7.44 */
+  --action-wash: #f7e4dc; /* tint for washes and the row-settle highlight */
+
+  /* ---- Accent: olive. The second voice, for quiet emphasis ---- */
+  --accent: #5f7239; /* 4.98 on canvas */
+  --accent-wash: #e8ecdd;
+
+  /* ---- State fills: >= 3:1, because a status block carries meaning ---- */
+  --state-ok: #5f7239; /* olive leaf -- 4.98 */
+  --state-warn: #b9801f; /* honey -- 3.19 */
+  --state-err: #c0392b; /* Calabrian chili -- 5.10 */
+
+  /* ---- What may be written on those fills ---- */
+  --state-ok-ink: #fbf7f2; /* 4.98 */
+  --state-warn-ink: #241a13; /* 5.01 -- dark ink on honey, not white */
+  --state-err-ink: #fbf7f2; /* 5.10 */
+
+  /* ---- State as a coloured word on the page ---- */
+  --state-ok-text: #566834; /* 5.75 on canvas, 5.19 on surface */
+  --state-warn-text: #8a5e18; /* 5.33 / 4.81 */
+  --state-err-text: #b23527; /* 5.74 / 5.18 */
+
+  /* ---- Lines ---- */
+  /* >= 3:1 on every surface, so an input's boundary carries its meaning. */
+  --border-interactive: #8a7260; /* 4.23 canvas, 3.82 surface, 4.51 raised */
+  /* Decorative. Exempt from 3:1 by WCAG, and kept quiet on purpose. */
+  --border: #e4d8c8;
+  /* The editorial hairline: a rule under a heading, darker than --border. */
+  --rule: #c9b7a1;
+
+  /* Shadows are warm, not grey: a grey shadow on paper reads as dirt. */
+  --shadow-raised: 0 1px 2px rgb(36 26 19 / 0.07), 0 2px 10px rgb(36 26 19 / 0.06);
+  --shadow-lifted: 0 2px 4px rgb(36 26 19 / 0.08), 0 12px 28px rgb(36 26 19 / 0.1);
+  --shadow-overlay: 0 12px 48px rgb(36 26 19 / 0.22);
+}
+
+/* The dark theme is the same room at night, not a second palette: the dark
+ * surface IS the light theme's ink, and the dark text IS its linen. Action
+ * warms from terracotta to ember, because clay darkens and fire does not. */
+[data-mantine-color-scheme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #161412;
+  --surface: #1f1c19; /* the light theme's ink */
+  --surface-raised: #27231f;
+  --surface-sunken: #0f0e0c;
+
+  --text: #efeae3; /* the light theme's linen -- 15.84 / 14.43 / 12.76 */
+  --text-muted: #a59c92; /* 6.40 / 5.83 / 5.15 */
+
+  --action: #d98762; /* ember -- 6.32 on canvas, 5.76 on surface */
+  --action-hover: #e9977a;
+  --action-contrast: #161412; /* 6.32 */
+  --action-wash: #3a2a22;
+
+  --accent: #a8bd7e; /* 8.08 */
+  --accent-wash: #27301c;
+
+  --state-ok: #a8bd7e; /* 8.08 */
+  --state-warn: #e2b25e; /* 8.78 */
+  --state-err: #e68571; /* 5.67 */
+
+  /* Every dark fill is light, so the ink on all three is the canvas. */
+  --state-ok-ink: #161412; /* 8.08 */
+  --state-warn-ink: #161412; /* 8.78 */
+  --state-err-ink: #161412; /* 5.67 */
+
+  /* The fills already clear 4.5:1 here, so the word colours are the same
+     values. Kept as distinct tokens so no component needs to branch. */
+  --state-ok-text: #a8bd7e;
+  --state-warn-text: #e2b25e;
+  --state-err-text: #e68571;
+
+  --border-interactive: #8f867c; /* 5.31 / 4.83 / 4.27 */
+  --border: #332e29;
+  --rule: #4a433c;
+
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.45), 0 2px 10px rgb(0 0 0 / 0.35);
+  --shadow-lifted: 0 2px 4px rgb(0 0 0 / 0.5), 0 12px 28px rgb(0 0 0 / 0.45);
+  --shadow-overlay: 0 12px 48px rgb(0 0 0 / 0.6);
+}
+
+:root {
+  /* ---- Type ----
+   *
+   * Two faces, both SIL OFL, both self-hosted from npm so nothing is fetched
+   * from a third party at runtime: Fraunces for display (36 kB, weight axis)
+   * and Instrument Sans for text (30 kB, weight axis), latin subset only --
+   * Spanish accents live in `latin`, `latin-ext` is for other alphabets.
+   *
+   * The scale is deliberately wide. Editorial hierarchy comes from the jump
+   * between sizes, not from making everything a slightly different grey.
+   */
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans:
+    "Instrument Sans Variable", "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  /* Money and quantities. A monospace stack is tabular by construction, which
+   * a proportional face is only if it happens to ship `tnum`. A column of
+   * prices that does not line up is a column nobody can scan, so this is not
+   * left to chance -- and a receipt in mono is the right reference anyway. */
+  --font-numeric: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+
+  --text-micro: 0.6875rem;
+  --text-small: 0.8125rem;
+  --text-body: 0.9375rem;
+  --text-lead: 1.0625rem;
+  --text-subhead: 1.25rem;
+  --text-title: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  --text-display: clamp(2.5rem, 1.7rem + 3.4vw, 4rem);
+  /* The register's grand total, and nothing else. */
+  --text-figure: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+
+  --tracking-tight: -0.022em;
+  --tracking-display: -0.03em;
+  --tracking-wide: 0.1em;
+
+  --leading-tight: 1.1;
+  --leading-body: 1.55;
+
+  /* ---- Rhythm ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* ---- Touch: 44px floor, non-negotiable on the shop tablet ---- */
+  --touch-min: 2.75rem;
+
+  /* Squarer than before. Soft corners everywhere read as a web app; an
+   * editorial surface wants a crisper edge. */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+
+  /* ---- Motion: enter unhurried, leave quickly ---- */
+  --duration-enter: 200ms;
+  --duration-exit: 140ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* ---- Breakpoints, for reference in media queries ---- */
+  --bp-tablet: 600px;
+  --bp-desktop: 1024px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Never disable zoom, and never fix the root size in px. */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Every heading is display type. Set once here so no component repeats it. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  margin: 0;
+}
+
+/* The eyebrow above a title: small, spaced, quiet. The editorial signal that
+ * says "this is a section of something" without a second heading level. */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Honour the OS setting rather than animating regardless. The row-highlight
+ * below is the deliberate exception: it is information, not decoration. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A visible focus ring everywhere. Keyboard users are not an edge case. */
+:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.numeric {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-small);
+  letter-spacing: -0.01em;
+}
+
+/* A single large figure -- the register total, a stat tile. Display face,
+ * because here it is a headline and not a column. */
+.figure {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  line-height: 1;
+}
+
+/* Available to a screen reader, invisible on screen. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link: the first thing in the tab order, visible only when focused. */
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: calc(-1 * var(--touch-min) - var(--space-4));
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  background: var(--surface-raised);
+  color: var(--text);
+  border: 1px solid var(--border-interactive);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: top var(--duration-enter) var(--ease-out);
+}
+
+.skip-link:focus {
+  top: var(--space-3);
+}
+
+/* Dropdowns: our chevron turns over while the list is open. Mantine marks the
+ * open state on the input; the chevron is its sibling section. */
+.mantine-Select-section {
+  color: var(--text-muted);
+  transition: transform var(--duration-exit) var(--ease-out);
+}
+.mantine-Select-input[aria-expanded="true"] ~ .mantine-Select-section {
+  transform: rotate(180deg);
+}
+
+/* A pressable surface: a product tile, a table on the floor plan, a ticket on
+ * the kitchen rail. Anything the finger lands on.
+ *
+ * The states are the point. An interface where hover and press do nothing
+ * feels like a picture of an interface, and inline styles cannot express
+ * either, which is why this is a class and not a style prop. The lift is
+ * 1px -- enough to feel, not enough to shift the grid.
+ */
+.press {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+  transition:
+    transform var(--duration-exit) var(--ease-out),
+    box-shadow var(--duration-exit) var(--ease-out),
+    border-color var(--duration-exit) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .press:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lifted);
+    border-color: var(--action);
+  }
+}
+
+.press:not(:disabled):active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-raised);
+  background: var(--action-wash);
+}
+
+.press:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+/* The press lift is decoration, so it goes when motion is reduced. The colour
+ * and border changes stay: those are the feedback. */
+@media (prefers-reduced-motion: reduce) {
+  .press:not(:disabled):hover,
+  .press:not(:disabled):active {
+    transform: none;
+  }
+}
+
+/* A row that was just created or edited settles back over 600ms, so the list
+ * shows you what changed. Kept under prefers-reduced-motion on purpose. */
+@keyframes row-settle {
+  from {
+    background-color: var(--action-wash);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+.row-settle {
+  animation: row-settle 600ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-settle {
+    animation-duration: 600ms !important;
+  }
+}

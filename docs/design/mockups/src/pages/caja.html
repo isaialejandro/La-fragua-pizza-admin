@@ -1,0 +1,134 @@
+<div class="reg">
+  <section class="browse" aria-labelledby="h">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Turno de la tarde · Caja 1</div>
+        <h1 id="h">Caja</h1>
+      </div>
+      <div class="seg" role="group" aria-label="Tipo de pedido">
+        <button id="t-mesa" data-single aria-pressed="true" data-type="mesa">Mesa</button>
+        <button id="t-llevar" data-single aria-pressed="false" data-type="llevar">Para llevar</button>
+        <button id="t-domi" data-single aria-pressed="false" data-type="domi">A domicilio</button>
+      </div>
+    </div>
+
+    <div class="toolbar" role="group" aria-label="Categoría">
+      <button class="chip" data-single aria-pressed="true">Pizzas</button>
+      <button class="chip" data-single aria-pressed="false">Entradas</button>
+      <button class="chip" data-single aria-pressed="false">Bebidas</button>
+      <button class="chip" data-single aria-pressed="false">Postres</button>
+      <button class="chip" data-single aria-pressed="false">Combos</button>
+    </div>
+
+    <div class="product-grid" id="grid"></div>
+  </section>
+
+  <aside class="ticket" id="ticket" aria-labelledby="tk">
+    <div class="ticket-head">
+      <div class="page-head" style="align-items:baseline">
+        <div class="eyebrow" id="tk">Comanda</div>
+        <div class="num muted">A-1043</div>
+      </div>
+      <div class="grid-form">
+        <div class="field" id="f-mesa">
+          <label for="mesa">Mesa</label>
+          <select id="mesa"><option value="">Elegir mesa</option><option selected>3</option><option>7</option><option>9</option><option>12</option></select>
+          <span class="err" hidden>Elige una mesa</span>
+        </div>
+        <div class="field">
+          <label for="cliente">Cliente (opcional)</label>
+          <input id="cliente" placeholder="Nombre" autocomplete="off"/>
+        </div>
+        <div class="field wide" id="f-dir" hidden>
+          <label for="dir">Dirección de entrega</label>
+          <textarea id="dir" placeholder="Calle, número, colonia, referencia"></textarea>
+          <span class="err" hidden>Escribe la dirección de entrega</span>
+        </div>
+        <div class="field wide">
+          <label for="nota">Nota para cocina (opcional)</label>
+          <textarea id="nota" placeholder="Ej. sin cebolla en toda la comanda"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="lines" id="lines" aria-live="polite"></div>
+
+    <div class="totals">
+      <div class="trow"><span>Subtotal</span><span class="num" id="sub">$0.00</span></div>
+      <div class="trow">
+        <label for="desc">Descuento</label>
+        <span class="disc"><input id="desc" inputmode="numeric" placeholder="0" aria-describedby="desc-msg"/><span>%</span><span class="num" id="descAmt">$0.00</span></span>
+      </div>
+      <div class="why" id="desc-msg" aria-live="polite"></div>
+      <div class="trow"><span>IVA 16%</span><span class="num" id="tax">$0.00</span></div>
+      <div class="trow">
+        <span>Propina</span>
+        <span class="tips" role="group" aria-label="Propina">
+          <button data-tip="0" aria-pressed="true">0</button>
+          <button data-tip="10" aria-pressed="false">10%</button>
+          <button data-tip="15" aria-pressed="false">15%</button>
+          <span class="num" id="tipAmt">$0.00</span>
+        </span>
+      </div>
+      <div class="trow big"><span>Total</span><span class="figure" id="tot">$0.00</span></div>
+      <div class="why" id="why" aria-live="polite"></div>
+      <button class="pay" id="charge" disabled>Cobrar · 0 artículos</button>
+      <button class="btn ghost" id="clear" style="width:100%">Vaciar comanda</button>
+    </div>
+  </aside>
+
+  <div class="mobile-bar" aria-hidden="false">
+    <div><div class="hint">Total</div><div class="figure" id="mTot">$0.00</div></div>
+    <a class="btn primary" href="#ticket">Ver comanda</a>
+  </div>
+</div>
+
+<!-- Product options -->
+<div class="scrim" id="opt" hidden>
+  <form class="dialog" id="opt-form" role="dialog" aria-modal="true" aria-labelledby="opt-title">
+    <header><div><h2 id="opt-title">Personalizar</h2><p id="opt-sub"></p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="field"><span class="lbl" id="size-lbl">Tamaño</span>
+        <div class="opts" role="radiogroup" aria-labelledby="size-lbl" id="sizes"></div></div>
+      <div class="field"><span class="lbl" id="extra-lbl">Extras</span>
+        <div class="opts" role="group" aria-labelledby="extra-lbl" id="extras"></div></div>
+      <div class="field"><span class="lbl">Cantidad</span>
+        <div class="stepper"><button type="button" id="q-minus" aria-label="Quitar uno">−</button><span id="q-val">1</span><button type="button" id="q-plus" aria-label="Agregar uno">+</button></div></div>
+      <div class="field"><label for="opt-note">Nota para cocina de este producto</label>
+        <textarea id="opt-note" placeholder="Ej. bien cocida, sin orégano"></textarea></div>
+      <div class="trow big"><span>Subtotal de la línea</span><span class="figure" id="opt-total">$0.00</span></div>
+    </div>
+    <footer>
+      <button type="button" class="btn" data-close>Cancelar</button>
+      <button type="submit" class="btn primary" id="opt-ok">Agregar a la comanda</button>
+    </footer>
+  </form>
+</div>
+
+<!-- Payment -->
+<div class="scrim" id="pay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pt">
+    <header><div><h2 id="pt">Cobrar la comanda</h2><p id="pay-sub"></p></div><button type="button" class="iconbtn" data-close aria-label="Cerrar">×</button></header>
+    <div class="body">
+      <div class="trow big" style="margin:0"><span>Total a cobrar</span><span class="figure" id="due">$0.00</span></div>
+      <div class="field"><span class="lbl">Método de pago</span>
+        <div class="methods" role="group" aria-label="Método de pago">
+          <button type="button" id="m-cash" data-single aria-pressed="true">Efectivo</button>
+          <button type="button" id="m-card" data-single aria-pressed="false">Tarjeta</button>
+          <button type="button" id="m-transfer" data-single aria-pressed="false">Transferencia</button>
+        </div></div>
+      <div class="field big-field" id="f-tender">
+        <label for="tender">Recibido en efectivo (en blanco = monto exacto)</label>
+        <input id="tender" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-describedby="tender-msg"/>
+        <span class="err" id="tender-msg" hidden></span>
+      </div>
+      <div class="change"><span>Cambio</span><span class="figure" id="chg">$0.00</span></div>
+      <label class="check"><input type="checkbox" id="print" checked/> Imprimir ticket</label>
+      <div class="alert" id="pay-alert" hidden></div>
+    </div>
+    <footer>
+      <button type="button" class="btn" data-close>Volver</button>
+      <button type="button" class="btn primary" id="confirm">Confirmar cobro</button>
+    </footer>
+  </div>
+</div>

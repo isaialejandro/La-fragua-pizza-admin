@@ -1,0 +1,224 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+# A new push to the same branch cancels the previous run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.14"
+
+jobs:
+  # Fast feedback: no database needed, so this fails in seconds rather than minutes.
+  static:
+    name: Format, lint, types, security
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - run: pip install -r requirements-dev.txt
+
+      - name: black
+        run: black --check --diff .
+
+      - name: isort
+        run: isort --check-only --diff .
+
+      - name: ruff
+        run: ruff check --output-format=github .
+
+      - name: mypy
+        run: mypy apps config
+
+      - name: bandit
+        run: bandit -c pyproject.toml -r apps config
+
+  test:
+    name: Tests and migrations
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:18-trixie
+        env:
+          POSTGRES_DB: lafragua
+          POSTGRES_USER: lafragua
+          POSTGRES_PASSWORD: lafragua_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lafragua -d lafragua"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      POSTGRES_DB: lafragua
+      POSTGRES_USER: lafragua
+      POSTGRES_PASSWORD: lafragua_ci
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - run: pip install -r requirements-dev.txt
+
+      # Catches a model changed without its migration -- the most common cause
+      # of a green CI run that breaks on deploy.
+      - name: No missing migrations
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Apply migrations
+        run: python manage.py migrate
+
+      # Only our own apps: third-party migrations are not ours to fix.
+      - name: Lint migrations
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.local
+          DJANGO_DEBUG: "False"
+        run: python manage.py lintmigrations --include-apps core accounts catalog inventory --ignore-name 0003_user_username 0004_unit_cost_precision 0005_ingredient_catalog_ingredient_unique_name_per_brand 0004_drop_lot_active
+
+      - name: Every server string is translated
+        run: |
+          sudo apt-get install -y --no-install-recommends gettext
+          sh scripts/check-messages.sh
+          python manage.py compilemessages -l es
+
+      - name: Tests with coverage
+        run: pytest --cov --cov-report=term-missing --cov-report=xml
+
+      - name: Roles seed cleanly
+        run: python manage.py seed_roles
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: coverage
+          path: backend/coverage.xml
+          retention-days: 7
+
+  contract:
+    name: OpenAPI contract is current
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - run: pip install -r requirements-dev.txt
+
+      # The committed schema.yml is what the TypeScript client is generated
+      # from. If it drifts from the code, the client silently goes stale.
+      - name: Regenerate and diff
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+        run: |
+          python manage.py spectacular --file schema.generated.yml --fail-on-warn
+          if ! diff -u schema.yml schema.generated.yml; then
+            echo "::error::schema.yml is out of date. Run: make schema"
+            exit 1
+          fi
+
+  image:
+    name: Production image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build prod target
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          target: prod
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      # The generated client must match the committed contract. Without this,
+      # a backend schema change leaves the frontend typed against yesterday's
+      # API and still passing -- which is exactly how the envelope bug shipped.
+      - name: Typed client is current
+        run: |
+          # Generated inside the project, not /tmp: Prettier resolves
+          # .prettierrc.json by walking up from the file, so a temp-dir path
+          # would be formatted at the default 80 columns and diff against the
+          # committed 100-column file every time.
+          npx openapi-typescript ../backend/schema.yml -o src/api/schema.check.d.ts
+          npx prettier --write src/api/schema.check.d.ts >/dev/null
+          if ! diff -u src/api/schema.d.ts src/api/schema.check.d.ts; then
+            echo "::error::src/api/schema.d.ts is stale. Run: make api-client"
+            rm -f src/api/schema.check.d.ts
+            exit 1
+          fi
+          rm -f src/api/schema.check.d.ts
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Tests with coverage
+        run: npm run test:cov
+
+      - name: Production build
+        run: npm run build
