@@ -46,6 +46,8 @@ const es = {
   "search.globalPlaceholder": "Buscar un ingrediente…",
 
   "preview.badge": "Vista previa",
+  "preview.explainPartly":
+    "Salvo el panel de merma, esta pantalla usa datos de ejemplo que no se guardan.",
   "preview.short": "Demo",
   "preview.explain":
     "Esta pantalla usa datos de ejemplo. Nada de lo que ves aquí se guarda ni proviene del servidor.",
@@ -478,6 +480,8 @@ const en: Record<keyof typeof es, string> = {
   "search.globalPlaceholder": "Find an ingredient…",
 
   "preview.badge": "Preview",
+  "preview.explainPartly":
+    "Apart from the waste panel, this screen runs on example data that is not saved.",
   "preview.short": "Demo",
   "preview.explain":
     "This screen runs on example data. Nothing here is saved, and nothing came from the server.",

@@ -8,6 +8,7 @@
  */
 
 import { Can } from "@/auth/Can";
+import { useAuth } from "@/auth/context";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useI18n } from "@/i18n/context";
@@ -21,6 +22,7 @@ import { WasteCostPanel } from "./WasteCostPanel";
 
 export function DashboardPage() {
   const { t } = useI18n();
+  const { can } = useAuth();
 
   const takingsCents = sumCents(SALES_BY_HOUR.map((h) => toCents(h.amount)));
   const takings = fromCents(takingsCents);
@@ -37,7 +39,7 @@ export function DashboardPage() {
         title={t("nav.dashboard")}
         eyebrow={t("nav.section.operate")}
         caption={t("dashboard.caption")}
-        preview
+        preview={can("inventory.view_cost") ? "partly" : true}
       />
 
       <Can permission="inventory.view_cost">

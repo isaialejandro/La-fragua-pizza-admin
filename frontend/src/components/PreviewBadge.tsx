@@ -8,13 +8,14 @@
 
 import { useT } from "@/i18n/context";
 
-export function PreviewBadge() {
+export function PreviewBadge({ partly = false }: { partly?: boolean }) {
   const t = useT();
+  const explain = t(partly ? "preview.explainPartly" : "preview.explain");
 
   return (
-    <span className="tag warn preview" title={t("preview.explain")}>
+    <span className="tag warn preview" title={explain}>
       {t("preview.badge")}
-      <span className="sr">. {t("preview.explain")}</span>
+      <span className="sr">. {explain}</span>
     </span>
   );
 }

@@ -718,8 +718,43 @@ def test_waste_cannot_be_dated_before_its_lot_arrived(boss: APIClient, flour: In
     body = {"ingredient": flour.pk, "qty": "1", "unit": "kg", "reason": "dropped"}
     body["occurred_at"] = (timezone.now() - dt.timedelta(days=3)).isoformat()
     for extra in ({"lot": lot}, {}):
-        assert post(boss, WASTE, body | extra).status_code == 400
+        refused = post(boss, WASTE, body | extra)
+        assert refused.status_code == 400
+        # The date is what is wrong, not the quantity: there is stock today.
+        assert list(refused.json()["error"]["details"]) == ["occurred_at"]
     assert not WasteLog.objects.exists()
+
+
+def test_the_stock_refusal_speaks_in_human_units(boss: APIClient, flour: Ingredient) -> None:
+    lot_of(boss, flour, "2.5", 30)
+    refused = waste(boss, flour, "9")
+    assert " 2.5 kg " in str(refused.json()["error"]["details"]["qty"])
+
+
+def test_replaying_the_ledger_gives_the_balances_shown(boss: APIClient, flour: Ingredient) -> None:
+    """Every posting kind, then the history re-added row by row."""
+    first, second = lot_of(boss, flour, "3", 30), lot_of(boss, flour, "2", 60)
+    spanning = waste(boss, flour, "3.5").json()["data"]["id"]
+    assert post(boss, f"{WASTE}{spanning}/void/", {"note": "mistake"}).status_code == 200
+    waste(boss, flour, "1")
+    count = post(boss, COUNTS, {"name": "replay", "lines": [{"ingredient": flour.pk}]}).json()
+    pk, line = count["data"]["id"], count["data"]["lines"][0]["ingredient"]
+    counted = {"lines": [{"ingredient": line, "qty": "3.2", "unit": "kg"}]}
+    assert boss.patch(f"{COUNTS}{pk}/", counted, format="json").status_code == 200
+    assert post(boss, f"{COUNTS}{pk}/submit/").status_code == 200
+    assert post(boss, f"{COUNTS}{pk}/approve/").status_code == 200
+
+    pools: dict[int | None, Decimal] = {}
+    for row in StockMovement.objects.filter(ingredient=flour).order_by("pk"):
+        pools[row.lot_id] = pools.get(row.lot_id, Decimal(0)) + row.delta_base
+        assert pools[row.lot_id] >= 0, f"lot {row.lot_id} went below zero at movement {row.pk}"
+
+    assert sum(pools.values()) == stock(flour) == Decimal("3200")
+    assert {lot: pools[lot] for lot in (first, second)} == {
+        lot: services.balance(lot=StockLot.objects.get(pk=lot)) for lot in (first, second)
+    }
+    shown = boss.get(f"{API}stock/{flour.pk}/").json()["data"]["on_hand"]
+    assert Decimal(shown) == stock(flour)
 
 
 def test_a_bill_with_damaged_stock_is_voided_after_its_waste(

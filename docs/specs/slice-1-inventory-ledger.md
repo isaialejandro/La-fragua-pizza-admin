@@ -1,7 +1,7 @@
 
 # Spec: Slice 1 — Inventory Ledger, Lots (FEFO), Receipts, Counts & Waste
 
-- **Status:** Draft (Pending Owner Approval + Slice 0.5 Decision)
+- **Status:** Built, awaiting owner sign-off. Delivery (Slice 0.5) is still pending, so it is not yet deployed. Shortfall movements come with orders (Slice 4).
 - **Slice / Roadmap Ref:** Slice 1 (Inventory)
 - **Branch:** `feature/slice-1-inventory`
 - **Related ADRs:** ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0011
@@ -48,5 +48,5 @@ La Fragua Pizza Mx needs an auditable stock system that tracks ingredient quanti
 | AC-04 | WHEN an operator uses Receive Stock, Count, or Waste screens on desktop (`1440×900`), tablet (`1024×768`), or mobile (`390×844`) in Light & Dark modes (`es`), THEN forms validate inline, persist to DB, show ≥44px targets, and pass with zero console/network errors. | Vitest + Playwright MCP |
 
 ## 5. Open Questions / Stop Triggers
-- Confirm with owner whether Slice 0.5 (AWS delivery) remains paused while Slice 1 is built.
+- Slice 1 was built while Slice 0.5 (AWS delivery) waits for its inputs (account, domain, DNS, secrets).
 - Confirm whether negative stock balances are allowed (with warning badge) or hard-blocked on waste/count adjustments.

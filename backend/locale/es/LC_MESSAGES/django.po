@@ -960,6 +960,11 @@ msgstr "Ese lote todavía no llegaba en esta fecha."
 
 #: apps/inventory/services.py:385
 #, python-format
+msgid "Not enough of it had arrived by this date."
+msgstr "En esa fecha todavía no había llegado suficiente."
+
+#: apps/inventory/services.py
+#, python-format
 msgid "Only %(qty)s %(unit)s in stock. Count it if that is wrong."
 msgstr "Solo hay %(qty)s %(unit)s en existencia. Si no es así, haz un conteo."
 

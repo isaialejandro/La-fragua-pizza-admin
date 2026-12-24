@@ -33,7 +33,8 @@ export interface PageHeaderProps {
   /** Screen-level actions, right-aligned. Already permission-filtered. */
   actions?: ReactNode;
   /** Marks a screen that is running on placeholder data. */
-  preview?: boolean;
+  /** "partly": some panels on the screen are real. */
+  preview?: boolean | "partly";
 }
 
 export function PageHeader({ title, eyebrow, caption, actions, preview }: PageHeaderProps) {
@@ -44,7 +45,7 @@ export function PageHeader({ title, eyebrow, caption, actions, preview }: PageHe
 
         <div className="title-row">
           <h1>{title}</h1>
-          {preview ? <PreviewBadge /> : null}
+          {preview ? <PreviewBadge partly={preview === "partly"} /> : null}
         </div>
 
         {caption ? <p className="muted">{caption}</p> : null}

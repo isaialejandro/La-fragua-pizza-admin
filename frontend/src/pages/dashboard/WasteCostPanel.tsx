@@ -14,7 +14,10 @@ export function WasteCostPanel() {
   return (
     <section className="panel" aria-labelledby="waste-cost">
       <header>
-        <h2 id="waste-cost">{title}</h2>
+        <div>
+          <h2 id="waste-cost">{title}</h2>
+          <p className="hint">{t("inv.ws.lostReal")}</p>
+        </div>
         {summary ? <div className="figure">{formatMoney(summary.total)}</div> : null}
       </header>
       <div className="body">

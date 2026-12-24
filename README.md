@@ -7,7 +7,7 @@ for the business.
 Built for an owner plus a few workers, on a PC and a tablet. Spanish first,
 English second.
 
-**Status:** Slice 0 (Foundation) complete. Slice 1 (Inventory) is next.
+**Status:** Slice 0 (Foundation) complete. Slice 1 (Inventory) is built and awaiting the owner's sign-off.
 
 ---
 

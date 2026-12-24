@@ -360,6 +360,15 @@ def waste_summary(days: int) -> dict[str, Any]:
     }
 
 
+def _as_read(qty: Decimal, base_unit: str) -> tuple[str, str]:
+    """A base quantity the way a person says it: 2500 g is "2.5", "kg"."""
+    unit = str(_("pieces")) if base_unit == "each" else base_unit
+    large = {"g": "kg", "ml": "L"}.get(base_unit)
+    if large and qty >= 1000:
+        qty, unit = qty / 1000, large
+    return f"{qty.normalize():f}", unit
+
+
 @transaction.atomic
 def record_waste(
     *,
@@ -386,13 +395,13 @@ def record_waste(
             Decimal(0),
         )
     if qty_base > available:
+        if not lot and qty_base <= balance(ingredient=ingredient):
+            raise ValidationError({"occurred_at": _("Not enough of it had arrived by this date.")})
+        amount, unit = _as_read(available, ingredient.base_unit)
         raise ValidationError(
             {
                 "qty": _("Only %(qty)s %(unit)s in stock. Count it if that is wrong.")
-                % {
-                    "qty": f"{available:f}",
-                    "unit": _("pieces") if ingredient.base_unit == "each" else ingredient.base_unit,
-                }
+                % {"qty": amount, "unit": unit}
             }
         )
     day = business_date_for(occurred_at)
