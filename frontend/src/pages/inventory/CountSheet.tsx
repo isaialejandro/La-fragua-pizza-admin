@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import {
+  useAddMissingLines,
   useApproveCount,
   useDiscardCount,
   useSaveCount,
@@ -35,6 +36,7 @@ export function CountSheet({ count, onBack }: { count: StockCount; onBack: () =>
   const t = useT();
   const { can } = useAuth();
   const save = useSaveCount();
+  const addMissing = useAddMissingLines();
   const submit = useSubmitCount();
   const approve = useApproveCount();
   const discard = useDiscardCount();
@@ -51,8 +53,10 @@ export function CountSheet({ count, onBack }: { count: StockCount; onBack: () =>
     (count.state === "submitted" && can("inventory.approve_count"));
   const invalid = (entry: Entry) => entry.qty.trim() !== "" && decimal(entry.qty, 3) !== null;
   const blocked = Object.values(entries).some(invalid);
-  const busy = save.isPending || submit.isPending;
-  const failure = [save.error, submit.error].find((error) => error instanceof ApiError);
+  const busy = save.isPending || submit.isPending || addMissing.isPending;
+  const failure = [save.error, submit.error, addMissing.error].find(
+    (error) => error instanceof ApiError,
+  );
 
   const body = (): CountLineInput[] =>
     lines.map((line) => {
@@ -182,6 +186,14 @@ export function CountSheet({ count, onBack }: { count: StockCount; onBack: () =>
       <div className="acts" role="group">
         {editable ? (
           <>
+            <button
+              type="button"
+              className="btn"
+              disabled={busy}
+              onClick={() => addMissing.mutate(count.id)}
+            >
+              {t("inv.ct.addMissing")}
+            </button>
             <button
               type="button"
               className="btn"

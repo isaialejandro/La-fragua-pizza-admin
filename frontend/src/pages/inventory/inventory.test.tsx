@@ -8,6 +8,7 @@ import type { Movement, Receipt, Stock, StockCount, Waste } from "@/api/inventor
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { API, failJson, makeIngredient, makeMe, makePackage, okJson, server } from "@/test/server";
 
+import { WasteCostPanel } from "../dashboard/WasteCostPanel";
 import { CountsPage } from "./CountsPage";
 import { ReceiptsPage } from "./ReceiptsPage";
 import { StockPage } from "./StockPage";
@@ -19,6 +20,7 @@ const URL = {
   reverse: "/api/v1/stock-movements/:id/reverse/",
   receipts: "/api/v1/receipts/",
   void: "/api/v1/receipts/:id/void/",
+  voidWaste: "/api/v1/waste/:id/void/",
   waste: "/api/v1/waste/",
   counts: "/api/v1/stock-counts/",
   count: "/api/v1/stock-counts/:id/",
@@ -108,7 +110,11 @@ describe("stock", () => {
     signIn();
     server.use(
       http.get(URL.movements, () =>
-        okJson([movement({}), movement({ id: 8, reversed_by: 10 })], page),
+        // A purchase's own row is corrected on the purchase, so only the first can be reversed.
+        okJson(
+          [movement({}), movement({ id: 8, reversed_by: 10 }), movement({ source: "receipt" })],
+          page,
+        ),
       ),
     );
     const sent = capture("post", URL.reverse);
@@ -130,11 +136,62 @@ describe("purchases", () => {
     purchase_packages: [makePackage({ id: 7, label: "Costal 25 kg" })],
   });
 
-  it("checks the bill before sending it, then posts every line", async () => {
+  it("creates an ingredient from the bill line, only for someone allowed to", async () => {
+    signIn([...ALL, "catalog.manage_products"]);
+    let rows = [ingredient];
+    server.use(
+      http.get(URL.receipts, () => okJson([], page)),
+      http.get(API.ingredients, () => okJson(rows, page)),
+      http.get("/api/v1/ingredients/2/", () => okJson(rows[1])),
+      http.post(API.ingredients, () => {
+        const salt = makeIngredient({ id: 2, name: "Sal", purchase_packages: [] });
+        rows = [ingredient, salt];
+        return okJson(salt);
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<ReceiptsPage />);
+
+    await user.click(await screen.findByRole("button", { name: "Registrar compra" }));
+    const bill = screen.getByRole("dialog", { name: "Registrar compra" });
+    await user.type(within(bill).getByLabelText(/^Total/), "12");
+    await user.click(within(bill).getByRole("button", { name: "Nuevo ingrediente" }));
+    const form = screen.getByRole("dialog", { name: "Nuevo ingrediente" });
+    await user.type(within(form).getByLabelText(/^Nombre/), "Sal");
+    await user.click(within(form).getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() =>
+      expect(within(bill).getByRole("combobox", { name: /^Ingrediente/ })).toHaveValue("Sal"),
+    );
+    expect(within(bill).getByLabelText(/^Total/)).toHaveValue("12");
+    expect(
+      await within(bill).findByRole("button", { name: "Nueva presentación" }),
+    ).toBeInTheDocument();
+  });
+
+  it("draws no create button without the permission", async () => {
     signIn();
     server.use(
       http.get(URL.receipts, () => okJson([], page)),
       http.get(API.ingredients, () => okJson([ingredient], page)),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<ReceiptsPage />);
+
+    await user.click(await screen.findByRole("button", { name: "Registrar compra" }));
+    expect(screen.queryByRole("button", { name: "Nuevo ingrediente" })).not.toBeInTheDocument();
+  });
+
+  it("checks the bill before sending it, then posts every line", async () => {
+    signIn();
+    const searched: (string | null)[] = [];
+    server.use(
+      http.get(URL.receipts, () => okJson([], page)),
+      http.get(API.ingredients, ({ request }) => {
+        searched.push(new globalThis.URL(request.url).searchParams.get("search"));
+        return okJson([ingredient], page);
+      }),
+      http.get("/api/v1/ingredients/1/", () => okJson(ingredient)),
     );
     const sent = capture("post", URL.receipts);
     const user = userEvent.setup();
@@ -146,17 +203,23 @@ describe("purchases", () => {
     expect(within(form).getAllByText("Este campo es obligatorio.").length).toBeGreaterThan(3);
     expect(sent).not.toHaveBeenCalled();
 
-    // The first invalid field takes focus on the next frame; type only after that.
+    // The first invalid field takes focus on the next frame; type only after that. The dialog
+    // focused it on opening too, so waiting for focus alone would not wait for the frame.
     const supplier = within(form).getByLabelText(/^Proveedor/);
-    await waitFor(() => expect(supplier).toHaveFocus());
+    await new Promise((frame) => requestAnimationFrame(frame));
+    expect(supplier).toHaveFocus();
     await user.type(supplier, "costco");
-    await within(form).findByRole("option", { name: "Harina 000" });
-    await user.selectOptions(within(form).getByLabelText(/^Ingrediente/), "1");
-    await user.selectOptions(within(form).getByLabelText("Cómo llegó"), "7");
+    // Searched on the server: a long catalogue does not fit in one page.
+    await user.type(within(form).getByRole("combobox", { name: /^Ingrediente/ }), "har");
+    await waitFor(() => expect(searched).toContain("har"));
+    await user.click(await within(form).findByRole("option", { name: "Harina 000" }));
+    await user.selectOptions(await within(form).findByLabelText("Cómo llegó"), "7");
     await user.type(within(form).getByLabelText(/^Importe del renglón/), "700.50");
     await user.click(within(form).getByRole("textbox", { name: /^Caducidad/ }));
     await user.click(screen.getByRole("button", { name: "Hoy" }));
     await user.type(within(form).getByLabelText(/^Total/), "700.50");
+    await user.click(within(form).getByRole("checkbox", { name: "Llegó dañado" }));
+    await user.type(within(form).getByLabelText(/^Cantidad dañada/), "1");
     expect(within(form).getByText(/Renglones más impuestos: \$700\.50/)).toBeInTheDocument();
 
     await user.click(within(form).getByRole("button", { name: "Agregar renglón" }));
@@ -169,7 +232,14 @@ describe("purchases", () => {
           supplier_name: "Costco",
           total: "700.50",
           tax_total: "0",
-          lines: [expect.objectContaining({ ingredient: 1, package: 7, package_count: 1 })],
+          lines: [
+            expect.objectContaining({
+              ingredient: 1,
+              package: 7,
+              package_count: 1,
+              damaged: { qty: "1", unit: "kg", reason: "quality", note: "" },
+            }),
+          ],
         }),
         KEY,
       ),
@@ -216,6 +286,20 @@ describe("purchases", () => {
 });
 
 describe("waste", () => {
+  it("shows the money lost on the overview, by reason", async () => {
+    signIn();
+    server.use(
+      http.get("/api/v1/waste/summary/", () =>
+        okJson({ days: 30, total: "12.50", by_reason: [{ reason: "quality", cost: "12.50" }] }),
+      ),
+    );
+    const { container } = renderWithProviders(<WasteCostPanel />);
+
+    expect(await screen.findByRole("cell", { name: "$12.50" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /últimos 30 días/ })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it("lists entries and records a new one from the chosen ingredient", async () => {
     const entry: Waste = {
       id: 1,
@@ -225,25 +309,57 @@ describe("waste", () => {
       qty_base: "250.000",
       reason: "dropped",
       note: "bolsa rota",
+      cost: "12.50",
       business_date: "2026-12-01",
       actor_name: "Ana",
+      voided_at: null,
+      void_reason: "",
+      voided_by_name: null,
     };
     signIn();
-    server.use(http.get(URL.waste, () => okJson([entry], page)));
+    const searched: string[] = [];
+    server.use(
+      http.get(URL.waste, () => okJson([entry], page)),
+      http.get("/api/v1/stock/1/", () => okJson(flour)),
+      http.get(URL.stock, ({ request }) => {
+        const term = new globalThis.URL(request.url).searchParams.get("search");
+        searched.push(term ?? "");
+        return okJson(term ? [flour] : [flour, oil], page);
+      }),
+    );
     const sent = capture("post", URL.waste);
     const user = userEvent.setup();
     renderWithProviders(<WastePage />);
 
     expect(await screen.findByText("0.25 kg")).toBeInTheDocument();
+    expect(await screen.findByText("$12.50")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Registrar merma" }));
     const form = screen.getByRole("dialog", { name: "Registrar merma" });
-    await within(form).findByRole("option", { name: "Harina" });
-    await user.selectOptions(within(form).getByLabelText(/^Ingrediente/), "1");
-    expect(within(form).getByText("Hay 5 kg")).toBeInTheDocument();
+    const box = within(form).getByRole("combobox", { name: /^Ingrediente/ });
+    await user.type(box, "ha");
+    expect(within(form).getByText(/al menos 3 letras/)).toBeInTheDocument();
+    // The list is not narrowed yet, so Enter must not take its first row.
+    await new Promise((done) => setTimeout(done, 350));
+    await user.keyboard("{Enter}");
+    expect(box).toHaveValue("ha");
+    await user.type(box, "r");
+    await waitFor(() => expect(searched).toContain("har"));
+    // Waits out the debounce, then picks with the keyboard.
+    await new Promise((done) => setTimeout(done, 350));
+    await user.keyboard("{Enter}");
+    expect(box).toHaveValue("Harina");
+    expect(await within(form).findByText("Hay 5 kg")).toBeInTheDocument();
+    // Escape closes the list, not the dialog; text that chose nothing is dropped.
+    await user.type(box, "zzz");
+    await user.keyboard("{Escape}");
+    expect(box).toHaveValue("Harina");
+    expect(form).toBeInTheDocument();
     await user.type(within(form).getByLabelText(/^Cantidad/), "6");
     expect(within(form).getByText(/Solo hay 5 kg/)).toBeInTheDocument();
     await user.click(within(form).getByRole("button", { name: "Guardar" }));
     expect(sent).not.toHaveBeenCalled();
+    // The refused save moves focus on the next frame; typing across it loses characters.
+    await new Promise((frame) => requestAnimationFrame(frame));
     await user.clear(within(form).getByLabelText(/^Cantidad/));
     await user.type(within(form).getByLabelText(/^Cantidad/), "1.5");
     await user.selectOptions(within(form).getByLabelText(/^Motivo/), "spoilage");
@@ -255,6 +371,44 @@ describe("waste", () => {
         KEY,
       ),
     );
+  });
+
+  it("voids a whole entry with a reason, and marks one already void", async () => {
+    const entry = {
+      id: 1,
+      ingredient: 1,
+      ingredient_name: "Harina",
+      base_unit: "g",
+      qty_base: "250.000",
+      reason: "dropped",
+      note: "",
+      business_date: "2026-12-01",
+      actor_name: "Ana",
+      voided_at: null,
+      void_reason: "",
+      voided_by_name: null,
+    } as Waste;
+    const gone: Waste = {
+      ...entry,
+      id: 2,
+      voided_at: "2026-12-02T12:00:00Z",
+      void_reason: "duplicada",
+      voided_by_name: "Luis",
+    };
+    signIn();
+    server.use(http.get(URL.waste, () => okJson([entry, gone], page)));
+    const sent = capture("post", URL.voidWaste);
+    const user = userEvent.setup();
+    const { container } = renderWithProviders(<WastePage />);
+
+    expect(await screen.findByText(/duplicada/)).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Anular merma/ })).toHaveLength(1);
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(screen.getByRole("button", { name: /^Anular merma/ }));
+    await user.type(screen.getByLabelText(/Motivo de la anulación/), "era de otro día");
+    await user.click(screen.getByRole("button", { name: "Confirmar" }));
+
+    await waitFor(() => expect(sent).toHaveBeenCalledWith({ note: "era de otro día" }, KEY));
   });
 
   it("offers no write button to someone who may only look", async () => {
@@ -330,8 +484,8 @@ describe("counts", () => {
     server.use(
       http.get(URL.counts, () => okJson(rows, page)),
       http.post(URL.counts, async ({ request }) => {
-        const body = (await request.json()) as { lines: unknown[] };
-        expect(body.lines).toEqual([{ ingredient: 1 }, { ingredient: 2 }]);
+        // The server lists the ingredients: a page of stock would miss some.
+        expect(Object.keys((await request.json()) as object)).toEqual(["name"]);
         rows = [count("draft", null)];
         return okJson(rows[0]);
       }),

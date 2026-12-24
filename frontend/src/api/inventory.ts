@@ -23,6 +23,7 @@ type Schemas = components["schemas"];
 export type Stock = Schemas["Stock"];
 export type Movement = Schemas["StockMovement"];
 export type Receipt = Schemas["Receipt"];
+export type WasteSummary = Schemas["WasteSummary"];
 export type ReceiptInput = Schemas["ReceiptRequest"];
 export type Waste = Schemas["Waste"];
 export type WasteInput = Schemas["WasteRequest"];
@@ -38,6 +39,30 @@ export function useStock() {
     queryKey: ["stock"],
     queryFn: () =>
       resolvePage<Stock>(client.GET("/api/v1/stock/", { params: { query: { page_size: ALL } } })),
+  });
+}
+
+/** The picker's matches: the first page, narrowed by name on the server. */
+export function useStockSearch(search: string) {
+  return useQuery({
+    queryKey: ["stock", "search", search],
+    queryFn: () =>
+      resolvePage<Stock>(
+        client.GET("/api/v1/stock/", {
+          params: { query: { page_size: ALL, ...(search ? { search } : {}) } },
+        }),
+      ),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** One row by id: a chosen ingredient need not be among the current matches. */
+export function useStockRow(id: string) {
+  return useQuery({
+    queryKey: ["stock", "row", id],
+    queryFn: () =>
+      resolve<Stock>(client.GET("/api/v1/stock/{id}/", { params: { path: { id: Number(id) } } })),
+    enabled: id !== "",
   });
 }
 
@@ -64,15 +89,38 @@ export function useReceipts(page: number) {
   });
 }
 
-export function useWaste(page: number) {
+export function useWaste(page: number, hideVoided: boolean) {
   return useQuery({
-    queryKey: ["waste", page],
+    queryKey: ["waste", page, hideVoided],
     placeholderData: keepPreviousData,
     queryFn: () =>
       resolvePage<Waste>(
-        client.GET("/api/v1/waste/", { params: { query: { page, page_size: PAGE_SIZE } } }),
+        client.GET("/api/v1/waste/", {
+          params: {
+            query: { page, page_size: PAGE_SIZE, ...(hideVoided ? { voided: false } : {}) },
+          },
+        }),
       ),
   });
+}
+
+export function useWasteSummary() {
+  return useQuery({
+    // Under "waste", so every posting refreshes it.
+    queryKey: ["waste", "summary"],
+    queryFn: () => resolve<WasteSummary>(client.GET("/api/v1/waste/summary/")),
+  });
+}
+
+export function useVoidWaste() {
+  return useWrite(({ id, key, note }: Target & { note: string }) =>
+    resolve(
+      client.POST("/api/v1/waste/{id}/void/", {
+        params: { path: { id }, header: header(key) },
+        body: { note },
+      }),
+    ),
+  );
 }
 
 export function useCounts() {
@@ -140,7 +188,7 @@ export function useReverseMovement() {
 }
 
 export function useCreateCount() {
-  return useWrite((body: { name: string; lines: CountLineInput[] }) =>
+  return useWrite((body: { name: string }) =>
     resolve<StockCount>(client.POST("/api/v1/stock-counts/", { body })),
   );
 }
@@ -149,6 +197,14 @@ export function useSaveCount() {
   return useWrite(({ id, lines }: { id: number; lines: CountLineInput[] }) =>
     resolve<StockCount>(
       client.PATCH("/api/v1/stock-counts/{id}/", { params: { path: { id } }, body: { lines } }),
+    ),
+  );
+}
+
+export function useAddMissingLines() {
+  return useWrite((id: number) =>
+    resolve<StockCount>(
+      client.POST("/api/v1/stock-counts/{id}/add-missing/", { params: { path: { id } } }),
     ),
   );
 }

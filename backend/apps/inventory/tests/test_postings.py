@@ -545,3 +545,202 @@ def test_voiding_a_mistyped_bill_puts_the_old_prices_back(
     flour.refresh_from_db()
     flour_sack.refresh_from_db()
     assert (flour.current_unit_cost, flour_sack.last_price) == (Decimal("0.03"), Decimal(750))
+
+
+def test_a_count_started_without_lines_lists_every_tracked_ingredient(
+    boss: APIClient, flour: Ingredient, olive_oil: Ingredient, pepperoni: Ingredient
+) -> None:
+    pepperoni.is_tracked = False
+    pepperoni.save(update_fields=["is_tracked"])
+
+    response = post(boss, COUNTS, {"name": "Weekly"})
+
+    listed = {line["ingredient"] for line in response.json()["data"]["lines"]}
+    assert listed == {flour.pk, olive_oil.pk}
+
+
+def test_a_draft_takes_in_ingredients_created_since_and_keeps_its_figures(
+    boss: APIClient, flour: Ingredient
+) -> None:
+    count = draft(boss, flour, "1")
+    later = Ingredient.objects.create(name="Sal", base_unit="g")
+
+    response = step(boss, count, "add-missing")
+
+    assert response.status_code == 200, response.json()
+    lines = {
+        line["ingredient"]: line["counted_qty_base"] for line in response.json()["data"]["lines"]
+    }
+    assert lines == {flour.pk: "1000.000", later.pk: None}
+
+
+def test_only_a_draft_takes_in_missing_ingredients(boss: APIClient, flour: Ingredient) -> None:
+    count = draft(boss, flour, "1")
+    step(boss, count, "submit")
+
+    assert step(boss, count, "add-missing").status_code == 409
+
+
+# ── corrections belong to the document ────────────────────────────────────
+
+
+def void(api: APIClient, entry: int, note: str = "wrong shelf") -> Any:
+    return post(api, f"{WASTE}{entry}/void/", {"note": note})
+
+
+def test_voiding_waste_from_two_lots_restores_both_once(boss: APIClient, flour: Ingredient) -> None:
+    lot_of(boss, flour, "1", 10)
+    lot_of(boss, flour, "2", 20)
+    entry = waste(boss, flour, "2.5").json()["data"]["id"]
+
+    first = void(boss, entry)
+    second = void(boss, entry)
+
+    assert first.status_code == 200, first.json()
+    assert first.json()["data"]["void_reason"] == "wrong shelf"
+    assert first.json()["data"]["voided_at"]
+    assert second.status_code == 409
+    assert stock(flour) == Decimal(3000)
+    left = [lot.remaining for lot in services.lots_with_remaining()]  # type: ignore[attr-defined]
+    assert left == [1000, 2000]
+    listed = boss.get(f"{WASTE}?voided=false").json()["data"]
+    assert listed == []
+
+
+def test_a_documents_movement_is_not_reversed_on_its_own(
+    boss: APIClient, flour: Ingredient, flour_sack: PurchasePackage
+) -> None:
+    post(boss, RECEIPTS, bill(flour, flour_sack))
+    waste(boss, flour, "1")
+    approved(boss, flour, "40")
+
+    for movement in StockMovement.objects.all():
+        url = f"{API}stock-movements/{movement.pk}/reverse/"
+        assert post(boss, url, {"note": "x"}).status_code == 409
+
+    listed = boss.get(f"{API}stock-movements/").json()["data"]
+    assert {row["source"] for row in listed} == {"receipt", "waste", "count"}
+
+
+def test_voiding_waste_needs_adjust_stock(
+    api: APIClient, user: User, grant: Callable[[User, str], User], flour: Ingredient
+) -> None:
+    api.force_authenticate(grant(user, "inventory.register_waste"))
+
+    assert void(api, 1).status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [
+        ("es", "Este registro de merma ya está anulado."),
+        ("en", "This waste entry is already void."),
+    ],
+)
+def test_a_refusal_answers_in_the_language_the_app_asked_for(
+    language: str, expected: str, boss: APIClient, flour: Ingredient
+) -> None:
+    lot_of(boss, flour, "1", 10)
+    entry = waste(boss, flour, "1").json()["data"]["id"]
+    void(boss, entry)
+
+    response = boss.post(
+        f"{WASTE}{entry}/void/",
+        {"note": "x"},
+        format="json",
+        HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4()),
+        HTTP_ACCEPT_LANGUAGE=language,
+    )
+
+    assert response.json()["error"]["message"] == expected
+
+
+@pytest.mark.parametrize(("reason", "left"), [("dropped", [1000, 500]), ("expired", [500, 1000])])
+def test_only_the_expired_reason_takes_an_expired_lot_first(
+    reason: str, left: list[int], boss: APIClient, flour: Ingredient
+) -> None:
+    old = {"ingredient": flour.pk, "qty": "1", "unit": "kg", "received_on": day(-10)}
+    assert post(boss, LOTS, old | {"expires_on": day(-1)}).status_code == 201
+    lot_of(boss, flour, "1", 30)
+
+    assert waste(boss, flour, "0.5", reason=reason).status_code == 201
+
+    remaining = [lot.remaining for lot in services.lots_with_remaining()]  # type: ignore[attr-defined]
+    assert remaining == left
+
+
+def damaged_bill(flour: Ingredient, flour_sack: PurchasePackage, kg: str) -> dict[str, Any]:
+    body = bill(flour, flour_sack)
+    body["lines"][0]["damaged"] = {"qty": kg, "unit": "kg", "reason": "quality"}
+    return body
+
+
+def test_damaged_on_arrival_is_bought_then_wasted_and_costed(
+    boss: APIClient, flour: Ingredient, flour_sack: PurchasePackage
+) -> None:
+    before = stock(flour)
+    sent = post(boss, RECEIPTS, damaged_bill(flour, flour_sack, "1"))
+    assert sent.status_code == 201, sent.data
+    lot = StockLot.objects.get()
+    log = WasteLog.objects.get()
+    assert log.lot == lot
+    assert stock(flour) - before == lot.qty_base - log.qty_base
+    assert lot.unit_cost_base is not None
+    lost = f"{log.qty_base * lot.unit_cost_base:.2f}"
+    assert boss.get(WASTE).data["data"][0]["cost"] == lost
+    summary = boss.get(f"{WASTE}summary/").data["data"]
+    assert summary["total"] == lost
+    assert summary["by_reason"] == [{"reason": "quality", "cost": lost}]
+
+
+def test_more_damaged_than_bought_saves_nothing(
+    boss: APIClient, flour: Ingredient, flour_sack: PurchasePackage
+) -> None:
+    assert post(boss, RECEIPTS, damaged_bill(flour, flour_sack, "999")).status_code == 400
+    assert not Receipt.objects.exists()
+    assert not WasteLog.objects.exists()
+
+
+def test_damaged_on_arrival_needs_register_waste(
+    api: APIClient,
+    user: User,
+    grant: Callable[[User, str], User],
+    flour: Ingredient,
+    flour_sack: PurchasePackage,
+) -> None:
+    api.force_authenticate(grant(user, "inventory.register_purchase"))
+    assert post(api, RECEIPTS, damaged_bill(flour, flour_sack, "1")).status_code == 403
+    assert not Receipt.objects.exists()
+
+
+def test_waste_cannot_be_dated_before_its_lot_arrived(boss: APIClient, flour: Ingredient) -> None:
+    lot = lot_of(boss, flour, "1", 30)
+    body = {"ingredient": flour.pk, "qty": "1", "unit": "kg", "reason": "dropped"}
+    body["occurred_at"] = (timezone.now() - dt.timedelta(days=3)).isoformat()
+    for extra in ({"lot": lot}, {}):
+        assert post(boss, WASTE, body | extra).status_code == 400
+    assert not WasteLog.objects.exists()
+
+
+def test_a_bill_with_damaged_stock_is_voided_after_its_waste(
+    boss: APIClient, flour: Ingredient, flour_sack: PurchasePackage
+) -> None:
+    receipt = post(boss, RECEIPTS, damaged_bill(flour, flour_sack, "1")).data["data"]["id"]
+    void_bill = f"{RECEIPTS}{receipt}/void/"
+    refused = post(boss, void_bill, {"note": "error"})
+    assert refused.status_code == 409
+    said = str(refused.data)
+    assert "Void that waste entry first" in said or "Anula primero esa merma" in said, said
+    post(boss, f"{WASTE}{WasteLog.objects.get().pk}/void/", {"note": "error"})
+    voided = post(boss, void_bill, {"note": "error"})
+    assert voided.status_code == 200, voided.data
+    assert stock(flour) == 0
+
+
+def test_stock_search_matches_inside_a_name_ignoring_accents(boss: APIClient) -> None:
+    Ingredient.objects.create(name="Chile jalapeño", base_unit="g")
+    Ingredient.objects.create(name="Jamón", base_unit="g")
+
+    found = boss.get("/api/v1/stock/", {"search": "lapeno"}).json()["data"]
+
+    assert [row["ingredient_name"] for row in found] == ["Chile jalapeño"]

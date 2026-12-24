@@ -10,6 +10,7 @@
 import {
   keepPreviousData,
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
   type UseMutationResult,
@@ -98,12 +99,21 @@ export function useIngredients(
   });
 }
 
+const ingredientById = (id: number) => ({
+  queryKey: queryKeys.ingredient(id),
+  queryFn: () =>
+    resolve<Ingredient>(client.GET("/api/v1/ingredients/{id}/", { params: { path: { id } } })),
+});
+
 export function useIngredient(id: number): UseQueryResult<Ingredient, ApiError> {
-  return useQuery({
-    queryKey: queryKeys.ingredient(id),
-    queryFn: () =>
-      resolve<Ingredient>(client.GET("/api/v1/ingredients/{id}/", { params: { path: { id } } })),
-  });
+  return useQuery(ingredientById(id));
+}
+
+/** Chosen records, read by id: none of them need be among a picker's matches. */
+export function useIngredientsById(ids: readonly number[]): readonly Ingredient[] {
+  return useQueries({ queries: ids.map(ingredientById) }).flatMap((result) =>
+    result.data ? [result.data] : [],
+  );
 }
 
 export function useCategories(

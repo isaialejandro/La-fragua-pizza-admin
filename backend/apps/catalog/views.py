@@ -83,7 +83,7 @@ class IngredientViewSet(EnvelopeMixin, RequiresPermissionMixin, viewsets.ModelVi
     serializer_class = IngredientSerializer
 
     filterset_fields = ["category", "brand", "base_unit", "active", "is_tracked", "is_produced"]
-    search_fields = _NAME_SEARCH
+    search_fields = ["name_es__unaccent"]
     ordering_fields = [
         "name_es",
         "base_unit",

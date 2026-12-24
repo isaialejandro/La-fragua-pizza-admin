@@ -253,6 +253,13 @@ class WasteLog(OperationalModel):
     reason = models.CharField(_("reason"), max_length=20, choices=Reason.choices)
     note = models.CharField(_("note"), max_length=200, blank=True)
     actor = models.ForeignKey(_ACTOR, on_delete=models.PROTECT, related_name="+")
+    voided_at = models.DateTimeField(null=True, blank=True)
+    voided_by = models.ForeignKey(
+        _ACTOR, on_delete=models.PROTECT, related_name="+", null=True, blank=True
+    )
+    void_reason = models.CharField(
+        _("reason for voiding"), max_length=200, blank=True, db_default=""
+    )
 
     class Meta:
         verbose_name = _("waste entry")

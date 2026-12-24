@@ -4,7 +4,7 @@ import { http } from "msw";
 import { describe, expect, it, vi } from "vitest";
 
 import type { StockLot } from "@/api/queries";
-import { expiryKey, expiryTone, lotQuantity, today } from "@/lib/lots";
+import { expiryKey, expiryTone, lotQuantity, today, occurredAt } from "@/lib/lots";
 import { NotificationsMenu } from "@/shell/NotificationsMenu";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { API, makeIngredient, makeMe, makePackage, okJson, server } from "@/test/server";
@@ -40,6 +40,9 @@ function signedInWith(rows: StockLot[]) {
       okJson(makeMe({ permissions: ["inventory.view_stock", "inventory.register_purchase"] })),
     ),
     http.get(API.stockLots, () => okJson(rows, { total: rows.length, page: 1, pages: 1 })),
+    http.get(API.purchasePackages, () =>
+      okJson(milk.purchase_packages, { total: 1, page: 1, pages: 1 }),
+    ),
   );
 }
 
@@ -78,6 +81,34 @@ describe("the bell", () => {
     await userEvent.click(screen.getByRole("button", { name: "Avisos" }));
 
     expect(await screen.findByText("Sin avisos.")).toBeInTheDocument();
+  });
+});
+
+describe("dating a posting", () => {
+  it("sends nothing for today and midday for an earlier day", () => {
+    expect(occurredAt(today())).toEqual({});
+    expect(occurredAt("2026-01-05")).toEqual({
+      occurred_at: new Date(2026, 0, 5, 12).toISOString(),
+    });
+  });
+});
+
+describe("an expired lot", () => {
+  it("opens the waste form filled in, and only offers that for expired stock", async () => {
+    signedInWith([lot({ id: 7, days_left: -2, remaining: "1500.000" }), lot({ id: 8 })]);
+    server.use(
+      http.get(API.me, () =>
+        okJson(makeMe({ permissions: ["inventory.view_stock", "inventory.register_waste"] })),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<LotsModal opened ingredient={milk} onClose={() => {}} />);
+
+    await user.click(await screen.findByRole("button", { name: "Registrar como merma" }));
+    const form = screen.getByRole("dialog", { name: "Registrar merma" });
+
+    expect(within(form).getByLabelText(/^Cantidad/)).toHaveValue("1500");
+    expect(within(form).getByLabelText(/^Motivo/)).toHaveValue("expired");
   });
 });
 

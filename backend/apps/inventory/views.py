@@ -34,6 +34,7 @@ from apps.inventory.serializers import (
     StockMovementSerializer,
     StockSerializer,
     WasteSerializer,
+    WasteSummarySerializer,
 )
 
 _READ = "inventory.view_stock"
@@ -102,7 +103,7 @@ class StockViewSet(
 ):
     serializer_class = StockSerializer
     filterset_fields = ["category"]
-    search_fields = ["name_es"]
+    search_fields = ["name_es__unaccent"]
     ordering_fields = ["name_es", "on_hand"]
     permission_map = {"list": _READ, "retrieve": _READ}
 
@@ -186,6 +187,16 @@ class ReceiptViewSet(
         return idempotent(request, post)
 
 
+class WasteFilter(django_filters.FilterSet):
+    voided = django_filters.BooleanFilter(
+        field_name="voided_at", lookup_expr="isnull", exclude=True
+    )
+
+    class Meta:
+        model = WasteLog
+        fields = ["ingredient", "reason"]
+
+
 @extend_schema_view(
     list=extend_schema(summary="List waste entries"),
     retrieve=extend_schema(summary="Retrieve a waste entry"),
@@ -197,12 +208,41 @@ class WasteViewSet(
     viewsets.ReadOnlyModelViewSet[WasteLog],
 ):
     serializer_class = WasteSerializer
-    filterset_fields = ["ingredient", "reason"]
+    filterset_class = WasteFilter
     ordering_fields = ["occurred_at"]
-    permission_map = {"list": _READ, "retrieve": _READ, "create": "inventory.register_waste"}
+    permission_map = {
+        "list": _READ,
+        "retrieve": _READ,
+        "create": "inventory.register_waste",
+        "void": "inventory.adjust_stock",
+        "summary": "inventory.view_cost",
+    }
 
     def get_queryset(self) -> QuerySet[WasteLog]:
-        return WasteLog.objects.select_related("ingredient", "actor")
+        return WasteLog.objects.select_related("ingredient", "actor", "voided_by")
+
+    @extend_schema(summary="Money lost to waste", responses={200: WasteSummarySerializer})
+    @action(detail=False, pagination_class=None, filterset_class=None)
+    def summary(self, request: Request) -> Response:
+        return Response(WasteSummarySerializer(services.waste_summary(days=30)).data)
+
+    @extend_schema(
+        summary="Void a waste entry",
+        parameters=[IDEMPOTENCY_KEY],
+        request=ReversalSerializer,
+        responses={200: WasteSerializer},
+    )
+    @action(detail=True, methods=["post"])
+    def void(self, request: Request, pk: str | None = None) -> Response:
+        def post() -> Response:
+            body = ReversalSerializer(data=request.data)
+            body.is_valid(raise_exception=True)
+            log = services.void_waste(
+                self.get_object(), actor=cast(User, request.user), note=body.validated_data["note"]
+            )
+            return Response(self.get_serializer(log).data)
+
+        return idempotent(request, post)
 
 
 _COUNT = "inventory.perform_count"
@@ -229,6 +269,7 @@ class StockCountViewSet(
         "retrieve": _READ,
         "create": _COUNT,
         "partial_update": _COUNT,
+        "add_missing": _COUNT,
         "submit": _COUNT,
         "approve": "inventory.approve_count",
         # A submitted count needs approve_count as well: see services.delete_count.
@@ -249,6 +290,15 @@ class StockCountViewSet(
 
     def perform_destroy(self, instance: StockCount) -> None:
         services.delete_count(instance, actor=cast(User, self.request.user))
+
+    @extend_schema(
+        summary="Add the tracked ingredients a draft count does not list",
+        request=NoBodySerializer,
+        responses={200: StockCountSerializer},
+    )
+    @action(detail=True, methods=["post"], url_path="add-missing")
+    def add_missing(self, request: Request, pk: str | None = None) -> Response:
+        return self._answer(services.add_missing_lines(self.get_object()))
 
     @extend_schema(
         summary="Submit a count for approval",

@@ -8,6 +8,7 @@ import {
   dateOrder,
   decimal,
   integer,
+  maxLength,
   money,
   range,
   required,
@@ -24,7 +25,18 @@ export interface Line {
   unit: string;
   amount: string;
   expires_on: string;
+  /** Part of the line arrived unusable: bought and paid for, then thrown away. */
+  damaged: boolean;
+  damaged_qty: string;
+  damaged_unit: string;
+  damaged_reason: string;
+  damaged_note: string;
 }
+
+export const ARRIVAL_REASONS = ["quality", "dropped", "spoilage"] as const;
+
+export const damagedUnitOf = (line: Line, ingredient: Ingredient | undefined) =>
+  (line.damaged_unit || unitOf(line, ingredient)) as ReceivedUnit;
 
 export const unitOf = (line: Line, ingredient: Ingredient | undefined) =>
   (line.unit || unitsFor(ingredient?.base_unit ?? "each").fallback) as ReceivedUnit;
@@ -49,6 +61,13 @@ export function lineCodes(
     [`${k}expires_on`]: tracked
       ? (required(line.expires_on) ?? date(line.expires_on) ?? dateOrder(received, line.expires_on))
       : null,
+    [`${k}damaged_qty`]:
+      line.damaged && tracked
+        ? (required(line.damaged_qty) ??
+          decimal(line.damaged_qty, 3) ??
+          range(line.damaged_qty, 0.001, 99_999_999))
+        : null,
+    [`${k}damaged_note`]: maxLength(line.damaged_note, 200),
   };
 }
 
@@ -63,5 +82,15 @@ export function lineInput(
       ? { package: Number(line.package), package_count: Number(line.count) }
       : { qty: line.qty.trim(), unit: unitOf(line, ingredient) }),
     ...(ingredient?.is_tracked === false ? {} : { expires_on: line.expires_on }),
+    ...(line.damaged && ingredient?.is_tracked !== false
+      ? {
+          damaged: {
+            qty: line.damaged_qty.trim(),
+            unit: damagedUnitOf(line, ingredient),
+            reason: line.damaged_reason as (typeof ARRIVAL_REASONS)[number],
+            note: line.damaged_note.trim(),
+          },
+        }
+      : {}),
   };
 }

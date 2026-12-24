@@ -12,7 +12,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from django.db import IntegrityError, transaction
-from django.db.models import DecimalField, QuerySet, Sum, Value
+from django.db.models import DecimalField, F, QuerySet, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -21,7 +21,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from apps.accounts.models import User
 from apps.catalog.models import Ingredient, PurchasePackage
 from apps.core.api.exceptions import Conflict
-from apps.core.business_date import business_date_for
+from apps.core.business_date import business_date_for, current_business_date
 from apps.inventory.models import (
     Receipt,
     ReceiptLine,
@@ -93,9 +93,19 @@ def _receiving_movement(lot: StockLot, actor: User, **fields: Any) -> None:
 
 
 def consume(
-    ingredient: Ingredient, qty: Decimal, *, lot: StockLot | None = None, **fields: Any
+    ingredient: Ingredient,
+    qty: Decimal,
+    *,
+    lot: StockLot | None = None,
+    spare_expired_on: dt.date | None = None,
+    received_by: dt.date | None = None,
+    **fields: Any,
 ) -> None:
-    """Take ``qty`` out: from the chosen lot, else the one that expires first."""
+    """Take ``qty`` out: from the chosen lot, else the one that expires first.
+
+    With ``spare_expired_on``, lots already expired on that day are taken last.
+    With ``received_by``, lots that arrived after that day are left alone.
+    """
 
     def take(source: StockLot | None, amount: Decimal) -> None:
         StockMovement.objects.create(
@@ -111,7 +121,11 @@ def consume(
         return
 
     left = qty
-    stocked = lots_with_remaining().filter(ingredient=ingredient, remaining__gt=0)  # type: ignore[misc]
+    stocked = list(lots_with_remaining().filter(ingredient=ingredient, remaining__gt=0))  # type: ignore[misc]
+    if received_by:
+        stocked = [row for row in stocked if row.received_on <= received_by]
+    if day := spare_expired_on:
+        stocked.sort(key=lambda row: row.expires_on < day)  # stable
     for row in stocked:
         used = min(left, row.remaining)  # type: ignore[attr-defined]
         take(row, used)
@@ -156,7 +170,19 @@ def receive_lot(
 
 @transaction.atomic
 def reverse(movement: StockMovement, *, actor: User, note: str) -> StockMovement:
-    """Undo one movement by appending its opposite, once."""
+    """Undo a movement that no document owns, such as a hand-entered lot."""
+    # Reversing one row of a document would leave the document saying something else.
+    if movement.receipt_line_id:
+        raise Conflict(_("This came from a purchase. Void the purchase instead."))
+    if movement.waste_log_id:
+        raise Conflict(_("This came from a waste entry. Void the waste entry instead."))
+    if movement.count_line_id:
+        raise Conflict(_("This came from a stock count. Correct it with a new count."))
+    return _reverse(movement, actor=actor, note=note)
+
+
+def _reverse(movement: StockMovement, *, actor: User, note: str) -> StockMovement:
+    """Append a movement's opposite, once."""
     _lock(movement.ingredient)
     if movement.reverses_id:
         raise Conflict(_("A reversal cannot be reversed."))
@@ -245,6 +271,7 @@ def post_receipt(
         raise Conflict(_("This folio from this supplier is already recorded.")) from exc
     for data in lines:
         fields = dict(data)
+        damaged = fields.pop("damaged", None)
         if not fields.get("package"):
             fields.pop("package_count", None)
         ingredient = ingredients[fields.pop("ingredient").pk]
@@ -271,6 +298,10 @@ def post_receipt(
                 correlation_id=receipt.correlation_id,
             )
         _remember_price(line)
+        if damaged:  # paid for and received, then thrown away: both stay on record
+            record_waste(
+                actor=actor, ingredient=ingredient, lot=lot, occurred_at=occurred_at, **damaged
+            )
     return receipt
 
 
@@ -282,8 +313,13 @@ def void_receipt(receipt: Receipt, *, actor: User, note: str) -> Receipt:
     if receipt.voided_at:
         raise Conflict(_("This receipt is already void."))
     received = StockMovement.objects.filter(receipt_line__receipt=receipt, reversal__isnull=True)
+    lots = received.values("lot_id")
+    if WasteLog.objects.filter(voided_at__isnull=True, movements__lot_id__in=lots).exists():
+        raise Conflict(
+            _("Stock from this purchase is recorded as waste. Void that waste entry first.")
+        )
     for movement in received.select_related("ingredient", "lot"):
-        reverse(movement, actor=actor, note=note)
+        _reverse(movement, actor=actor, note=note)
     for line in receipt.lines.order_by("-pk"):
         _forget_price(line)
     receipt.voided_at = timezone.now()
@@ -293,6 +329,35 @@ def void_receipt(receipt: Receipt, *, actor: User, note: str) -> Receipt:
 
 
 # ── waste ─────────────────────────────────────────────────────────────────
+
+
+def waste_cost(movements: QuerySet[StockMovement]) -> Decimal | None:
+    """Money in the movements, each at its own lot's cost. ``None`` if none is priced."""
+    spent = movements.aggregate(
+        value=Sum(F("delta_base") * F("unit_cost_base"), output_field=DecimalField())
+    )["value"]
+    return None if spent is None else (-spent).quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+
+def waste_summary(days: int) -> dict[str, Any]:
+    """Money lost over the last ``days`` business days, voided entries left out."""
+    since = current_business_date() - dt.timedelta(days=days - 1)
+    wasted = StockMovement.objects.filter(
+        waste_log__voided_at__isnull=True,
+        waste_log__business_date__gte=since,
+        reversal__isnull=True,
+    )
+    costs = [
+        (reason, cost)
+        for reason in WasteLog.Reason.values
+        if (cost := waste_cost(wasted.filter(waste_log__reason=reason)))
+    ]
+    costs.sort(key=lambda row: row[1], reverse=True)
+    return {
+        "days": days,
+        "total": sum((cost for _reason, cost in costs), Decimal("0.00")),
+        "by_reason": [{"reason": reason, "cost": cost} for reason, cost in costs],
+    }
 
 
 @transaction.atomic
@@ -308,12 +373,26 @@ def record_waste(
 ) -> WasteLog:
     """Waste never exceeds what is on hand: a wrong balance is fixed by a count."""
     _lock(ingredient)
-    available = balance(lot=lot) if lot else balance(ingredient=ingredient)
+    # The calendar day, not the business day: a lot entered after midnight is already here.
+    arrived = timezone.localdate(occurred_at)
+    if lot and lot.received_on > arrived:
+        raise ValidationError({"occurred_at": _("That lot had not arrived on this date.")})
+    if lot:
+        available = balance(lot=lot)
+    else:
+        later = lots_with_remaining().filter(ingredient=ingredient, received_on__gt=arrived)
+        available = balance(ingredient=ingredient) - sum(
+            (row.remaining for row in later),  # type: ignore[attr-defined]
+            Decimal(0),
+        )
     if qty_base > available:
         raise ValidationError(
             {
                 "qty": _("Only %(qty)s %(unit)s in stock. Count it if that is wrong.")
-                % {"qty": f"{available:f}", "unit": ingredient.base_unit}
+                % {
+                    "qty": f"{available:f}",
+                    "unit": _("pieces") if ingredient.base_unit == "each" else ingredient.base_unit,
+                }
             }
         )
     day = business_date_for(occurred_at)
@@ -331,6 +410,9 @@ def record_waste(
         ingredient,
         qty_base,
         lot=lot,
+        received_by=arrived,
+        # A dropped or damaged item is good stock unless someone says which lot it was.
+        spare_expired_on=None if reason == WasteLog.Reason.EXPIRED else day,
         movement_type=StockMovement.Type.WASTE,
         waste_log=log,
         actor=actor,
@@ -339,6 +421,22 @@ def record_waste(
         business_date=day,
         correlation_id=log.correlation_id,
     )
+    return log
+
+
+@transaction.atomic
+def void_waste(log: WasteLog, *, actor: User, note: str) -> WasteLog:
+    """Put back everything one waste entry took, across every lot it took it from."""
+    _lock(log.ingredient_id)
+    log = WasteLog.objects.select_for_update().get(pk=log.pk)
+    if log.voided_at:
+        raise Conflict(_("This waste entry is already void."))
+    for movement in log.movements.filter(reversal__isnull=True).select_related("ingredient", "lot"):
+        _reverse(movement, actor=actor, note=note)
+    log.voided_at = timezone.now()
+    log.voided_by = actor
+    log.void_reason = note
+    log.save(update_fields=["voided_at", "voided_by", "void_reason", "updated_at"])
     return log
 
 
@@ -378,7 +476,19 @@ def create_count(*, name: str, lines: list[dict[str, Any]]) -> StockCount:
         count = StockCount.objects.create(name=name)
     except IntegrityError as exc:  # the one-draft constraint
         raise Conflict(_("There is already a count in draft.")) from exc
-    _set_lines(count, lines)
+    # No lines given means the whole stockroom; a client's page of rows would miss some.
+    _set_lines(count, lines or [{"ingredient": row} for row in tracked_stock()])
+    return count
+
+
+@transaction.atomic
+def add_missing_lines(count: StockCount) -> StockCount:
+    """Give a draft a blank line for each tracked ingredient it does not list."""
+    count = _locked_count(count, StockCount.State.DRAFT)
+    missing = tracked_stock().exclude(pk__in=count.lines.values("ingredient_id"))
+    StockCountLine.objects.bulk_create(
+        [StockCountLine(count=count, ingredient=row) for row in missing]
+    )
     return count
 
 

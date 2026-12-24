@@ -14,6 +14,9 @@
 
 import createClient, { type Middleware } from "openapi-fetch";
 
+import { readStoredLocale } from "@/i18n/context";
+import { messages } from "@/i18n/messages";
+
 import { ApiError, ErrorCode, unwrap } from "./errors";
 import type { paths } from "./schema";
 
@@ -66,7 +69,16 @@ export const client = createClient<paths>({
   fetch: (request: Request) => globalThis.fetch(request),
 });
 
+/** Server messages come back in the language the app is showing, not the browser's. */
+const languageMiddleware: Middleware = {
+  onRequest({ request }) {
+    request.headers.set("Accept-Language", readStoredLocale() ?? "es");
+    return request;
+  },
+};
+
 client.use(csrfMiddleware);
+client.use(languageMiddleware);
 
 /**
  * Turn an openapi-fetch result into either the unwrapped payload or a thrown
@@ -101,7 +113,7 @@ async function settle(promise: Promise<FetchResult>): Promise<FetchResult> {
   } catch (cause) {
     throw new ApiError({
       code: ErrorCode.internalError,
-      message: "No se pudo conectar con el servidor. Revisa la conexión.",
+      message: messages[readStoredLocale() ?? "es"]["error.offline"],
       status: 0,
       cause,
     });

@@ -180,6 +180,7 @@ const es = {
   "validate.required": "Este campo es obligatorio.",
   "validate.date": "Escribe una fecha válida.",
   "validate.dateOrder": "La fecha de inicio no puede ser posterior a la de fin.",
+  "validate.dateFuture": "La fecha no puede ser futura.",
   "date.open": "Abrir calendario",
   "date.prev": "Mes anterior",
   "date.next": "Mes siguiente",
@@ -354,6 +355,9 @@ const es = {
   "action.rowActions": "Acciones de {name}",
   "action.saved": "Guardado",
 
+  "combo.placeholder": "Escribe para buscar…",
+  "combo.none": "Sin resultados.",
+  "combo.more": "Escribe al menos {min} letras para buscar.",
   "filter.search": "Buscar",
   "filter.searchPlaceholder": "Nombre del ingrediente…",
   "filter.category": "Categoría",
@@ -439,6 +443,7 @@ const es = {
   "error.goHome": "Ir al inicio",
 
   "prefs.language": "Idioma",
+  "error.offline": "No se pudo conectar con el servidor. Revisa la conexión.",
   "prefs.theme.toLight": "Cambiar a tema claro",
   "prefs.theme.toDark": "Cambiar a tema oscuro",
 
@@ -607,6 +612,7 @@ const en: Record<keyof typeof es, string> = {
   "validate.required": "This field is required.",
   "validate.date": "Enter a valid date.",
   "validate.dateOrder": "The start date cannot be after the end date.",
+  "validate.dateFuture": "The date cannot be in the future.",
   "date.open": "Open calendar",
   "date.prev": "Previous month",
   "date.next": "Next month",
@@ -780,6 +786,9 @@ const en: Record<keyof typeof es, string> = {
   "action.rowActions": "Actions for {name}",
   "action.saved": "Saved",
 
+  "combo.placeholder": "Type to search…",
+  "combo.none": "No matches.",
+  "combo.more": "Type at least {min} letters to search.",
   "filter.search": "Search",
   "filter.searchPlaceholder": "Ingredient name…",
   "filter.category": "Category",
@@ -865,6 +874,7 @@ const en: Record<keyof typeof es, string> = {
   "error.goHome": "Go to the start",
 
   "prefs.language": "Language",
+  "error.offline": "Could not reach the server. Check the connection.",
   "prefs.theme.toLight": "Switch to light theme",
   "prefs.theme.toDark": "Switch to dark theme",
 

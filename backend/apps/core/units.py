@@ -24,6 +24,8 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from enum import StrEnum
 from typing import Final
 
+from django.utils.translation import gettext as _
+
 __all__ = [
     "BASE_QUANTUM",
     "ENTRY_UNIT_CHOICES",
@@ -142,7 +144,7 @@ def to_base(
             a non-finite quantity, or a non-positive density.
     """
     if not qty.is_finite():
-        raise UnitConversionError(f"Quantity must be finite, got {qty!r}.")
+        raise UnitConversionError(_("Quantity must be finite, got %(qty)r.") % {"qty": qty})
 
     spec = _UNITS[unit]
     target_dimension = base_unit.dimension
@@ -152,9 +154,8 @@ def to_base(
 
     if Dimension.COUNT in (spec.dimension, target_dimension):
         raise UnitConversionError(
-            f"Cannot convert {unit.value} ({spec.dimension.value}) to "
-            f"{base_unit.value} ({target_dimension.value}): countable units "
-            f"have no mass or volume equivalence."
+            _("Cannot convert %(unit)s to %(base)s: counted units have no mass or volume.")
+            % {"unit": unit.value, "base": base_unit.value}
         )
 
     density = _validated_density(density_g_per_ml, unit, base_unit)
@@ -198,11 +199,11 @@ def dimension_of(unit: EntryUnit) -> Dimension:
 def _validated_density(density: Decimal | None, unit: EntryUnit, base_unit: BaseUnit) -> Decimal:
     if density is None:
         raise UnitConversionError(
-            f"Converting {unit.value} to {base_unit.value} crosses mass and "
-            f"volume, which requires density_g_per_ml on the ingredient."
+            _("Converting %(unit)s to %(base)s needs a density on the ingredient.")
+            % {"unit": unit.value, "base": base_unit.value}
         )
     if not density.is_finite() or density <= 0:
-        raise UnitConversionError(f"density_g_per_ml must be finite and positive, got {density!r}.")
+        raise UnitConversionError(_("The density must be a number above zero."))
     return density
 
 
@@ -211,6 +212,4 @@ def _quantize(value: Decimal) -> Decimal:
     try:
         return value.quantize(BASE_QUANTUM, rounding=ROUND_HALF_UP)
     except InvalidOperation as exc:  # overflows the stored column
-        raise UnitConversionError(
-            f"Converted quantity {value!r} does not fit the stored precision."
-        ) from exc
+        raise UnitConversionError(_("This quantity is out of range.")) from exc

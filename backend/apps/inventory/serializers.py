@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 from apps.accounts.models import User
 from apps.catalog.models import Ingredient, PurchasePackage
@@ -32,6 +33,7 @@ _MAX_QTY = Decimal("99999999999.999")
 
 
 _COST_FIELD = serializers.DecimalField(max_digits=16, decimal_places=6, allow_null=True)
+_MONEY_OR_NULL = serializers.DecimalField(max_digits=14, decimal_places=2, allow_null=True)
 
 
 def _visible_cost(serializer: serializers.BaseSerializer[Any], cost: Decimal | None) -> str | None:
@@ -141,6 +143,9 @@ class StockLotSerializer(serializers.ModelSerializer[StockLot]):
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         received = attrs.get("received_on", getattr(self.instance, "received_on", None))
         expires = attrs.get("expires_on", getattr(self.instance, "expires_on", None))
+        # The calendar day, not the business day: before the cutover the device is a day ahead.
+        if attrs.get("received_on") and attrs["received_on"] > timezone.localdate():
+            raise serializers.ValidationError({"received_on": _("This cannot be in the future.")})
         if received and expires and expires < received:
             raise serializers.ValidationError(
                 {"expires_on": _("The expiry date cannot be before the date received.")}
@@ -203,6 +208,10 @@ class StockMovementSerializer(serializers.ModelSerializer[StockMovement]):
     unit_cost_base = serializers.SerializerMethodField()
     actor_name = serializers.SerializerMethodField()
     reversed_by = serializers.SerializerMethodField()
+    # The API field is `source`, which is also an attribute DRF's Field declares.
+    source = serializers.SerializerMethodField(  # type: ignore[assignment]
+        help_text=_("The document that wrote this, which is where it is corrected.")
+    )
 
     class Meta:
         model = StockMovement
@@ -221,6 +230,7 @@ class StockMovementSerializer(serializers.ModelSerializer[StockMovement]):
             "note",
             "reverses",
             "reversed_by",
+            "source",
         ]
         read_only_fields = fields
 
@@ -230,6 +240,16 @@ class StockMovementSerializer(serializers.ModelSerializer[StockMovement]):
 
     def get_actor_name(self, movement: StockMovement) -> str | None:
         return _actor_name(movement.actor)
+
+    @extend_schema_field(
+        serializers.ChoiceField(choices=["receipt", "waste", "count"], allow_null=True)
+    )
+    def get_source(self, movement: StockMovement) -> str | None:
+        if movement.receipt_line_id:
+            return "receipt"
+        if movement.waste_log_id:
+            return "waste"
+        return "count" if movement.count_line_id else None
 
     def get_reversed_by(self, movement: StockMovement) -> int | None:
         reversal = getattr(movement, "reversal", None)
@@ -296,6 +316,15 @@ def _sees_cost(serializer: serializers.BaseSerializer[Any]) -> bool:
     return request is not None and request.user.has_perm("inventory.view_cost")
 
 
+class DamagedSerializer(serializers.Serializer[Any]):
+    """The part of a bought line that arrived unusable."""
+
+    qty = serializers.DecimalField(max_digits=14, decimal_places=3)
+    unit = serializers.ChoiceField(choices=ENTRY_UNIT_CHOICES)
+    reason = serializers.ChoiceField(choices=WasteLog.Reason.choices)
+    note = serializers.CharField(max_length=200, required=False, allow_blank=True)
+
+
 class ReceiptLineSerializer(serializers.ModelSerializer[ReceiptLine]):
     ingredient: serializers.PrimaryKeyRelatedField[Ingredient] = serializers.PrimaryKeyRelatedField(
         queryset=Ingredient.objects.all(), validators=[_active]
@@ -314,6 +343,7 @@ class ReceiptLineSerializer(serializers.ModelSerializer[ReceiptLine]):
     qty = serializers.DecimalField(max_digits=14, decimal_places=3, write_only=True, required=False)
     unit = serializers.ChoiceField(choices=ENTRY_UNIT_CHOICES, write_only=True, required=False)
     line_total = _money(max_digits=12)
+    damaged = DamagedSerializer(write_only=True, required=False)
 
     class Meta:
         model = ReceiptLine
@@ -330,6 +360,7 @@ class ReceiptLineSerializer(serializers.ModelSerializer[ReceiptLine]):
             "line_total",
             "expires_on",
             "lot",
+            "damaged",
         ]
         read_only_fields = ["id", "qty_base", "lot"]
 
@@ -349,7 +380,21 @@ class ReceiptLineSerializer(serializers.ModelSerializer[ReceiptLine]):
             raise serializers.ValidationError({"line_total": _("This price is out of range.")})
         if ingredient.is_tracked and attrs.get("expires_on") is None:
             raise serializers.ValidationError({"expires_on": _("This field is required.")})
+        if damaged := attrs.get("damaged"):
+            attrs["damaged"] = self._damaged(ingredient, attrs["qty_base"], damaged)
         return attrs
+
+    def _damaged(
+        self, ingredient: Ingredient, bought: Decimal, damaged: dict[str, Any]
+    ) -> dict[str, Any]:
+        if not self.context["request"].user.has_perm("inventory.register_waste"):
+            raise PermissionDenied
+        if not ingredient.is_tracked:
+            raise serializers.ValidationError({"damaged": _("This item holds no stock.")})
+        qty_base = quantity_in_base(ingredient, None, None, damaged.pop("qty"), damaged.pop("unit"))
+        if qty_base > bought:
+            raise serializers.ValidationError({"damaged": _("More damaged than was bought.")})
+        return damaged | {"qty_base": qty_base}
 
     def to_representation(self, instance: ReceiptLine) -> dict[str, Any]:
         data = super().to_representation(instance)
@@ -443,6 +488,8 @@ class WasteSerializer(serializers.ModelSerializer[WasteLog]):
     unit = serializers.ChoiceField(choices=ENTRY_UNIT_CHOICES, write_only=True)
     occurred_at = serializers.DateTimeField(required=False, validators=[_not_in_future])
     actor_name = serializers.SerializerMethodField()
+    voided_by_name = serializers.SerializerMethodField()
+    cost = serializers.SerializerMethodField()
 
     class Meta:
         model = WasteLog
@@ -460,8 +507,21 @@ class WasteSerializer(serializers.ModelSerializer[WasteLog]):
             "occurred_at",
             "business_date",
             "actor_name",
+            "voided_at",
+            "void_reason",
+            "voided_by_name",
+            "cost",
         ]
-        read_only_fields = ["id", "qty_base", "business_date"]
+        read_only_fields = ["id", "qty_base", "business_date", "voided_at", "void_reason"]
+
+    @extend_schema_field(_MONEY_OR_NULL)
+    def get_cost(self, log: WasteLog) -> str | None:
+        """What the thrown-away stock was bought for; unknown for unpriced stock."""
+        cost = services.waste_cost(StockMovement.objects.filter(waste_log=log))
+        return None if cost is None or not _sees_cost(self) else f"{cost:.2f}"
+
+    def get_voided_by_name(self, log: WasteLog) -> str | None:
+        return _actor_name(log.voided_by)
 
     def get_actor_name(self, log: WasteLog) -> str | None:
         return _actor_name(log.actor)
@@ -479,6 +539,17 @@ class WasteSerializer(serializers.ModelSerializer[WasteLog]):
 
     def create(self, validated_data: dict[str, Any]) -> WasteLog:
         return services.record_waste(actor=self.context["request"].user, **validated_data)
+
+
+class WasteByReasonSerializer(serializers.Serializer[Any]):
+    reason = serializers.ChoiceField(choices=WasteLog.Reason.choices)
+    cost = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
+class WasteSummarySerializer(serializers.Serializer[Any]):
+    days = serializers.IntegerField()
+    total = serializers.DecimalField(max_digits=14, decimal_places=2)
+    by_reason = WasteByReasonSerializer(many=True)
 
 
 # ── counts ────────────────────────────────────────────────────────────────

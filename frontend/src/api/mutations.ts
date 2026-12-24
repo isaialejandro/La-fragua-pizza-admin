@@ -62,6 +62,8 @@ function useCatalogInvalidation(): () => Promise<void> {
       queryClient.invalidateQueries({ queryKey: ["categories"] }),
       queryClient.invalidateQueries({ queryKey: ["brands"] }),
       queryClient.invalidateQueries({ queryKey: ["purchase-packages"] }),
+      // A new ingredient is a new row of stock.
+      queryClient.invalidateQueries({ queryKey: ["stock"] }),
     ]);
   };
 }

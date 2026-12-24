@@ -599,6 +599,32 @@ export interface paths {
     patch: operations["stock_counts_partial_update"];
     trace?: never;
   };
+  "/api/v1/stock-counts/{id}/add-missing/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add the tracked ingredients a draft count does not list
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    post: operations["stock_counts_add_missing_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/stock-counts/{id}/approve/": {
     parameters: {
       query?: never;
@@ -859,6 +885,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/waste/{id}/void/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Void a waste entry
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    post: operations["waste_void_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/waste/summary/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Money lost to waste
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["waste_summary_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -875,6 +953,7 @@ export interface components {
       /** Nombre */
       name: string;
       slug: string;
+      /** Orden */
       sort_order?: number;
       /** Activo */
       active?: boolean;
@@ -883,6 +962,7 @@ export interface components {
       /** Nombre */
       name: string;
       slug: string;
+      /** Orden */
       sort_order?: number;
       /** Activo */
       active?: boolean;
@@ -891,6 +971,7 @@ export interface components {
       readonly id: number;
       name: string;
       slug: string;
+      /** Orden */
       sort_order?: number;
       /** Activo */
       active?: boolean;
@@ -898,14 +979,15 @@ export interface components {
     CategoryRequest: {
       name: string;
       slug: string;
+      /** Orden */
       sort_order?: number;
       /** Activo */
       active?: boolean;
     };
     /**
-     * @description * `daily` - Daily
-     *     * `weekly` - Weekly
-     *     * `never` - Never
+     * @description * `daily` - Diario
+     *     * `weekly` - Semanal
+     *     * `never` - Nunca
      * @enum {string}
      */
     CountFrequencyEnum: "daily" | "weekly" | "never";
@@ -925,24 +1007,43 @@ export interface components {
       ingredient: number;
       /**
        * Format: decimal
-       * @description Leave out for not counted. Zero means there is none.
+       * @description Déjalo vacío si no se contó. Cero significa que no hay.
        */
       qty?: string | null;
       unit?: components["schemas"]["UnitEnum"];
     };
+    /** @description The part of a bought line that arrived unusable. */
+    Damaged: {
+      /** Format: decimal */
+      qty: string;
+      unit: components["schemas"]["UnitEnum"];
+      reason: components["schemas"]["ReasonEnum"];
+      note?: string;
+    };
+    /** @description The part of a bought line that arrived unusable. */
+    DamagedRequest: {
+      /** Format: decimal */
+      qty: string;
+      unit: components["schemas"]["UnitEnum"];
+      reason: components["schemas"]["ReasonEnum"];
+      note?: string;
+    };
     /**
-     * @description * `best_before` - Best before
-     *     * `expiry` - Expiry
+     * @description * `best_before` - Consumo preferente
+     *     * `expiry` - Caducidad
      * @enum {string}
      */
     DueTypeEnum: "best_before" | "expiry";
     Ingredient: {
       readonly id: number;
       name: string;
+      /** Categoría */
       category?: number | null;
+      /** Marca */
       brand?: number | null;
       /**
-       * @description Immutable once any stock movement references this ingredient.
+       * Unidad base
+       * @description No se puede cambiar cuando algún movimiento de existencias usa este ingrediente.
        *
        *     * `g` - g
        *     * `ml` - ml
@@ -951,42 +1052,48 @@ export interface components {
       base_unit: components["schemas"]["BaseUnitEnum"];
       readonly dimension: string;
       /**
-       * Density (g/ml)
+       * Densidad (g/ml)
        * Format: decimal
-       * @description Required only to convert between weight and volume. One ratio suffices.
+       * @description Solo se requiere para convertir entre peso y volumen. Basta una proporción.
        */
       density_g_per_ml?: string | null;
-      /** @description Sold by the piece but priced by weight, so each piece differs. */
+      /**
+       * Peso variable
+       * @description Se vende por pieza pero se cobra por peso, así que cada pieza es distinta.
+       */
       catch_weight?: boolean;
       /**
+       * Costo unitario actual
        * Format: decimal
-       * @description Cost of one base unit, in MXN.
+       * @description Costo de una unidad base, en MXN.
        */
       current_unit_cost?: string;
       /**
-       * Tracked
-       * @description Untracked items are costed but hold no stock balance.
+       * Con control de existencias
+       * @description Los artículos sin control tienen costo pero no existencias.
        */
       is_tracked?: boolean;
       /**
-       * Produced in house
-       * @description Output of a prep recipe rather than a purchase.
+       * Producido en casa
+       * @description Resultado de una receta de preparación y no de una compra.
        */
       is_produced?: boolean;
-      /** Default shelf life (days) */
+      /** Vida de anaquel predeterminada (días) */
       default_shelf_life_days?: number | null;
+      /** Tipo de fecha */
       due_type?: components["schemas"]["DueTypeEnum"];
+      /** Frecuencia de conteo */
       count_frequency?: components["schemas"]["CountFrequencyEnum"];
       /**
-       * Par quantity
+       * Cantidad ideal
        * Format: decimal
-       * @description Target quantity to hold, in base units.
+       * @description Cantidad que se quiere tener, en unidades base.
        */
       par_qty_base?: string;
       /**
-       * Minimum on hand
+       * Existencia mínima
        * Format: decimal
-       * @description Reorder threshold, in base units.
+       * @description Punto de reorden, en unidades base.
        */
       min_on_hand_base?: string;
       /** Activo */
@@ -995,10 +1102,13 @@ export interface components {
     };
     IngredientRequest: {
       name: string;
+      /** Categoría */
       category?: number | null;
+      /** Marca */
       brand?: number | null;
       /**
-       * @description Immutable once any stock movement references this ingredient.
+       * Unidad base
+       * @description No se puede cambiar cuando algún movimiento de existencias usa este ingrediente.
        *
        *     * `g` - g
        *     * `ml` - ml
@@ -1006,7 +1116,7 @@ export interface components {
        */
       base_unit: components["schemas"]["BaseUnitEnum"];
       /**
-       * @description The unit the cost and stock levels in this request are typed in.
+       * @description La unidad en la que vienen escritos el costo y los niveles de existencias de esta solicitud.
        *
        *     * `mg` - mg
        *     * `g` - g
@@ -1022,42 +1132,48 @@ export interface components {
        */
       entry_unit?: components["schemas"]["UnitEnum"];
       /**
-       * Density (g/ml)
+       * Densidad (g/ml)
        * Format: decimal
-       * @description Required only to convert between weight and volume. One ratio suffices.
+       * @description Solo se requiere para convertir entre peso y volumen. Basta una proporción.
        */
       density_g_per_ml?: string | null;
-      /** @description Sold by the piece but priced by weight, so each piece differs. */
+      /**
+       * Peso variable
+       * @description Se vende por pieza pero se cobra por peso, así que cada pieza es distinta.
+       */
       catch_weight?: boolean;
       /**
+       * Costo unitario actual
        * Format: decimal
-       * @description Cost of one base unit, in MXN.
+       * @description Costo de una unidad base, en MXN.
        */
       current_unit_cost?: string;
       /**
-       * Tracked
-       * @description Untracked items are costed but hold no stock balance.
+       * Con control de existencias
+       * @description Los artículos sin control tienen costo pero no existencias.
        */
       is_tracked?: boolean;
       /**
-       * Produced in house
-       * @description Output of a prep recipe rather than a purchase.
+       * Producido en casa
+       * @description Resultado de una receta de preparación y no de una compra.
        */
       is_produced?: boolean;
-      /** Default shelf life (days) */
+      /** Vida de anaquel predeterminada (días) */
       default_shelf_life_days?: number | null;
+      /** Tipo de fecha */
       due_type?: components["schemas"]["DueTypeEnum"];
+      /** Frecuencia de conteo */
       count_frequency?: components["schemas"]["CountFrequencyEnum"];
       /**
-       * Par quantity
+       * Cantidad ideal
        * Format: decimal
-       * @description Target quantity to hold, in base units.
+       * @description Cantidad que se quiere tener, en unidades base.
        */
       par_qty_base?: string;
       /**
-       * Minimum on hand
+       * Existencia mínima
        * Format: decimal
-       * @description Reorder threshold, in base units.
+       * @description Punto de reorden, en unidades base.
        */
       min_on_hand_base?: string;
       /** Activo */
@@ -1081,20 +1197,21 @@ export interface components {
     Me: {
       readonly id: number;
       /**
-       * Nombre de usuario
-       * @description What this person types to sign in. 150 characters or fewer.
+       * Usuario
+       * @description Lo que esta persona escribe para iniciar sesión. 150 caracteres como máximo.
        */
       readonly username: string;
       /**
-       * Dirección de correo electrónico
+       * Correo electrónico
        * Format: email
-       * @description Where a password-reset link is sent. Required: without it there is no way back in.
+       * @description A donde se envía el enlace para restablecer la contraseña. Obligatorio: sin él no hay forma de volver a entrar.
        */
       readonly email: string;
+      /** Nombre completo */
       full_name?: string;
       /**
-       * Interface language
-       * @description Which language the app is shown in. Does not affect stored content.
+       * Idioma de la interfaz
+       * @description En qué idioma se muestra la aplicación. No afecta el contenido guardado.
        *
        *     * `es` - Espanol
        *     * `en` - English
@@ -1110,13 +1227,15 @@ export interface components {
       readonly admin_url: string | null;
     };
     /**
-     * @description * `purchase_receive` - Received
-     *     * `waste` - Waste
-     *     * `count_adjust` - Count adjustment
-     *     * `correction` - Correction
+     * @description * `purchase_receive` - Entrada
+     *     * `waste` - Merma
+     *     * `count_adjust` - Ajuste de conteo
+     *     * `correction` - Reversa
      * @enum {string}
      */
     MovementTypeEnum: "purchase_receive" | "waste" | "count_adjust" | "correction";
+    /** @enum {unknown} */
+    NullEnum: null;
     PaginatedBrandList: {
       /** @example true */
       success: boolean;
@@ -1431,6 +1550,7 @@ export interface components {
       /** Nombre */
       name?: string;
       slug?: string;
+      /** Orden */
       sort_order?: number;
       /** Activo */
       active?: boolean;
@@ -1438,16 +1558,20 @@ export interface components {
     PatchedCategoryRequest: {
       name?: string;
       slug?: string;
+      /** Orden */
       sort_order?: number;
       /** Activo */
       active?: boolean;
     };
     PatchedIngredientRequest: {
       name?: string;
+      /** Categoría */
       category?: number | null;
+      /** Marca */
       brand?: number | null;
       /**
-       * @description Immutable once any stock movement references this ingredient.
+       * Unidad base
+       * @description No se puede cambiar cuando algún movimiento de existencias usa este ingrediente.
        *
        *     * `g` - g
        *     * `ml` - ml
@@ -1455,7 +1579,7 @@ export interface components {
        */
       base_unit?: components["schemas"]["BaseUnitEnum"];
       /**
-       * @description The unit the cost and stock levels in this request are typed in.
+       * @description La unidad en la que vienen escritos el costo y los niveles de existencias de esta solicitud.
        *
        *     * `mg` - mg
        *     * `g` - g
@@ -1471,42 +1595,48 @@ export interface components {
        */
       entry_unit?: components["schemas"]["UnitEnum"];
       /**
-       * Density (g/ml)
+       * Densidad (g/ml)
        * Format: decimal
-       * @description Required only to convert between weight and volume. One ratio suffices.
+       * @description Solo se requiere para convertir entre peso y volumen. Basta una proporción.
        */
       density_g_per_ml?: string | null;
-      /** @description Sold by the piece but priced by weight, so each piece differs. */
+      /**
+       * Peso variable
+       * @description Se vende por pieza pero se cobra por peso, así que cada pieza es distinta.
+       */
       catch_weight?: boolean;
       /**
+       * Costo unitario actual
        * Format: decimal
-       * @description Cost of one base unit, in MXN.
+       * @description Costo de una unidad base, en MXN.
        */
       current_unit_cost?: string;
       /**
-       * Tracked
-       * @description Untracked items are costed but hold no stock balance.
+       * Con control de existencias
+       * @description Los artículos sin control tienen costo pero no existencias.
        */
       is_tracked?: boolean;
       /**
-       * Produced in house
-       * @description Output of a prep recipe rather than a purchase.
+       * Producido en casa
+       * @description Resultado de una receta de preparación y no de una compra.
        */
       is_produced?: boolean;
-      /** Default shelf life (days) */
+      /** Vida de anaquel predeterminada (días) */
       default_shelf_life_days?: number | null;
+      /** Tipo de fecha */
       due_type?: components["schemas"]["DueTypeEnum"];
+      /** Frecuencia de conteo */
       count_frequency?: components["schemas"]["CountFrequencyEnum"];
       /**
-       * Par quantity
+       * Cantidad ideal
        * Format: decimal
-       * @description Target quantity to hold, in base units.
+       * @description Cantidad que se quiere tener, en unidades base.
        */
       par_qty_base?: string;
       /**
-       * Minimum on hand
+       * Existencia mínima
        * Format: decimal
-       * @description Reorder threshold, in base units.
+       * @description Punto de reorden, en unidades base.
        */
       min_on_hand_base?: string;
       /** Activo */
@@ -1522,10 +1652,11 @@ export interface components {
      *     Hiding a button is courtesy, not a control (ADR-0007).
      */
     PatchedMeRequest: {
+      /** Nombre completo */
       full_name?: string;
       /**
-       * Interface language
-       * @description Which language the app is shown in. Does not affect stored content.
+       * Idioma de la interfaz
+       * @description En qué idioma se muestra la aplicación. No afecta el contenido guardado.
        *
        *     * `es` - Espanol
        *     * `en` - English
@@ -1539,21 +1670,26 @@ export interface components {
      *     conversion is the only place a non-base unit exists.
      */
     PatchedPurchasePackageWriteRequest: {
+      /** Ingrediente */
       ingredient?: number;
-      /** @description For example "25 kg sack". */
+      /**
+       * Etiqueta
+       * @description Por ejemplo, «Costal de 25 kg».
+       */
       label?: string;
       /**
-       * Quantity in base units
+       * Cantidad en unidades base
        * Format: decimal
-       * @description How many base units one package contains.
+       * @description Cuántas unidades base contiene una presentación.
        */
       qty_in_base?: string;
       /**
+       * Último precio
        * Format: decimal
-       * @description Most recent price paid for one package, in MXN.
+       * @description Último precio pagado por una presentación, en MXN.
        */
       last_price?: string | null;
-      /** Supplier */
+      /** Proveedor */
       supplier_name?: string;
       /** Activo */
       active?: boolean;
@@ -1568,53 +1704,69 @@ export interface components {
     };
     /** @description Read a lot or correct its dates. What arrived is a fact. */
     PatchedStockLotRequest: {
-      /** Format: date */
+      /**
+       * Recibido el
+       * Format: date
+       */
       received_on?: string;
-      /** Format: date */
+      /**
+       * Caduca el
+       * Format: date
+       */
       expires_on?: string;
     };
     PurchasePackage: {
       readonly id: number;
+      /** Ingrediente */
       ingredient: number;
-      /** @description For example "25 kg sack". */
+      /**
+       * Etiqueta
+       * @description Por ejemplo, «Costal de 25 kg».
+       */
       label: string;
       /**
-       * Quantity in base units
+       * Cantidad en unidades base
        * Format: decimal
-       * @description How many base units one package contains.
+       * @description Cuántas unidades base contiene una presentación.
        */
       qty_in_base: string;
       /**
+       * Último precio
        * Format: decimal
-       * @description Most recent price paid for one package, in MXN.
+       * @description Último precio pagado por una presentación, en MXN.
        */
       last_price?: string | null;
-      /** Supplier */
+      /** Proveedor */
       supplier_name?: string;
       /** Activo */
       active?: boolean;
       /**
        * Format: decimal
-       * @description Derived: last_price / qty_in_base.
+       * @description Calculado: last_price / qty_in_base.
        */
       readonly unit_cost_base: string;
     };
     PurchasePackageRequest: {
+      /** Ingrediente */
       ingredient: number;
-      /** @description For example "25 kg sack". */
+      /**
+       * Etiqueta
+       * @description Por ejemplo, «Costal de 25 kg».
+       */
       label: string;
       /**
-       * Quantity in base units
+       * Cantidad en unidades base
        * Format: decimal
-       * @description How many base units one package contains.
+       * @description Cuántas unidades base contiene una presentación.
        */
       qty_in_base: string;
       /**
+       * Último precio
        * Format: decimal
-       * @description Most recent price paid for one package, in MXN.
+       * @description Último precio pagado por una presentación, en MXN.
        */
       last_price?: string | null;
-      /** Supplier */
+      /** Proveedor */
       supplier_name?: string;
       /** Activo */
       active?: boolean;
@@ -1627,27 +1779,32 @@ export interface components {
      */
     PurchasePackageWrite: {
       readonly id: number;
+      /** Ingrediente */
       ingredient: number;
-      /** @description For example "25 kg sack". */
+      /**
+       * Etiqueta
+       * @description Por ejemplo, «Costal de 25 kg».
+       */
       label: string;
       /**
-       * Quantity in base units
+       * Cantidad en unidades base
        * Format: decimal
-       * @description How many base units one package contains.
+       * @description Cuántas unidades base contiene una presentación.
        */
       qty_in_base?: string;
       /**
+       * Último precio
        * Format: decimal
-       * @description Most recent price paid for one package, in MXN.
+       * @description Último precio pagado por una presentación, en MXN.
        */
       last_price?: string | null;
-      /** Supplier */
+      /** Proveedor */
       supplier_name?: string;
       /** Activo */
       active?: boolean;
       /**
        * Format: decimal
-       * @description Derived: last_price / qty_in_base.
+       * @description Calculado: last_price / qty_in_base.
        */
       readonly unit_cost_base: string;
     };
@@ -1658,21 +1815,26 @@ export interface components {
      *     conversion is the only place a non-base unit exists.
      */
     PurchasePackageWriteRequest: {
+      /** Ingrediente */
       ingredient: number;
-      /** @description For example "25 kg sack". */
+      /**
+       * Etiqueta
+       * @description Por ejemplo, «Costal de 25 kg».
+       */
       label: string;
       /**
-       * Quantity in base units
+       * Cantidad en unidades base
        * Format: decimal
-       * @description How many base units one package contains.
+       * @description Cuántas unidades base contiene una presentación.
        */
       qty_in_base?: string;
       /**
+       * Último precio
        * Format: decimal
-       * @description Most recent price paid for one package, in MXN.
+       * @description Último precio pagado por una presentación, en MXN.
        */
       last_price?: string | null;
-      /** Supplier */
+      /** Proveedor */
       supplier_name?: string;
       /** Activo */
       active?: boolean;
@@ -1681,14 +1843,14 @@ export interface components {
       unit?: components["schemas"]["UnitEnum"];
     };
     /**
-     * @description * `spoilage` - Spoilage
-     *     * `overproduction` - Overproduction
-     *     * `quality` - Quality
-     *     * `dropped` - Dropped
-     *     * `prep_error` - Preparation error
-     *     * `expired` - Expired
-     *     * `theft` - Theft
-     *     * `internal_use` - Internal use
+     * @description * `spoilage` - Descomposición
+     *     * `overproduction` - Sobreproducción
+     *     * `quality` - Calidad
+     *     * `dropped` - Se cayó
+     *     * `prep_error` - Error de preparación
+     *     * `expired` - Caducado
+     *     * `theft` - Robo
+     *     * `internal_use` - Consumo interno
      * @enum {string}
      */
     ReasonEnum:
@@ -1702,23 +1864,28 @@ export interface components {
       | "internal_use";
     Receipt: {
       readonly id: number;
-      /** Supplier */
+      /** Proveedor */
       supplier_name: string;
       folio?: string;
       /** Format: date-time */
       occurred_at?: string;
       /**
+       * Fecha de operación
        * Format: date
-       * @description Trading day this belongs to, which is not always the calendar day.
+       * @description Día de venta al que pertenece, que no siempre es el día del calendario.
        */
       readonly business_date: string;
       /** Format: decimal */
       tax_total?: string | null;
       /** Format: decimal */
       total: string | null;
+      /** Nota */
       note?: string;
       readonly actor_name: string | null;
-      /** Format: date-time */
+      /**
+       * Anulado el
+       * Format: date-time
+       */
       readonly voided_at: string | null;
       lines: components["schemas"]["ReceiptLine"][];
     };
@@ -1729,13 +1896,16 @@ export interface components {
       readonly base_unit: string;
       package?: number | null;
       /**
-       * Quantity, in base units
+       * Cantidad, en unidades base
        * Format: decimal
        */
       readonly qty_base: string;
       /** Format: decimal */
       line_total: string | null;
-      /** Format: date */
+      /**
+       * Caduca el
+       * Format: date
+       */
       expires_on?: string | null;
       readonly lot: number | null;
     };
@@ -1748,11 +1918,15 @@ export interface components {
       unit?: components["schemas"]["UnitEnum"];
       /** Format: decimal */
       line_total: string | null;
-      /** Format: date */
+      /**
+       * Caduca el
+       * Format: date
+       */
       expires_on?: string | null;
+      damaged?: components["schemas"]["DamagedRequest"];
     };
     ReceiptRequest: {
-      /** Supplier */
+      /** Proveedor */
       supplier_name: string;
       folio?: string;
       /** Format: date-time */
@@ -1761,16 +1935,19 @@ export interface components {
       tax_total?: string | null;
       /** Format: decimal */
       total: string | null;
+      /** Nota */
       note?: string;
       lines: components["schemas"]["ReceiptLineRequest"][];
     };
     ReversalRequest: {
       note: string;
     };
+    /** @enum {string} */
+    SourceEnum: "receipt" | "waste" | "count";
     /**
-     * @description * `draft` - Draft
-     *     * `submitted` - Submitted
-     *     * `approved` - Approved
+     * @description * `draft` - Borrador
+     *     * `submitted` - Por aprobar
+     *     * `approved` - Aprobado
      * @enum {string}
      */
     StateEnum: "draft" | "submitted" | "approved";
@@ -1787,9 +1964,11 @@ export interface components {
       readonly id: number;
       readonly ingredient_name: string;
       readonly brand_name: string | null;
+      /** Categoría */
       readonly category: number | null;
       /**
-       * @description Immutable once any stock movement references this ingredient.
+       * Unidad base
+       * @description No se puede cambiar cuando algún movimiento de existencias usa este ingrediente.
        *
        *     * `g` - g
        *     * `ml` - ml
@@ -1799,15 +1978,15 @@ export interface components {
       /** Format: decimal */
       readonly on_hand: string;
       /**
-       * Minimum on hand
+       * Existencia mínima
        * Format: decimal
-       * @description Reorder threshold, in base units.
+       * @description Punto de reorden, en unidades base.
        */
       readonly min_on_hand_base: string;
       /**
-       * Par quantity
+       * Cantidad ideal
        * Format: decimal
-       * @description Target quantity to hold, in base units.
+       * @description Cantidad que se quiere tener, en unidades base.
        */
       readonly par_qty_base: string;
       readonly status: components["schemas"]["StatusEnum"];
@@ -1816,8 +1995,12 @@ export interface components {
       readonly id: number;
       /** Nombre */
       name: string;
+      /** Estado */
       readonly state: components["schemas"]["StateEnum"];
-      /** Format: date */
+      /**
+       * Fecha de operación
+       * Format: date
+       */
       readonly business_date: string;
       /** Format: date-time */
       readonly submitted_at: string | null;
@@ -1833,14 +2016,15 @@ export interface components {
     /** @description Read a lot or correct its dates. What arrived is a fact. */
     StockLot: {
       readonly id: number;
+      /** Ingrediente */
       readonly ingredient: number;
       readonly ingredient_name: string;
       readonly brand_name: string | null;
       readonly base_unit: string;
-      /** Purchase package */
+      /** Presentación de compra */
       readonly package: number | null;
       /**
-       * Quantity received, in base units
+       * Cantidad recibida, en unidades base
        * Format: decimal
        */
       readonly qty_base: string;
@@ -1848,9 +2032,15 @@ export interface components {
       readonly remaining: string;
       /** Format: decimal */
       readonly unit_cost_base: string | null;
-      /** Format: date */
+      /**
+       * Recibido el
+       * Format: date
+       */
       received_on: string;
-      /** Format: date */
+      /**
+       * Caduca el
+       * Format: date
+       */
       expires_on: string;
       /** @description Negative once expired. Counted from the business day, not the calendar. */
       readonly days_left: number;
@@ -1864,7 +2054,7 @@ export interface components {
       readonly base_unit: string;
       package?: number | null;
       /**
-       * Quantity received, in base units
+       * Cantidad recibida, en unidades base
        * Format: decimal
        */
       readonly qty_base: string;
@@ -1874,7 +2064,10 @@ export interface components {
       readonly unit_cost_base: string | null;
       /** Format: date */
       received_on?: string;
-      /** Format: date */
+      /**
+       * Caduca el
+       * Format: date
+       */
       expires_on: string;
       /** @description Negative once expired. Counted from the business day, not the calendar. */
       readonly days_left: number;
@@ -1885,7 +2078,10 @@ export interface components {
       package?: number | null;
       /** Format: date */
       received_on?: string;
-      /** Format: date */
+      /**
+       * Caduca el
+       * Format: date
+       */
       expires_on: string;
       package_count?: number;
       /** Format: decimal */
@@ -1894,9 +2090,15 @@ export interface components {
     };
     /** @description Read a lot or correct its dates. What arrived is a fact. */
     StockLotRequest: {
-      /** Format: date */
+      /**
+       * Recibido el
+       * Format: date
+       */
       received_on: string;
-      /** Format: date */
+      /**
+       * Caduca el
+       * Format: date
+       */
       expires_on: string;
     };
     StockMovement: {
@@ -1906,28 +2108,34 @@ export interface components {
       readonly base_unit: string;
       readonly lot: number | null;
       /**
-       * Change, in base units
+       * Cambio, en unidades base
        * Format: decimal
        */
       readonly delta_base: string;
-      /** Type */
+      /** Tipo */
       readonly movement_type: components["schemas"]["MovementTypeEnum"];
       /** Format: decimal */
       readonly unit_cost_base: string | null;
       /**
+       * Fecha de operación
        * Format: date
-       * @description Trading day this belongs to, which is not always the calendar day.
+       * @description Día de venta al que pertenece, que no siempre es el día del calendario.
        */
       readonly business_date: string;
       /**
+       * Ocurrió el
        * Format: date-time
-       * @description When this happened in the world, which may precede when it was recorded.
+       * @description Cuándo pasó en la realidad, que puede ser antes de cuando se registró.
        */
       readonly occurred_at: string;
       readonly actor_name: string | null;
+      /** Nota */
       readonly note: string;
       readonly reverses: number | null;
       readonly reversed_by: number | null;
+      /** @description El documento que generó esto, que es donde se corrige. */
+      readonly source:
+        (components["schemas"]["SourceEnum"] | components["schemas"]["NullEnum"]) | null;
     };
     /**
      * @description * `mg` - mg
@@ -1951,20 +2159,35 @@ export interface components {
       readonly base_unit: string;
       lot?: number | null;
       /**
-       * Quantity, in base units
+       * Cantidad, en unidades base
        * Format: decimal
        */
       readonly qty_base: string;
+      /** Motivo */
       reason: components["schemas"]["ReasonEnum"];
+      /** Nota */
       note?: string;
       /** Format: date-time */
       occurred_at?: string;
       /**
+       * Fecha de operación
        * Format: date
-       * @description Trading day this belongs to, which is not always the calendar day.
+       * @description Día de venta al que pertenece, que no siempre es el día del calendario.
        */
       readonly business_date: string;
       readonly actor_name: string | null;
+      /** Format: date-time */
+      readonly voided_at: string | null;
+      /** Motivo de la anulación */
+      readonly void_reason: string;
+      readonly voided_by_name: string | null;
+      /** Format: decimal */
+      readonly cost: string | null;
+    };
+    WasteByReason: {
+      reason: components["schemas"]["ReasonEnum"];
+      /** Format: decimal */
+      cost: string;
     };
     WasteRequest: {
       ingredient: number;
@@ -1972,10 +2195,18 @@ export interface components {
       /** Format: decimal */
       qty: string;
       unit: components["schemas"]["UnitEnum"];
+      /** Motivo */
       reason: components["schemas"]["ReasonEnum"];
+      /** Nota */
       note?: string;
       /** Format: date-time */
       occurred_at?: string;
+    };
+    WasteSummary: {
+      days: number;
+      /** Format: decimal */
+      total: string;
+      by_reason: components["schemas"]["WasteByReason"][];
     };
   };
   responses: never;
@@ -2066,7 +2297,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este brand. */
+        /** @description Un valor de entero único que identifique este marca. */
         id: number;
       };
       cookie?: never;
@@ -2109,7 +2340,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este brand. */
+        /** @description Un valor de entero único que identifique este marca. */
         id: number;
       };
       cookie?: never;
@@ -2158,7 +2389,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este brand. */
+        /** @description Un valor de entero único que identifique este marca. */
         id: number;
       };
       cookie?: never;
@@ -2179,7 +2410,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este brand. */
+        /** @description Un valor de entero único que identifique este marca. */
         id: number;
       };
       cookie?: never;
@@ -2303,7 +2534,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este category. */
+        /** @description Un valor de entero único que identifique este categoría. */
         id: number;
       };
       cookie?: never;
@@ -2346,7 +2577,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este category. */
+        /** @description Un valor de entero único que identifique este categoría. */
         id: number;
       };
       cookie?: never;
@@ -2395,7 +2626,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este category. */
+        /** @description Un valor de entero único que identifique este categoría. */
         id: number;
       };
       cookie?: never;
@@ -2416,7 +2647,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este category. */
+        /** @description Un valor de entero único que identifique este categoría. */
         id: number;
       };
       cookie?: never;
@@ -2483,7 +2714,7 @@ export interface operations {
       query?: {
         active?: boolean;
         /**
-         * @description Immutable once any stock movement references this ingredient.
+         * @description No se puede cambiar cuando algún movimiento de existencias usa este ingrediente.
          *
          *     * `g` - g
          *     * `ml` - ml
@@ -2570,7 +2801,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este ingredient. */
+        /** @description Un valor de entero único que identifique este ingrediente. */
         id: number;
       };
       cookie?: never;
@@ -2613,7 +2844,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este ingredient. */
+        /** @description Un valor de entero único que identifique este ingrediente. */
         id: number;
       };
       cookie?: never;
@@ -2662,7 +2893,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este ingredient. */
+        /** @description Un valor de entero único que identifique este ingrediente. */
         id: number;
       };
       cookie?: never;
@@ -2683,7 +2914,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este ingredient. */
+        /** @description Un valor de entero único que identifique este ingrediente. */
         id: number;
       };
       cookie?: never;
@@ -2894,7 +3125,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este purchase package. */
+        /** @description Un valor de entero único que identifique este presentación de compra. */
         id: number;
       };
       cookie?: never;
@@ -2937,7 +3168,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este purchase package. */
+        /** @description Un valor de entero único que identifique este presentación de compra. */
         id: number;
       };
       cookie?: never;
@@ -2986,7 +3217,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este purchase package. */
+        /** @description Un valor de entero único que identifique este presentación de compra. */
         id: number;
       };
       cookie?: never;
@@ -3007,7 +3238,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este purchase package. */
+        /** @description Un valor de entero único que identifique este presentación de compra. */
         id: number;
       };
       cookie?: never;
@@ -3133,7 +3364,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este receipt. */
+        /** @description Un valor de entero único que identifique este compra. */
         id: number;
       };
       cookie?: never;
@@ -3179,7 +3410,7 @@ export interface operations {
         "Idempotency-Key": string;
       };
       path: {
-        /** @description Un valor de entero único que identifique este receipt. */
+        /** @description Un valor de entero único que identifique este compra. */
         id: number;
       };
       cookie?: never;
@@ -3264,9 +3495,9 @@ export interface operations {
         /** @description Un término de búsqueda. */
         search?: string;
         /**
-         * @description * `draft` - Draft
-         *     * `submitted` - Submitted
-         *     * `approved` - Approved
+         * @description * `draft` - Borrador
+         *     * `submitted` - Por aprobar
+         *     * `approved` - Aprobado
          */
         state?: "approved" | "draft" | "submitted";
       };
@@ -3337,7 +3568,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este stock count. */
+        /** @description Un valor de entero único que identifique este conteo de existencias. */
         id: number;
       };
       cookie?: never;
@@ -3380,7 +3611,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este stock count. */
+        /** @description Un valor de entero único que identifique este conteo de existencias. */
         id: number;
       };
       cookie?: never;
@@ -3401,7 +3632,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este stock count. */
+        /** @description Un valor de entero único que identifique este conteo de existencias. */
         id: number;
       };
       cookie?: never;
@@ -3445,6 +3676,49 @@ export interface operations {
       };
     };
   };
+  stock_counts_add_missing_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este conteo de existencias. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["StockCount"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
   stock_counts_approve_create: {
     parameters: {
       query?: never;
@@ -3453,7 +3727,7 @@ export interface operations {
         "Idempotency-Key": string;
       };
       path: {
-        /** @description Un valor de entero único que identifique este stock count. */
+        /** @description Un valor de entero único que identifique este conteo de existencias. */
         id: number;
       };
       cookie?: never;
@@ -3496,7 +3770,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este stock count. */
+        /** @description Un valor de entero único que identifique este conteo de existencias. */
         id: number;
       };
       cookie?: never;
@@ -3619,7 +3893,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este stock lot. */
+        /** @description Un valor de entero único que identifique este lote. */
         id: number;
       };
       cookie?: never;
@@ -3662,7 +3936,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este stock lot. */
+        /** @description Un valor de entero único que identifique este lote. */
         id: number;
       };
       cookie?: never;
@@ -3711,7 +3985,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este stock lot. */
+        /** @description Un valor de entero único que identifique este lote. */
         id: number;
       };
       cookie?: never;
@@ -3761,10 +4035,10 @@ export interface operations {
         ingredient?: number;
         lot?: number;
         /**
-         * @description * `purchase_receive` - Received
-         *     * `waste` - Waste
-         *     * `count_adjust` - Count adjustment
-         *     * `correction` - Correction
+         * @description * `purchase_receive` - Entrada
+         *     * `waste` - Merma
+         *     * `count_adjust` - Ajuste de conteo
+         *     * `correction` - Reversa
          */
         movement_type?: "correction" | "count_adjust" | "purchase_receive" | "waste";
         /** @description Qué campo usar para ordenar los resultados. */
@@ -3797,7 +4071,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este stock movement. */
+        /** @description Un valor de entero único que identifique este movimiento de existencias. */
         id: number;
       };
       cookie?: never;
@@ -3843,7 +4117,7 @@ export interface operations {
         "Idempotency-Key": string;
       };
       path: {
-        /** @description Un valor de entero único que identifique este stock movement. */
+        /** @description Un valor de entero único que identifique este movimiento de existencias. */
         id: number;
       };
       cookie?: never;
@@ -3892,7 +4166,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este ingredient. */
+        /** @description Un valor de entero único que identifique este ingrediente. */
         id: number;
       };
       cookie?: never;
@@ -3941,14 +4215,14 @@ export interface operations {
         /** @description Número de resultados a devolver por página. */
         page_size?: number;
         /**
-         * @description * `spoilage` - Spoilage
-         *     * `overproduction` - Overproduction
-         *     * `quality` - Quality
-         *     * `dropped` - Dropped
-         *     * `prep_error` - Preparation error
-         *     * `expired` - Expired
-         *     * `theft` - Theft
-         *     * `internal_use` - Internal use
+         * @description * `spoilage` - Descomposición
+         *     * `overproduction` - Sobreproducción
+         *     * `quality` - Calidad
+         *     * `dropped` - Se cayó
+         *     * `prep_error` - Error de preparación
+         *     * `expired` - Caducado
+         *     * `theft` - Robo
+         *     * `internal_use` - Consumo interno
          */
         reason?:
           | "dropped"
@@ -3961,6 +4235,7 @@ export interface operations {
           | "theft";
         /** @description Un término de búsqueda. */
         search?: string;
+        voided?: boolean;
       };
       header?: never;
       path?: never;
@@ -4032,7 +4307,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este waste entry. */
+        /** @description Un valor de entero único que identifique este registro de merma. */
         id: number;
       };
       cookie?: never;
@@ -4048,6 +4323,98 @@ export interface operations {
             /** @example true */
             success: boolean;
             data: components["schemas"]["Waste"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  waste_void_create: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Unique per operation. Repeating it returns the first answer. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        /** @description Un valor de entero único que identifique este registro de merma. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReversalRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["ReversalRequest"];
+        "multipart/form-data": components["schemas"]["ReversalRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["Waste"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  waste_summary_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["WasteSummary"];
             error: {
               /**
                * @description Stable machine identifier. Safe to branch on; it is never reworded.

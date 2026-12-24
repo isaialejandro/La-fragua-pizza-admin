@@ -26,7 +26,7 @@ from apps.core.units import (
     to_base,
 )
 
-pytestmark = pytest.mark.unit
+pytestmark = [pytest.mark.unit, pytest.mark.usefixtures("in_english")]
 
 
 # --------------------------------------------------------------- examples ----
@@ -80,7 +80,7 @@ def test_rounds_half_up_not_half_even() -> None:
 
 
 def test_refuses_cross_dimension_without_density() -> None:
-    with pytest.raises(UnitConversionError, match="requires density"):
+    with pytest.raises(UnitConversionError, match="needs a density"):
         to_base(Decimal("1"), EntryUnit.LITRE, BaseUnit.GRAM)
 
 
@@ -95,7 +95,7 @@ def test_refuses_cross_dimension_without_density() -> None:
 )
 def test_refuses_count_crossings_even_with_a_density(unit: EntryUnit, base: BaseUnit) -> None:
     """A piece has no intrinsic weight. A density must not rescue this."""
-    with pytest.raises(UnitConversionError, match="countable"):
+    with pytest.raises(UnitConversionError, match="counted units"):
         to_base(Decimal("1"), unit, base, density_g_per_ml=Decimal("0.918"))
 
 
@@ -112,7 +112,7 @@ def test_refuses_non_finite_quantity(qty: Decimal) -> None:
 
 
 def test_refuses_quantity_that_overflows_stored_precision() -> None:
-    with pytest.raises(UnitConversionError, match="stored precision"):
+    with pytest.raises(UnitConversionError, match="out of range"):
         to_base(Decimal("1E+40"), EntryUnit.KILOGRAM, BaseUnit.GRAM)
 
 

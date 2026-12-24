@@ -2,16 +2,20 @@
 
 import { useState } from "react";
 
-import { useWaste } from "@/api/inventory";
+import { useVoidWaste, useWaste } from "@/api/inventory";
+import { newIdempotencyKey } from "@/api/mutations";
 import { useAuth } from "@/auth/context";
+import { CheckField } from "@/components/Field";
 import { PageHeader } from "@/components/PageHeader";
 import { Pager } from "@/components/Pager";
 import { EmptyState, ErrorState, TableSkeleton } from "@/components/StateMessage";
+import { StatusBadge } from "@/components/StatusBadge";
 import { useDialog } from "@/components/useDialog";
 import { useI18n, useT } from "@/i18n/context";
-import { formatDay } from "@/lib/format";
+import { formatDay, formatMoney } from "@/lib/format";
 import { quantity } from "@/lib/stock";
 
+import { ConfirmAction } from "./ConfirmAction";
 import { WasteForm } from "./WasteForm";
 
 export function WastePage() {
@@ -19,9 +23,17 @@ export function WastePage() {
   const { locale } = useI18n();
   const { can } = useAuth();
   const [page, setPage] = useState(1);
-  const query = useWaste(page);
+  const [hideVoided, setHideVoided] = useState(false);
+  const query = useWaste(page, hideVoided);
+  const voiding = useVoidWaste();
+  const [asking, setAsking] = useState<{ id: number; key: string }>();
   const form = useDialog<never>();
   const rows = query.data?.rows ?? [];
+
+  function stop() {
+    setAsking(undefined);
+    voiding.reset();
+  }
 
   return (
     <div className="content-stack">
@@ -35,6 +47,15 @@ export function WastePage() {
             </button>
           ) : null
         }
+      />
+
+      <CheckField
+        label={t("inv.ws.hideVoided")}
+        checked={hideVoided}
+        onChange={(checked) => {
+          setHideVoided(checked);
+          setPage(1);
+        }}
       />
 
       {query.isLoading ? <TableSkeleton /> : null}
@@ -55,7 +76,9 @@ export function WastePage() {
                   <th>{t("inv.date")}</th>
                   <th className="r">{t("inv.qty")}</th>
                   <th>{t("inv.ws.reason")}</th>
+                  {can("inventory.view_cost") ? <th className="r">{t("inv.ws.cost")}</th> : null}
                   <th>{t("inv.by")}</th>
+                  <th className="r">{t("inv.actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -72,7 +95,37 @@ export function WastePage() {
                       {quantity(row.base_unit, row.qty_base)}
                     </td>
                     <td data-label={t("inv.ws.reason")}>{t(`inv.reason.${row.reason}`)}</td>
+                    {can("inventory.view_cost") ? (
+                      <td data-label={t("inv.ws.cost")} className="r num">
+                        {row.cost === null ? "—" : formatMoney(row.cost)}
+                      </td>
+                    ) : null}
                     <td data-label={t("inv.by")}>{row.actor_name}</td>
+                    <td className="noLabel r">
+                      {row.voided_at ? (
+                        <div>
+                          <StatusBadge tone="neutral">{t("inv.ws.voided")}</StatusBadge>
+                          <span className="cell-sub">
+                            {[
+                              formatDay(row.voided_at.slice(0, 10), locale),
+                              row.voided_by_name,
+                              row.void_reason,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
+                        </div>
+                      ) : can("inventory.adjust_stock") ? (
+                        <button
+                          type="button"
+                          className="btn"
+                          aria-label={t("inv.ws.voidOf", { name: row.ingredient_name })}
+                          onClick={() => setAsking({ id: row.id, key: newIdempotencyKey() })}
+                        >
+                          {t("inv.ws.void")}
+                        </button>
+                      ) : null}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -85,6 +138,19 @@ export function WastePage() {
             onChange={setPage}
           />
         </>
+      ) : null}
+
+      {asking ? (
+        <ConfirmAction
+          open
+          title={t("inv.ws.void")}
+          message={t("inv.ws.voidAsk")}
+          reasonLabel={t("inv.rc.voidReason")}
+          error={voiding.error}
+          pending={voiding.isPending}
+          onConfirm={(note) => voiding.mutate({ ...asking, note }, { onSuccess: stop })}
+          onClose={stop}
+        />
       ) : null}
 
       {form.round > 0 ? (

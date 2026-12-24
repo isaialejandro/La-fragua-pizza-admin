@@ -7,6 +7,7 @@
  * **Preview.** Placeholder figures; a manager must not act on them.
  */
 
+import { Can } from "@/auth/Can";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useI18n } from "@/i18n/context";
@@ -16,6 +17,7 @@ import { fromCents, sumCents, toCents } from "@/lib/money";
 import { ORDERS, PAYMENT_MIX, SALES_BY_HOUR, TOP_ITEMS } from "@/mock/shop";
 
 import { STATUS_LABEL, STATUS_TONE } from "../orders/status";
+import { WasteCostPanel } from "./WasteCostPanel";
 
 export function DashboardPage() {
   const { t } = useI18n();
@@ -37,6 +39,10 @@ export function DashboardPage() {
         caption={t("dashboard.caption")}
         preview
       />
+
+      <Can permission="inventory.view_cost">
+        <WasteCostPanel />
+      </Can>
 
       <div className="grid-stats">
         <div className="stat">

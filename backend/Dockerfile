@@ -10,9 +10,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# libpq is not needed: psycopg[binary] ships its own. curl is for the healthcheck.
+# libpq is not needed: psycopg[binary] ships its own. curl is for the healthcheck,
+# gettext builds the translations.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
+    && apt-get install -y --no-install-recommends curl gettext \
     && rm -rf /var/lib/apt/lists/*
 
 # ---------- dev ----------
@@ -37,6 +38,9 @@ COPY requirements.txt ./
 RUN pip install -r requirements.txt
 
 COPY . .
+
+# .po files are committed; the binary catalogues are built here.
+RUN for po in locale/*/LC_MESSAGES/*.po; do msgfmt --check -o "${po%.po}.mo" "$po"; done
 
 RUN useradd --create-home --uid 1000 app \
     && mkdir -p /app/staticfiles \

@@ -1,0 +1,996 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: la-fragua\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 11:29-0600\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
+"1 : 2;\n"
+
+#: apps/accounts/admin.py:33
+msgid "permissions"
+msgstr "permisos"
+
+#: apps/accounts/admin.py:56
+msgid "Personal info"
+msgstr "Datos personales"
+
+#: apps/accounts/admin.py:58
+msgid "Permissions"
+msgstr "Permisos"
+
+#: apps/accounts/admin.py:62
+msgid ""
+"A new user starts with no permissions. Assign a role, or grant individual "
+"permissions."
+msgstr ""
+"Un usuario nuevo empieza sin permisos. Asígnale un rol o permisos "
+"individuales."
+
+#: apps/accounts/admin.py:67
+msgid "Important dates"
+msgstr "Fechas importantes"
+
+#: apps/accounts/admin.py:77
+msgid ""
+"The email address is required: it is the only way to send this person a "
+"password-reset link."
+msgstr ""
+"El correo es obligatorio: es la única forma de enviarle a esta persona un "
+"enlace para restablecer su contraseña."
+
+#: apps/accounts/admin.py:84
+msgid "roles"
+msgstr "roles"
+
+#: apps/accounts/managers.py:33
+msgid "A username is required."
+msgstr "Se requiere un nombre de usuario."
+
+#: apps/accounts/managers.py:37
+msgid "An email address is required."
+msgstr "Se requiere un correo electrónico."
+
+#: apps/accounts/managers.py:59
+msgid "A superuser must have is_staff=True."
+msgstr "Un superusuario debe tener is_staff=True."
+
+#: apps/accounts/managers.py:61
+msgid "A superuser must have is_superuser=True."
+msgstr "Un superusuario debe tener is_superuser=True."
+
+#: apps/accounts/models.py:30
+msgid "Letters, digits and . _ - only. No spaces, no @."
+msgstr "Solo letras, números y . _ - . Sin espacios ni @."
+
+#: apps/accounts/models.py:43
+msgid "username"
+msgstr "usuario"
+
+#: apps/accounts/models.py:47
+msgid "What this person types to sign in. 150 characters or fewer."
+msgstr ""
+"Lo que esta persona escribe para iniciar sesión. 150 caracteres como máximo."
+
+#: apps/accounts/models.py:50
+msgid "email address"
+msgstr "correo electrónico"
+
+#: apps/accounts/models.py:54
+msgid ""
+"Where a password-reset link is sent. Required: without it there is no way "
+"back in."
+msgstr ""
+"A donde se envía el enlace para restablecer la contraseña. Obligatorio: sin "
+"él no hay forma de volver a entrar."
+
+#: apps/accounts/models.py:57
+msgid "full name"
+msgstr "nombre completo"
+
+#: apps/accounts/models.py:60 apps/catalog/models.py:92
+#: apps/catalog/models.py:116 apps/catalog/models.py:233
+#: apps/catalog/models.py:347
+msgid "active"
+msgstr "activo"
+
+#: apps/accounts/models.py:62
+msgid "Soft-revoke access by clearing this. Never delete a user who has acted."
+msgstr ""
+"Quita el acceso desmarcando esto. Nunca elimines a un usuario que ya hizo "
+"cambios."
+
+#: apps/accounts/models.py:65
+msgid "admin site access"
+msgstr "acceso al sitio de administración"
+
+#: apps/accounts/models.py:67
+msgid "Whether this user may sign in to the Django admin."
+msgstr "Si este usuario puede entrar al administrador de Django."
+
+#: apps/accounts/models.py:69
+msgid "date joined"
+msgstr "fecha de alta"
+
+#: apps/accounts/models.py:75
+msgid "interface language"
+msgstr "idioma de la interfaz"
+
+#: apps/accounts/models.py:84
+msgid "Which language the app is shown in. Does not affect stored content."
+msgstr ""
+"En qué idioma se muestra la aplicación. No afecta el contenido guardado."
+
+#: apps/accounts/models.py:95
+msgid "user"
+msgstr "usuario"
+
+#: apps/accounts/models.py:96
+msgid "users"
+msgstr "usuarios"
+
+#: apps/accounts/models.py:106
+msgid "Can create, edit and deactivate users"
+msgstr "Puede crear, editar y desactivar usuarios"
+
+#: apps/accounts/models.py:107
+msgid "Can create roles and change their permissions"
+msgstr "Puede crear roles y cambiar sus permisos"
+
+#: apps/accounts/models.py:108
+msgid "Can view the audit log"
+msgstr "Puede ver la bitácora de auditoría"
+
+#: apps/catalog/admin.py:58
+msgid "Measurement"
+msgstr "Medición"
+
+#: apps/catalog/admin.py:62
+msgid ""
+"The base unit cannot be changed once stock movements exist. A density is "
+"only needed to convert between weight and volume."
+msgstr ""
+"La unidad base no se puede cambiar cuando ya hay movimientos de existencias. "
+"La densidad solo se necesita para convertir entre peso y volumen."
+
+#: apps/catalog/admin.py:67
+msgid "Cost"
+msgstr "Costo"
+
+#: apps/catalog/admin.py:69
+msgid "Stock policy"
+msgstr "Política de existencias"
+
+#: apps/catalog/admin.py:73
+msgid "Shelf life"
+msgstr "Vida de anaquel"
+
+#: apps/catalog/models.py:41
+msgid ""
+"The base unit cannot change once packages or stock movements are counted in "
+"it."
+msgstr ""
+"La unidad base no se puede cambiar cuando ya hay presentaciones o "
+"movimientos contados en ella."
+
+#: apps/catalog/models.py:65
+msgid "A countable ingredient cannot have a density."
+msgstr "Un ingrediente que se cuenta por pieza no puede tener densidad."
+
+#: apps/catalog/models.py:68
+msgid "Catch weight applies only to ingredients counted by the piece."
+msgstr "El peso variable solo aplica a ingredientes que se cuentan por pieza."
+
+#: apps/catalog/models.py:89 apps/catalog/models.py:113
+#: apps/catalog/models.py:140 apps/inventory/models.py:288
+msgid "name"
+msgstr "nombre"
+
+#: apps/catalog/models.py:90 apps/catalog/models.py:114
+msgid "slug"
+msgstr "slug"
+
+#: apps/catalog/models.py:91 apps/catalog/models.py:115
+msgid "sort order"
+msgstr "orden"
+
+#: apps/catalog/models.py:95 apps/catalog/models.py:147
+msgid "category"
+msgstr "categoría"
+
+#: apps/catalog/models.py:96
+msgid "categories"
+msgstr "categorías"
+
+#: apps/catalog/models.py:99
+msgid "Can view the catalog"
+msgstr "Puede ver el catálogo"
+
+#: apps/catalog/models.py:100
+msgid "Can create and edit categories"
+msgstr "Puede crear y editar categorías"
+
+#: apps/catalog/models.py:101
+msgid "Can create and edit products and ingredients"
+msgstr "Puede crear y editar productos e ingredientes"
+
+#: apps/catalog/models.py:102
+msgid "Can edit units and densities"
+msgstr "Puede editar unidades y densidades"
+
+#: apps/catalog/models.py:103
+msgid "Can edit translated content"
+msgstr "Puede editar contenido traducido"
+
+#: apps/catalog/models.py:119 apps/catalog/models.py:156
+msgid "brand"
+msgstr "marca"
+
+#: apps/catalog/models.py:120
+msgid "brands"
+msgstr "marcas"
+
+#: apps/catalog/models.py:122
+msgid "Can create and edit brands"
+msgstr "Puede crear y editar marcas"
+
+#: apps/catalog/models.py:132
+msgid "Best before"
+msgstr "Consumo preferente"
+
+#: apps/catalog/models.py:133
+msgid "Expiry"
+msgstr "Caducidad"
+
+#: apps/catalog/models.py:136
+msgid "Daily"
+msgstr "Diario"
+
+#: apps/catalog/models.py:137
+msgid "Weekly"
+msgstr "Semanal"
+
+#: apps/catalog/models.py:138
+msgid "Never"
+msgstr "Nunca"
+
+#: apps/catalog/models.py:160
+msgid "base unit"
+msgstr "unidad base"
+
+#: apps/catalog/models.py:163
+msgid "Immutable once any stock movement references this ingredient."
+msgstr ""
+"No se puede cambiar cuando algún movimiento de existencias usa este "
+"ingrediente."
+
+#: apps/catalog/models.py:166
+msgid "density (g/ml)"
+msgstr "densidad (g/ml)"
+
+#: apps/catalog/models.py:172
+msgid "Required only to convert between weight and volume. One ratio suffices."
+msgstr ""
+"Solo se requiere para convertir entre peso y volumen. Basta una proporción."
+
+#: apps/catalog/models.py:175
+msgid "catch weight"
+msgstr "peso variable"
+
+#: apps/catalog/models.py:177
+msgid "Sold by the piece but priced by weight, so each piece differs."
+msgstr ""
+"Se vende por pieza pero se cobra por peso, así que cada pieza es distinta."
+
+#: apps/catalog/models.py:181
+msgid "current unit cost"
+msgstr "costo unitario actual"
+
+#: apps/catalog/models.py:186
+msgid "Cost of one base unit, in MXN."
+msgstr "Costo de una unidad base, en MXN."
+
+#: apps/catalog/models.py:190
+msgid "tracked"
+msgstr "con control de existencias"
+
+#: apps/catalog/models.py:192
+msgid "Untracked items are costed but hold no stock balance."
+msgstr "Los artículos sin control tienen costo pero no existencias."
+
+#: apps/catalog/models.py:195
+msgid "produced in house"
+msgstr "producido en casa"
+
+#: apps/catalog/models.py:197
+msgid "Output of a prep recipe rather than a purchase."
+msgstr "Resultado de una receta de preparación y no de una compra."
+
+#: apps/catalog/models.py:201
+msgid "default shelf life (days)"
+msgstr "vida de anaquel predeterminada (días)"
+
+#: apps/catalog/models.py:204
+msgid "due type"
+msgstr "tipo de fecha"
+
+#: apps/catalog/models.py:210
+msgid "count frequency"
+msgstr "frecuencia de conteo"
+
+#: apps/catalog/models.py:217
+msgid "par quantity"
+msgstr "cantidad ideal"
+
+#: apps/catalog/models.py:222
+msgid "Target quantity to hold, in base units."
+msgstr "Cantidad que se quiere tener, en unidades base."
+
+#: apps/catalog/models.py:225
+msgid "minimum on hand"
+msgstr "existencia mínima"
+
+#: apps/catalog/models.py:230
+msgid "Reorder threshold, in base units."
+msgstr "Punto de reorden, en unidades base."
+
+#: apps/catalog/models.py:234 apps/catalog/models.py:349 apps/core/models.py:23
+#: apps/core/models.py:185 apps/core/models.py:234 apps/inventory/models.py:49
+msgid "created at"
+msgstr "creado el"
+
+#: apps/catalog/models.py:235 apps/catalog/models.py:350 apps/core/models.py:24
+#: apps/core/models.py:123 apps/inventory/models.py:50
+msgid "updated at"
+msgstr "actualizado el"
+
+#: apps/catalog/models.py:238 apps/catalog/models.py:327
+#: apps/inventory/models.py:28
+msgid "ingredient"
+msgstr "ingrediente"
+
+#: apps/catalog/models.py:239
+msgid "ingredients"
+msgstr "ingredientes"
+
+#: apps/catalog/models.py:329
+msgid "label"
+msgstr "etiqueta"
+
+#: apps/catalog/models.py:329
+msgid "For example \"25 kg sack\"."
+msgstr "Por ejemplo, «Costal de 25 kg»."
+
+#: apps/catalog/models.py:331
+msgid "quantity in base units"
+msgstr "cantidad en unidades base"
+
+#: apps/catalog/models.py:335
+msgid "How many base units one package contains."
+msgstr "Cuántas unidades base contiene una presentación."
+
+#: apps/catalog/models.py:338
+msgid "last price"
+msgstr "último precio"
+
+#: apps/catalog/models.py:344
+msgid "Most recent price paid for one package, in MXN."
+msgstr "Último precio pagado por una presentación, en MXN."
+
+#: apps/catalog/models.py:346 apps/inventory/models.py:164
+msgid "supplier"
+msgstr "proveedor"
+
+#: apps/catalog/models.py:353 apps/inventory/models.py:36
+msgid "purchase package"
+msgstr "presentación de compra"
+
+#: apps/catalog/models.py:354
+msgid "purchase packages"
+msgstr "presentaciones de compra"
+
+#: apps/catalog/serializers.py:45
+msgid "This quantity is too large."
+msgstr "Esta cantidad es demasiado grande."
+
+#: apps/catalog/serializers.py:80
+msgid "Derived: last_price / qty_in_base."
+msgstr "Calculado: last_price / qty_in_base."
+
+#: apps/catalog/serializers.py:126
+msgid ""
+"Supply either qty_in_base, or both qty and unit -- not both and not neither."
+msgstr "Envía qty_in_base, o bien qty y unit: no ambos ni ninguno."
+
+#: apps/catalog/serializers.py:141
+msgid "An ingredient is required to convert a quantity."
+msgstr "Se requiere un ingrediente para convertir una cantidad."
+
+#: apps/catalog/serializers.py:154 apps/core/units.py:215
+#: apps/inventory/serializers.py:78
+msgid "This quantity is out of range."
+msgstr "Esta cantidad está fuera de rango."
+
+#: apps/catalog/serializers.py:165
+msgid "The unit the cost and stock levels in this request are typed in."
+msgstr ""
+"La unidad en la que vienen escritos el costo y los niveles de existencias de "
+"esta solicitud."
+
+#: apps/catalog/serializers.py:221
+msgid ""
+"An ingredient with this name and brand already exists. Add a batch to it "
+"instead."
+msgstr ""
+"Ya existe un ingrediente con este nombre y marca. Mejor agrégale un lote."
+
+#: apps/catalog/serializers.py:232 apps/inventory/serializers.py:94
+msgid "This record is inactive. Choose an active one."
+msgstr "Este registro está inactivo. Elige uno activo."
+
+#: apps/core/admin_site.py:24
+msgid "La Fragua -- technical admin"
+msgstr "La Fragua -- administración técnica"
+
+#: apps/core/admin_site.py:25
+msgid "La Fragua admin"
+msgstr "Administración de La Fragua"
+
+#: apps/core/admin_site.py:26
+msgid "Emergency exit. Day-to-day work belongs in the app."
+msgstr "Salida de emergencia. El trabajo diario se hace en la aplicación."
+
+#: apps/core/api/exceptions.py:85
+#, python-format
+msgid ""
+"It cannot be deleted: %(count)s record(s) still use it. Deactivate it "
+"instead."
+msgstr ""
+"No se puede eliminar: %(count)s registro(s) todavía lo usan. Mejor "
+"desactívalo."
+
+#: apps/core/api/exceptions.py:95
+msgid "This conflicted with a concurrent change. Try again."
+msgstr "Esto chocó con otro cambio al mismo tiempo. Inténtalo de nuevo."
+
+#: apps/core/api/exceptions.py:106
+msgid "Something went wrong. Quote the reference when reporting this."
+msgstr "Algo salió mal. Menciona la referencia al reportarlo."
+
+#: apps/core/api/exceptions.py:129 apps/core/api/exceptions.py:131
+msgid "The submitted data is not valid."
+msgstr "Los datos enviados no son válidos."
+
+#: apps/core/api/idempotency.py:50
+msgid "Send an Idempotency-Key header."
+msgstr "Envía un encabezado Idempotency-Key."
+
+#: apps/core/api/idempotency.py:66
+msgid "This key was already used for a different request."
+msgstr "Esta llave ya se usó en una solicitud distinta."
+
+#: apps/core/models.py:54 apps/core/models.py:183 apps/inventory/models.py:290
+msgid "business date"
+msgstr "fecha de operación"
+
+#: apps/core/models.py:57
+msgid "Trading day this belongs to, which is not always the calendar day."
+msgstr ""
+"Día de venta al que pertenece, que no siempre es el día del calendario."
+
+#: apps/core/models.py:60
+msgid "occurred at"
+msgstr "ocurrió el"
+
+#: apps/core/models.py:61
+msgid ""
+"When this happened in the world, which may precede when it was recorded."
+msgstr "Cuándo pasó en la realidad, que puede ser antes de cuando se registró."
+
+#: apps/core/models.py:64
+msgid "correlation id"
+msgstr "id de correlación"
+
+#: apps/core/models.py:67
+msgid "Groups every row written by one logical action."
+msgstr "Agrupa todos los registros escritos por una misma acción."
+
+#: apps/core/models.py:82
+msgid "When the order closes"
+msgstr "Al cerrar la orden"
+
+#: apps/core/models.py:83
+msgid "When the order is created"
+msgstr "Al crear la orden"
+
+#: apps/core/models.py:88
+msgid "business day cutover hour"
+msgstr "hora de corte del día"
+
+#: apps/core/models.py:91
+msgid "Local hour at which the trading day rolls over."
+msgstr "Hora local en que cambia el día de venta."
+
+#: apps/core/models.py:94
+msgid "due soon days"
+msgstr "días de por vencer"
+
+#: apps/core/models.py:96
+msgid "How many days ahead a use-by date counts as due soon."
+msgstr "Con cuántos días de anticipación una fecha cuenta como por vencer."
+
+#: apps/core/models.py:99
+msgid "default hold limit (minutes)"
+msgstr "límite de retención predeterminado (minutos)"
+
+#: apps/core/models.py:101
+msgid "How long prepared product may be held before it is waste."
+msgstr ""
+"Cuánto tiempo se puede conservar un producto preparado antes de ser merma."
+
+#: apps/core/models.py:104
+msgid "date mark maximum days"
+msgstr "máximo de días de etiquetado"
+
+#: apps/core/models.py:106
+msgid "Longest shelf life a date mark may be given."
+msgstr "La vida de anaquel más larga que puede darse a un etiquetado."
+
+#: apps/core/models.py:109
+msgid "allow negative aggregate stock with a warning"
+msgstr "permitir existencia total negativa con aviso"
+
+#: apps/core/models.py:112
+msgid ""
+"Lots never go negative. With this on, the aggregate may, via a flagged "
+"shortfall movement, so a sale is never blocked at the till."
+msgstr ""
+"Los lotes nunca quedan en negativo. Con esto activo el total sí puede, "
+"mediante un movimiento de faltante señalado, para que la caja nunca detenga "
+"una venta."
+
+#: apps/core/models.py:117
+msgid "deplete stock on"
+msgstr "descontar existencias al"
+
+#: apps/core/models.py:126
+msgid "setting"
+msgstr "configuración"
+
+#: apps/core/models.py:127
+msgid "settings"
+msgstr "configuraciones"
+
+#: apps/core/models.py:164
+msgid "system permission"
+msgstr "permiso del sistema"
+
+#: apps/core/models.py:166
+msgid "Can change runtime settings"
+msgstr "Puede cambiar la configuración en ejecución"
+
+#: apps/core/models.py:167
+msgid "Can configure integrations"
+msgstr "Puede configurar integraciones"
+
+#: apps/core/models.py:168
+msgid "Can start and stop the infrastructure"
+msgstr "Puede encender y apagar la infraestructura"
+
+#: apps/core/models.py:184 apps/inventory/models.py:253
+msgid "reason"
+msgstr "motivo"
+
+#: apps/core/models.py:188
+msgid "day exclusion"
+msgstr "día excluido"
+
+#: apps/core/models.py:189
+msgid "day exclusions"
+msgstr "días excluidos"
+
+#: apps/core/models.py:209
+msgid "device id"
+msgstr "id del dispositivo"
+
+#: apps/core/models.py:211
+msgid "Opaque per-device identifier supplied by the client."
+msgstr "Identificador opaco por dispositivo que envía el cliente."
+
+#: apps/core/models.py:214 apps/core/models.py:237
+msgid "idempotency key"
+msgstr "llave de idempotencia"
+
+#: apps/core/models.py:216
+msgid "Client-generated, unique per logical operation per device."
+msgstr "Generada por el cliente, única por operación y dispositivo."
+
+#: apps/core/models.py:218
+msgid "endpoint"
+msgstr "punto de acceso"
+
+#: apps/core/models.py:220
+msgid "request fingerprint"
+msgstr "huella de la solicitud"
+
+#: apps/core/models.py:222
+msgid "SHA-256 of the request body, to detect key reuse with different data."
+msgstr ""
+"SHA-256 del cuerpo de la solicitud, para detectar el reúso de la llave con "
+"otros datos."
+
+#: apps/core/models.py:224
+msgid "response status"
+msgstr "estado de la respuesta"
+
+#: apps/core/models.py:225
+msgid "response body"
+msgstr "cuerpo de la respuesta"
+
+#: apps/core/models.py:238
+msgid "idempotency keys"
+msgstr "llaves de idempotencia"
+
+#: apps/core/units.py:147
+#, python-format
+msgid "Quantity must be finite, got %(qty)r."
+msgstr "La cantidad debe ser un número finito; llegó %(qty)r."
+
+#: apps/core/units.py:157
+#, python-format
+msgid ""
+"Cannot convert %(unit)s to %(base)s: counted units have no mass or volume."
+msgstr ""
+"No se puede convertir %(unit)s a %(base)s: lo que se cuenta por pieza no "
+"tiene peso ni volumen."
+
+#: apps/core/units.py:202
+#, python-format
+msgid "Converting %(unit)s to %(base)s needs a density on the ingredient."
+msgstr ""
+"Para convertir %(unit)s a %(base)s el ingrediente necesita una densidad."
+
+#: apps/core/units.py:206
+msgid "The density must be a number above zero."
+msgstr "La densidad debe ser un número mayor que cero."
+
+#: apps/inventory/models.py:39
+msgid "quantity received, in base units"
+msgstr "cantidad recibida, en unidades base"
+
+#: apps/inventory/models.py:45 apps/inventory/models.py:107
+msgid "cost of one base unit"
+msgstr "costo de una unidad base"
+
+#: apps/inventory/models.py:47
+msgid "received on"
+msgstr "recibido el"
+
+#: apps/inventory/models.py:48 apps/inventory/models.py:217
+msgid "expires on"
+msgstr "caduca el"
+
+#: apps/inventory/models.py:53
+msgid "stock lot"
+msgstr "lote"
+
+#: apps/inventory/models.py:54
+msgid "stock lots"
+msgstr "lotes"
+
+#: apps/inventory/models.py:58
+msgid "Can view stock lots"
+msgstr "Puede ver los lotes"
+
+#: apps/inventory/models.py:59
+msgid "Can register received stock"
+msgstr "Puede registrar existencias recibidas"
+
+#: apps/inventory/models.py:93
+msgid "Received"
+msgstr "Entrada"
+
+#: apps/inventory/models.py:94
+msgid "Waste"
+msgstr "Merma"
+
+#: apps/inventory/models.py:95
+msgid "Count adjustment"
+msgstr "Ajuste de conteo"
+
+#: apps/inventory/models.py:96
+msgid "Correction"
+msgstr "Reversa"
+
+#: apps/inventory/models.py:104
+msgid "change, in base units"
+msgstr "cambio, en unidades base"
+
+#: apps/inventory/models.py:105
+msgid "type"
+msgstr "tipo"
+
+#: apps/inventory/models.py:113 apps/inventory/models.py:168
+#: apps/inventory/models.py:254
+msgid "note"
+msgstr "nota"
+
+#: apps/inventory/models.py:131
+msgid "stock movement"
+msgstr "movimiento de existencias"
+
+#: apps/inventory/models.py:132
+msgid "stock movements"
+msgstr "movimientos de existencias"
+
+#: apps/inventory/models.py:136
+msgid "Can see stock costs"
+msgstr "Puede ver los costos de las existencias"
+
+#: apps/inventory/models.py:137
+msgid "Can reverse and correct stock movements"
+msgstr "Puede revertir y corregir movimientos de existencias"
+
+#: apps/inventory/models.py:165
+msgid "folio"
+msgstr "folio"
+
+#: apps/inventory/models.py:166
+msgid "tax"
+msgstr "impuesto"
+
+#: apps/inventory/models.py:167
+msgid "total"
+msgstr "total"
+
+#: apps/inventory/models.py:170
+msgid "voided at"
+msgstr "anulado el"
+
+#: apps/inventory/models.py:176
+msgid "receipt"
+msgstr "compra"
+
+#: apps/inventory/models.py:177
+msgid "receipts"
+msgstr "compras"
+
+#: apps/inventory/models.py:209 apps/inventory/models.py:252
+msgid "quantity, in base units"
+msgstr "cantidad, en unidades base"
+
+#: apps/inventory/models.py:210
+msgid "line total"
+msgstr "importe del renglón"
+
+#: apps/inventory/models.py:239
+msgid "Spoilage"
+msgstr "Descomposición"
+
+#: apps/inventory/models.py:240
+msgid "Overproduction"
+msgstr "Sobreproducción"
+
+#: apps/inventory/models.py:241
+msgid "Quality"
+msgstr "Calidad"
+
+#: apps/inventory/models.py:242
+msgid "Dropped"
+msgstr "Se cayó"
+
+#: apps/inventory/models.py:243
+msgid "Preparation error"
+msgstr "Error de preparación"
+
+#: apps/inventory/models.py:244
+msgid "Expired"
+msgstr "Caducado"
+
+#: apps/inventory/models.py:245
+msgid "Theft"
+msgstr "Robo"
+
+#: apps/inventory/models.py:246
+msgid "Internal use"
+msgstr "Consumo interno"
+
+#: apps/inventory/models.py:261
+msgid "reason for voiding"
+msgstr "motivo de la anulación"
+
+#: apps/inventory/models.py:265
+msgid "waste entry"
+msgstr "registro de merma"
+
+#: apps/inventory/models.py:266
+msgid "waste entries"
+msgstr "registros de merma"
+
+#: apps/inventory/models.py:269
+msgid "Can register waste"
+msgstr "Puede registrar merma"
+
+#: apps/inventory/models.py:284
+msgid "Draft"
+msgstr "Borrador"
+
+#: apps/inventory/models.py:285
+msgid "Submitted"
+msgstr "Por aprobar"
+
+#: apps/inventory/models.py:286
+msgid "Approved"
+msgstr "Aprobado"
+
+#: apps/inventory/models.py:289
+msgid "state"
+msgstr "estado"
+
+#: apps/inventory/models.py:301
+msgid "stock count"
+msgstr "conteo de existencias"
+
+#: apps/inventory/models.py:302
+msgid "stock counts"
+msgstr "conteos de existencias"
+
+#: apps/inventory/models.py:306
+msgid "Can count stock"
+msgstr "Puede contar existencias"
+
+#: apps/inventory/models.py:307
+msgid "Can approve a stock count"
+msgstr "Puede aprobar un conteo"
+
+#: apps/inventory/serializers.py:60
+msgid "That package belongs to another ingredient."
+msgstr "Esa presentación es de otro ingrediente."
+
+#: apps/inventory/serializers.py:63
+msgid "How many packages?"
+msgstr "¿Cuántas presentaciones?"
+
+#: apps/inventory/serializers.py:67
+msgid "Give a quantity and its unit."
+msgstr "Indica una cantidad y su unidad."
+
+#: apps/inventory/serializers.py:85 apps/inventory/serializers.py:148
+msgid "This cannot be in the future."
+msgstr "No puede ser una fecha futura."
+
+#: apps/inventory/serializers.py:100 apps/inventory/serializers.py:179
+msgid "This ingredient does not hold stock."
+msgstr "Este ingrediente no lleva existencias."
+
+#: apps/inventory/serializers.py:151 apps/inventory/serializers.py:446
+msgid "The expiry date cannot be before the date received."
+msgstr "La caducidad no puede ser anterior a la fecha de recibo."
+
+#: apps/inventory/serializers.py:213
+msgid "The document that wrote this, which is where it is corrected."
+msgstr "El documento que generó esto, que es donde se corrige."
+
+#: apps/inventory/serializers.py:378 apps/inventory/serializers.py:382
+#: apps/inventory/serializers.py:437 apps/inventory/serializers.py:595
+msgid "This field is required."
+msgstr "Este campo es obligatorio."
+
+#: apps/inventory/serializers.py:380
+msgid "This price is out of range."
+msgstr "Este precio está fuera de rango."
+
+#: apps/inventory/serializers.py:393
+msgid "This item holds no stock."
+msgstr "Este artículo no lleva existencias."
+
+#: apps/inventory/serializers.py:396
+msgid "More damaged than was bought."
+msgstr "Lo dañado es más de lo que se compró."
+
+#: apps/inventory/serializers.py:441
+#, python-format
+msgid "The lines and tax add up to %(sum)s."
+msgstr "Los renglones más impuestos suman %(sum)s."
+
+#: apps/inventory/serializers.py:462 apps/inventory/services.py:271
+msgid "This folio from this supplier is already recorded."
+msgstr "Este folio de este proveedor ya está registrado."
+
+#: apps/inventory/serializers.py:533
+msgid "That lot is of another ingredient."
+msgstr "Ese lote es de otro ingrediente."
+
+#: apps/inventory/serializers.py:571
+msgid "Leave out for not counted. Zero means there is none."
+msgstr "Déjalo vacío si no se contó. Cero significa que no hay."
+
+#: apps/inventory/serializers.py:621
+msgid "An ingredient appears twice."
+msgstr "Un ingrediente aparece dos veces."
+
+#: apps/inventory/services.py:176
+msgid "This came from a purchase. Void the purchase instead."
+msgstr "Esto viene de una compra. Mejor anula la compra."
+
+#: apps/inventory/services.py:178
+msgid "This came from a waste entry. Void the waste entry instead."
+msgstr "Esto viene de un registro de merma. Mejor anula la merma."
+
+#: apps/inventory/services.py:180
+msgid "This came from a stock count. Correct it with a new count."
+msgstr "Esto viene de un conteo. Corrígelo con un conteo nuevo."
+
+#: apps/inventory/services.py:188
+msgid "A reversal cannot be reversed."
+msgstr "Una reversa no se puede revertir."
+
+#: apps/inventory/services.py:190
+msgid "This movement was already reversed."
+msgstr "Este movimiento ya se había revertido."
+
+#: apps/inventory/services.py
+msgid ""
+"Stock from this purchase is recorded as waste. Void that waste entry first."
+msgstr ""
+"Parte de esta compra está registrada como merma. Anula primero esa merma."
+
+#: apps/inventory/services.py:200
+msgid "Some of this stock has been used, so it cannot be reversed."
+msgstr "Ya se usó parte de estas existencias, así que no se puede revertir."
+
+#: apps/inventory/services.py:314
+msgid "This receipt is already void."
+msgstr "Esta compra ya está anulada."
+
+#: apps/inventory/services.py:374
+msgid "That lot had not arrived on this date."
+msgstr "Ese lote todavía no llegaba en esta fecha."
+
+#: apps/inventory/services.py:385
+#, python-format
+msgid "Only %(qty)s %(unit)s in stock. Count it if that is wrong."
+msgstr "Solo hay %(qty)s %(unit)s en existencia. Si no es así, haz un conteo."
+
+#: apps/inventory/services.py:388
+msgid "pieces"
+msgstr "piezas"
+
+#: apps/inventory/services.py:427
+msgid "This waste entry is already void."
+msgstr "Este registro de merma ya está anulado."
+
+#: apps/inventory/services.py:443
+msgid "The count is not in a state that allows this."
+msgstr "El conteo no está en un estado que permita esto."
+
+#: apps/inventory/services.py:472
+msgid "There is already a count in draft."
+msgstr "Ya hay un conteo en borrador."
+
+#: apps/inventory/services.py:508
+msgid "Nothing has been counted yet."
+msgstr "Todavía no se ha contado nada."
+
+#: apps/inventory/services.py:546
+#, python-format
+msgid "%(name)s was corrected after it was counted. Count it again."
+msgstr "%(name)s se corrigió después de contarlo. Cuéntalo de nuevo."
+
+#: apps/inventory/services.py:559
+#, python-format
+msgid "%(name)s has less stock than the count found missing. Count it again."
+msgstr ""
+"%(name)s tiene menos existencias que el faltante encontrado. Cuéntalo de "
+"nuevo."

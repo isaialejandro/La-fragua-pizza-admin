@@ -9,8 +9,9 @@
 import { useState } from "react";
 
 import { useCreateLot, type LotInput } from "@/api/mutations";
-import { useStockLots, type Ingredient } from "@/api/queries";
+import { usePackages, useStockLots, type Ingredient, type StockLot } from "@/api/queries";
 import { useAuth } from "@/auth/context";
+import { CreateButton } from "@/components/CreateButton";
 import { DateField } from "@/components/DateField";
 import { SelectField, TextField } from "@/components/Field";
 import { FormModal } from "@/components/FormModal";
@@ -22,8 +23,10 @@ import { useFieldCheck } from "@/components/useFieldCheck";
 import { useI18n, useT } from "@/i18n/context";
 import { formatDay } from "@/lib/format";
 import { expiryKey, expiryTone, isUsedUp, lotQuantity, today } from "@/lib/lots";
-import { unitsFor } from "@/lib/units";
-import { date, dateOrder, decimal, integer, range, required } from "@/lib/validate";
+import { shiftDecimal, unitsFor } from "@/lib/units";
+import { date, dateOrder, decimal, notFuture, integer, range, required } from "@/lib/validate";
+import { PackageForm } from "./PackagesModal";
+import { WasteForm } from "@/pages/inventory/WasteForm";
 
 const REGISTER = "inventory.register_purchase";
 const LOOSE = "";
@@ -39,7 +42,10 @@ function LotForm({
 }) {
   const t = useT();
   const create = useCreateLot();
-  const packages = ingredient.purchase_packages ?? [];
+  // Asked for again: the row this dialog was opened from predates a package made here.
+  const listed = usePackages(ingredient.id);
+  const packages = listed.data?.rows ?? ingredient.purchase_packages ?? [];
+  const added = useDialog<never>();
   const [draft, setDraft] = useState(() => ({
     package: LOOSE,
     count: "1",
@@ -58,7 +64,10 @@ function LotForm({
       qty: packed
         ? null
         : (required(draft.qty) ?? decimal(draft.qty, 3) ?? range(draft.qty, 0.001, 99_999_999)),
-      received_on: required(draft.received_on) ?? date(draft.received_on),
+      received_on:
+        required(draft.received_on) ??
+        date(draft.received_on) ??
+        notFuture(draft.received_on, today()),
       expires_on:
         required(draft.expires_on) ??
         date(draft.expires_on) ??
@@ -87,89 +96,109 @@ function LotForm({
   }
 
   return (
-    <FormModal
-      opened={opened}
-      title={t("lots.new")}
-      error={create.error}
-      pending={create.isPending}
-      onSubmit={submit}
-      onClose={onClose}
-      watch={check.watch}
-    >
-      <div className="grid-form">
-        <SelectField
-          label={t("lots.arrivedAs")}
-          value={draft.package}
-          error={check.errorFor("package")}
-          onChange={(event) => set("package", event.currentTarget.value)}
-        >
-          <option value={LOOSE}>{t("lots.loose")}</option>
-          {packages.map((row) => (
-            <option key={row.id} value={String(row.id)}>
-              {row.label}
-            </option>
-          ))}
-        </SelectField>
+    <>
+      <FormModal
+        opened={opened}
+        title={t("lots.new")}
+        error={create.error}
+        pending={create.isPending}
+        onSubmit={submit}
+        onClose={onClose}
+        watch={check.watch}
+      >
+        <div className="grid-form">
+          <SelectField
+            label={t("lots.arrivedAs")}
+            value={draft.package}
+            error={check.errorFor("package")}
+            onChange={(event) => set("package", event.currentTarget.value)}
+            action={
+              <CreateButton
+                permission="catalog.manage_products"
+                label={t("catalog.packages.new")}
+                onClick={() => added.show()}
+              />
+            }
+          >
+            <option value={LOOSE}>{t("lots.loose")}</option>
+            {packages.map((row) => (
+              <option key={row.id} value={String(row.id)}>
+                {row.label}
+              </option>
+            ))}
+          </SelectField>
 
-        {packed ? (
-          <TextField
-            label={t("lots.packageCount")}
-            inputMode="numeric"
-            required
-            name="package_count"
-            value={draft.count}
-            error={check.errorFor("package_count")}
-            onChange={(event) => set("count", event.currentTarget.value)}
-          />
-        ) : (
-          <>
+          {packed ? (
             <TextField
-              label={t("catalog.packages.qty")}
-              inputMode="decimal"
+              label={t("lots.packageCount")}
+              inputMode="numeric"
               required
-              name="qty"
-              value={draft.qty}
-              error={check.errorFor("qty")}
-              onChange={(event) => set("qty", event.currentTarget.value)}
+              name="package_count"
+              value={draft.count}
+              error={check.errorFor("package_count")}
+              onChange={(event) => set("count", event.currentTarget.value)}
             />
-            <SelectField
-              label={t("catalog.packages.unit")}
-              value={draft.unit}
-              error={check.errorFor("unit")}
-              onChange={(event) => set("unit", event.currentTarget.value)}
-            >
-              {unitsFor(ingredient.base_unit).units.map((unit) => (
-                <option key={unit} value={unit}>
-                  {unit}
-                </option>
-              ))}
-            </SelectField>
-          </>
-        )}
+          ) : (
+            <>
+              <TextField
+                label={t("catalog.packages.qty")}
+                inputMode="decimal"
+                required
+                name="qty"
+                value={draft.qty}
+                error={check.errorFor("qty")}
+                onChange={(event) => set("qty", event.currentTarget.value)}
+              />
+              <SelectField
+                label={t("catalog.packages.unit")}
+                value={draft.unit}
+                error={check.errorFor("unit")}
+                onChange={(event) => set("unit", event.currentTarget.value)}
+              >
+                {unitsFor(ingredient.base_unit).units.map((unit) => (
+                  <option key={unit} value={unit}>
+                    {unit}
+                  </option>
+                ))}
+              </SelectField>
+            </>
+          )}
 
-        <DateField
-          label={t("lots.receivedOn")}
-          required
-          value={draft.received_on}
-          error={check.errorFor("received_on")}
-          onChange={(value) => {
-            set("received_on", value);
-            check.touch("received_on");
-          }}
+          <DateField
+            label={t("lots.receivedOn")}
+            required
+            max={today()}
+            value={draft.received_on}
+            error={check.errorFor("received_on")}
+            onChange={(value) => {
+              set("received_on", value);
+              check.touch("received_on");
+            }}
+          />
+          <DateField
+            label={t("lots.expiresOn")}
+            required
+            min={draft.received_on}
+            value={draft.expires_on}
+            error={check.errorFor("expires_on")}
+            onChange={(value) => {
+              set("expires_on", value);
+              check.touch("expires_on");
+            }}
+          />
+        </div>
+      </FormModal>
+
+      {added.round > 0 ? (
+        <PackageForm
+          key={added.round}
+          opened={added.open}
+          ingredient={ingredient}
+          onCreated={(row) => set("package", String(row.id))}
+          onClose={added.hide}
         />
-        <DateField
-          label={t("lots.expiresOn")}
-          required
-          min={draft.received_on}
-          value={draft.expires_on}
-          error={check.errorFor("expires_on")}
-          onChange={(value) => {
-            set("expires_on", value);
-            check.touch("expires_on");
-          }}
-        />
-      </div>
-    </FormModal>
+      ) : null}
+    </>
   );
 }
 
@@ -186,6 +215,8 @@ export function LotsModal({ opened, ingredient, onClose }: LotsModalProps) {
   // shortcut: one page of 200 lots, page this list once an ingredient outgrows it.
   const query = useStockLots({ ingredient: ingredient.id, page_size: 200 });
   const form = useDialog<never>();
+  const wasting = useDialog<StockLot>();
+  const canWaste = can("inventory.register_waste");
   // The server refuses a lot for these, so do not offer one.
   const takesStock = ingredient.active !== false && ingredient.is_tracked !== false;
 
@@ -196,7 +227,7 @@ export function LotsModal({ opened, ingredient, onClose }: LotsModalProps) {
   return (
     <>
       <SmokeDialog
-        open={opened && !form.open}
+        open={opened && !form.open && !wasting.open}
         onClose={onClose}
         title={t("lots.title", { name: ingredient.name })}
         wide
@@ -245,6 +276,11 @@ export function LotsModal({ opened, ingredient, onClose }: LotsModalProps) {
                           ? t("lots.usedUp")
                           : t(expiryKey(lot.days_left), { days: Math.abs(lot.days_left) })}
                       </StatusBadge>
+                      {canWaste && !isUsedUp(lot) && lot.days_left < 0 ? (
+                        <button type="button" className="btn" onClick={() => wasting.show(lot)}>
+                          {t("inv.ws.record")}
+                        </button>
+                      ) : null}
                     </td>
                   </tr>
                 ))}
@@ -256,6 +292,21 @@ export function LotsModal({ opened, ingredient, onClose }: LotsModalProps) {
 
       {form.round > 0 ? (
         <LotForm key={form.round} opened={form.open} ingredient={ingredient} onClose={form.hide} />
+      ) : null}
+
+      {wasting.round > 0 && wasting.value ? (
+        <WasteForm
+          key={wasting.round}
+          opened={wasting.open}
+          start={{
+            ingredient: String(ingredient.id),
+            lot: String(wasting.value.id),
+            qty: shiftDecimal(wasting.value.remaining, 0),
+            unit: ingredient.base_unit,
+            reason: "expired",
+          }}
+          onClose={wasting.hide}
+        />
       ) : null}
     </>
   );

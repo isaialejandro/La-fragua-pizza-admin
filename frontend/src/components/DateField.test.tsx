@@ -7,11 +7,17 @@ import { renderWithProviders } from "@/test/renderWithProviders";
 
 import { DateField } from "./DateField";
 
-function Harness({ min }: { min?: string }) {
+function Harness({ min, max }: { min?: string; max?: string }) {
   const [value, setValue] = useState("2026-12-15");
   return (
     <>
-      <DateField label="Desde" value={value} onChange={setValue} {...(min ? { min } : {})} />
+      <DateField
+        label="Desde"
+        value={value}
+        onChange={setValue}
+        {...(min ? { min } : {})}
+        {...(max ? { max } : {})}
+      />
       <output>{value}</output>
     </>
   );
@@ -48,6 +54,15 @@ describe("DateField", () => {
     await userEvent.click(screen.getByRole("status"));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("2026-12-15");
+  });
+
+  it("refuses days after the maximum, and the keys stop there", async () => {
+    renderWithProviders(<Harness max="2026-12-16" />);
+    await userEvent.click(field());
+    expect(screen.getByRole("button", { name: "17 de diciembre de 2026" })).toBeDisabled();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowDown}{Enter}");
+
+    expect(screen.getByRole("status")).toHaveTextContent("2026-12-16");
   });
 
   it("refuses days before the minimum, changes month and clears", async () => {

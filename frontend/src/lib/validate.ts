@@ -24,6 +24,7 @@ export type ErrorCode =
   | "time"
   | "date"
   | "dateOrder"
+  | "dateFuture"
   | "percent"
   | "slug";
 
@@ -131,6 +132,11 @@ export function dateOrder(from: string, to: string): ErrorCode | null {
   return from.trim() <= to.trim() ? null : "dateOrder";
 }
 
+/** A day something happened: today or earlier. */
+export function notFuture(value: string, today: string): ErrorCode | null {
+  return dateOrder(value, today) === null ? null : "dateFuture";
+}
+
 /** Letters, numbers, hyphens and underscores: Django's SlugField. */
 export function slug(value: string): ErrorCode | null {
   if (isBlank(value)) return null;
@@ -152,6 +158,7 @@ export const MESSAGES: Record<ErrorCode, string> = {
   time: "Escribe una hora válida, por ejemplo 19:30.",
   date: "Escribe una fecha válida con el formato AAAA-MM-DD.",
   dateOrder: "La fecha de inicio no puede ser posterior a la de fin.",
+  dateFuture: "La fecha no puede ser futura.",
   percent: "Escribe un porcentaje entre 0 y 30.",
   slug: "Usa solo letras, números y guiones.",
 };

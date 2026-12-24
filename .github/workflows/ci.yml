@@ -107,6 +107,12 @@ jobs:
           DJANGO_DEBUG: "False"
         run: python manage.py lintmigrations --include-apps core accounts catalog inventory --ignore-name 0003_user_username 0004_unit_cost_precision 0005_ingredient_catalog_ingredient_unique_name_per_brand 0004_drop_lot_active
 
+      - name: Every server string is translated
+        run: |
+          sudo apt-get install -y --no-install-recommends gettext
+          sh scripts/check-messages.sh
+          python manage.py compilemessages -l es
+
       - name: Tests with coverage
         run: pytest --cov --cov-report=term-missing --cov-report=xml
 

@@ -33,3 +33,8 @@ export function today(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+
+/** The `occurred_at` to send for a day: today is "now" to the server, an earlier day its midday. */
+export function occurredAt(day: string): { occurred_at?: string } {
+  return day === today() ? {} : { occurred_at: new Date(`${day}T12:00:00`).toISOString() };
+}

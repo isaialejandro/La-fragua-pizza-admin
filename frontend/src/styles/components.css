@@ -585,6 +585,10 @@ h2 {
 .grid-form .wide {
   grid-column: 1/-1;
 }
+/* Beside its "+", a select on a bill line is too narrow for half a row. */
+.line-set .field:has(.with-action) {
+  grid-column: 1/-1;
+}
 .form-foot {
   display: flex;
   flex-wrap: wrap;
@@ -2343,7 +2347,8 @@ th[aria-sort="descending"] .th-sort {
   gap: var(--space-2);
   align-items: stretch;
 }
-.with-action > select {
+.with-action > select,
+.with-action > .combo {
   flex: 1;
   min-width: 0;
 }

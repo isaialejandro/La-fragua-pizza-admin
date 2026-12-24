@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { useCounts, useCreateCount, useStock } from "@/api/inventory";
+import { useCounts, useCreateCount } from "@/api/inventory";
 import { useAuth } from "@/auth/context";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState, ErrorState, TableSkeleton } from "@/components/StateMessage";
@@ -18,7 +18,6 @@ export function CountsPage() {
   const { locale } = useI18n();
   const { can } = useAuth();
   const query = useCounts();
-  const stock = useStock();
   const create = useCreateCount();
   const [openId, setOpenId] = useState<number>();
   const rows = query.data?.rows ?? [];
@@ -27,10 +26,7 @@ export function CountsPage() {
 
   function start() {
     create.mutate(
-      {
-        name: t("inv.ct.name", { date: formatDay(today(), locale) }),
-        lines: (stock.data?.rows ?? []).map((row) => ({ ingredient: row.id })),
-      },
+      { name: t("inv.ct.name", { date: formatDay(today(), locale) }) },
       { onSuccess: (count) => setOpenId(count.id) },
     );
   }
@@ -45,7 +41,7 @@ export function CountsPage() {
             <button
               type="button"
               className="btn primary"
-              disabled={!stock.isSuccess || create.isPending}
+              disabled={create.isPending}
               onClick={start}
             >
               {t("inv.ct.new")}

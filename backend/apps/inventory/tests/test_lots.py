@@ -92,13 +92,13 @@ def test_expiring_lists_the_coming_week_and_the_already_expired(
         ({"qty": "1", "unit": "kg"}, "unit"),
         ({"unit": "l"}, "qty"),
         ({"qty": "0", "unit": "l"}, "qty"),
-        ({"qty": "1", "unit": "l", "received_on": "2030-01-02"}, "expires_on"),
+        ({"qty": "1", "unit": "l", "expires_on": "2020-01-01"}, "expires_on"),
     ],
 )
 def test_a_lot_that_makes_no_sense_is_refused(
     fields: dict[str, str], field: str, buyer: APIClient, milk: Ingredient
 ) -> None:
-    status, body = add(buyer, milk, expires_on=day(5), **fields)
+    status, body = add(buyer, milk, **{"expires_on": day(5), **fields})
 
     assert status == 400
     assert field in body["error"]["details"]
@@ -176,3 +176,16 @@ class TestSameNameDifferentBrand:
         response = buyer.patch(f"{INGREDIENTS}{milk.pk}/", {"name": "Leche"}, format="json")
 
         assert response.status_code == 200
+
+
+def test_a_lot_cannot_be_received_on_a_day_that_has_not_come(
+    buyer: APIClient, milk: Ingredient
+) -> None:
+    tomorrow = timezone.localdate() + dt.timedelta(days=1)
+
+    status, body = add(
+        buyer, milk, qty="1", unit="l", received_on=tomorrow.isoformat(), expires_on=day(30)
+    )
+
+    assert status == 400
+    assert "received_on" in body["error"]["details"]

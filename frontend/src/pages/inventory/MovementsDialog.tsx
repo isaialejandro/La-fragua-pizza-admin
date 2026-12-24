@@ -31,7 +31,10 @@ export function MovementsDialog({
 
   const rows = query.data?.rows ?? [];
   const reversible = (movement: Movement) =>
-    can("inventory.adjust_stock") && !movement.reverses && !movement.reversed_by;
+    can("inventory.adjust_stock") &&
+    !movement.source &&
+    !movement.reverses &&
+    !movement.reversed_by;
 
   function stop() {
     setAsking(undefined);

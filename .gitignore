@@ -46,3 +46,6 @@ npm-debug.log*
 .idea/
 .vscode/
 *.swp
+
+# Built from the committed .po files
+*.mo

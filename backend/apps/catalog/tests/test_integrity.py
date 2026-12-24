@@ -73,7 +73,7 @@ def test_deleting_a_record_in_use_is_refused_and_says_why(
         "brand": f"{BRANDS}{brand.pk}/",
     }[kind]
 
-    response = manager.delete(url)
+    response = manager.delete(url, headers={"Accept-Language": "en"})
 
     assert response.status_code == 409
     message = response.json()["error"]["message"]

@@ -45,6 +45,13 @@ class TestSearch:
 
         assert names(response) == ["Harina 000"]
 
+    def test_search_ignores_accents(self, api: APIClient, reader: User, flour: Ingredient) -> None:
+        api.force_authenticate(reader)
+
+        response = api.get(INGREDIENTS, {"search": "harína"})
+
+        assert names(response) == ["Harina 000"]
+
     def test_the_retired_english_column_is_not_searched(
         self, api: APIClient, reader: User, flour: Ingredient
     ) -> None:

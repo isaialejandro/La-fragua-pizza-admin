@@ -64,15 +64,17 @@ function emptyDraft(baseUnit: string): Draft {
   };
 }
 
-function PackageForm({
+export function PackageForm({
   opened,
   ingredient,
   pkg,
+  onCreated,
   onClose,
 }: {
   opened: boolean;
   ingredient: Ingredient;
   pkg?: PurchasePackage | undefined;
+  onCreated?: (row: PurchasePackage) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -133,7 +135,12 @@ function PackageForm({
     if (pkg) {
       update.mutate({ id: pkg.id, patch: body }, done);
     } else {
-      create.mutate(body, done);
+      create.mutate(body, {
+        onSuccess: (row) => {
+          onCreated?.(row);
+          onClose();
+        },
+      });
     }
   }
 

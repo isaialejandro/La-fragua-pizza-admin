@@ -23,10 +23,9 @@ import {
   type Category,
   type Ingredient,
 } from "@/api/queries";
-import { useAuth } from "@/auth/context";
+import { CreateButton } from "@/components/CreateButton";
 import { CheckField, SelectField, TextField } from "@/components/Field";
 import { FormModal } from "@/components/FormModal";
-import { Icon } from "@/components/icons/Icon";
 import { useFieldCheck } from "@/components/useFieldCheck";
 import { useT } from "@/i18n/context";
 import type { MessageKey } from "@/i18n/messages";
@@ -161,12 +160,13 @@ export interface IngredientFormProps {
   opened: boolean;
   /** The row being edited, or undefined to create a new one. */
   ingredient?: Ingredient | undefined;
+  /** Told about a new row, so the form that asked for it can select it. */
+  onCreated?: (row: Ingredient) => void;
   onClose: () => void;
 }
 
-export function IngredientForm({ opened, ingredient, onClose }: IngredientFormProps) {
+export function IngredientForm({ opened, ingredient, onCreated, onClose }: IngredientFormProps) {
   const t = useT();
-  const { can } = useAuth();
   const categories = useCategories({ active: true });
   const brands = useBrands({ active: true });
   // Which related record is being created on top of this form. `round` remounts
@@ -201,7 +201,12 @@ export function IngredientForm({ opened, ingredient, onClose }: IngredientFormPr
     if (ingredient) {
       update.mutate({ id: ingredient.id, patch: payload }, done);
     } else {
-      create.mutate(payload, done);
+      create.mutate(payload, {
+        onSuccess: (row) => {
+          onCreated?.(row);
+          onClose();
+        },
+      });
     }
   }
 
@@ -267,17 +272,11 @@ export function IngredientForm({ opened, ingredient, onClose }: IngredientFormPr
         error={check.errorFor(field)}
         onChange={(event) => set(field, event.currentTarget.value || null)}
         action={
-          can(kind.permission) ? (
-            <button
-              type="button"
-              className="iconbtn"
-              aria-label={t(kind.keys.create)}
-              title={t(kind.keys.create)}
-              onClick={() => startAdding(field)}
-            >
-              <Icon name="plus" />
-            </button>
-          ) : null
+          <CreateButton
+            permission={kind.permission}
+            label={t(kind.keys.create)}
+            onClick={() => startAdding(field)}
+          />
         }
       >
         <option value="">

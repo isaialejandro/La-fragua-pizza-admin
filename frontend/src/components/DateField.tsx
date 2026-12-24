@@ -41,11 +41,14 @@ export interface DateFieldProps {
   onChange: (value: string) => void;
   /** Days before this one cannot be picked. */
   min?: string;
+  /** Days after this one cannot be picked. */
+  max?: string;
   required?: boolean;
   error?: string | undefined;
 }
 
-export function DateField({ label, value, onChange, min, required, error }: DateFieldProps) {
+export function DateField(props: DateFieldProps) {
+  const { label, value, onChange, min, max, required, error } = props;
   const { t, locale } = useI18n();
   // The day the calendar is on; null while it is closed.
   const [cursor, setCursor] = useState<string | null>(null);
@@ -54,6 +57,9 @@ export function DateField({ label, value, onChange, min, required, error }: Date
   const input = useRef<HTMLInputElement>(null);
 
   const show = () => setCursor(value || today());
+
+  const blocked = (iso: string) =>
+    (min !== undefined && iso < min) || (max !== undefined && iso > max);
 
   function close() {
     setCursor(null);
@@ -102,7 +108,9 @@ export function DateField({ label, value, onChange, min, required, error }: Date
     const move = MOVES[event.key];
     if (move && (event.target as HTMLElement).dataset.iso) {
       event.preventDefault();
-      setCursor(move(cursor));
+      // A blocked day cannot take focus, so the keys stop at the edge.
+      const next = move(cursor);
+      if (!blocked(next)) setCursor(next);
     }
   }
 
@@ -192,7 +200,7 @@ export function DateField({ label, value, onChange, min, required, error }: Date
                     aria-label={fullDay(iso)}
                     aria-pressed={iso === value}
                     tabIndex={iso === cursor ? 0 : -1}
-                    disabled={min !== undefined && iso < min}
+                    disabled={blocked(iso)}
                     onClick={() => pick(iso)}
                   >
                     {Number(iso.slice(8))}
@@ -201,11 +209,7 @@ export function DateField({ label, value, onChange, min, required, error }: Date
               </div>
 
               <div className="datepick-foot">
-                <button
-                  type="button"
-                  disabled={min !== undefined && today() < min}
-                  onClick={() => pick(today())}
-                >
+                <button type="button" disabled={blocked(today())} onClick={() => pick(today())}>
                   {t("date.today")}
                 </button>
                 <button type="button" onClick={() => pick("")}>

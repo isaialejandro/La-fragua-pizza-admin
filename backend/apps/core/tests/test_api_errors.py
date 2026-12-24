@@ -208,6 +208,7 @@ class TestDetailSplitting:
         assert response.data["error"]["message"] == "Sin permiso."
         assert response.data["error"]["details"] == {}
 
+    @pytest.mark.usefixtures("in_english")
     def test_a_list_detail_is_kept_under_errors(self) -> None:
         response = _handle(drf_exceptions.ValidationError(["Primero.", "Segundo."]))
 

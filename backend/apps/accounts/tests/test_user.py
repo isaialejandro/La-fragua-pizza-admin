@@ -46,6 +46,7 @@ class TestCreateUser:
         # Django lowercases the domain; the local part is left alone by design.
         assert user.email == "Staff@example.com"
 
+    @pytest.mark.usefixtures("in_english")
     def test_an_empty_email_is_refused(self) -> None:
         with pytest.raises(ValueError, match="email address is required"):
             User.objects.create_user(username="sinmail", email="", password="test-pass-1234")
@@ -78,6 +79,7 @@ class TestCreateUser:
 class TestUsername:
     """The login identifier: required, unique whatever the casing, no @."""
 
+    @pytest.mark.usefixtures("in_english")
     def test_an_empty_username_is_refused(self) -> None:
         with pytest.raises(ValueError, match="username is required"):
             User.objects.create_user(username="", email="a@example.com", password="test-pass-1234")

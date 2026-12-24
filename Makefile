@@ -29,6 +29,7 @@ setup: ## First run: create .env, build, migrate, seed roles, start everything
 
 up: ## Start the whole stack in the background (app on :5173)
 	$(RUN) python manage.py migrate
+	$(RUN_NODB) python manage.py compilemessages -v 0
 	$(DC) up -d
 	@$(MAKE) --no-print-directory urls
 
@@ -94,7 +95,7 @@ test: ## Full suite with coverage (fails under 98%)
 test-fast: ## Unit tests only, no database
 	$(RUN_NODB) pytest -m unit -q
 
-check: lint types security test ## Everything CI runs
+check: lint types security messages-check test ## Everything CI runs
 	$(RUN) python manage.py makemigrations --check --dry-run
 # 0003_user_username is ignored by name, not by disabling its checks: it adds
 # a NOT NULL unique column, which the linter rightly refuses for an online
@@ -167,6 +168,13 @@ fe-check: ## Everything CI runs for the frontend
 
 fe-build: ## Production frontend build
 	$(FE) npm run build
+
+messages: ## Extract new server strings into the Spanish catalogue and build it
+	$(RUN_NODB) python manage.py makemessages -l es --no-obsolete
+	$(RUN_NODB) python manage.py compilemessages -l es
+
+messages-check: ## Fail on a missing, untranslated or fuzzy Spanish string
+	$(RUN_NODB) sh scripts/check-messages.sh
 
 api-client: schema ## Regenerate the OpenAPI contract AND the typed TS client
 	$(FE) npm run api:generate

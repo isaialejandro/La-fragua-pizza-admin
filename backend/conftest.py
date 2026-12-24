@@ -2,16 +2,24 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from decimal import Decimal
 from typing import Any
 
 import pytest
 from django.contrib.auth.models import Group, Permission
+from django.utils import translation
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User
 from apps.catalog.models import Category, Ingredient, PurchasePackage
+
+
+@pytest.fixture
+def in_english() -> Iterator[None]:
+    """For asserting on source strings. Not global: modeltranslation writes `name` by language."""
+    with translation.override("en"):
+        yield
 
 
 @pytest.fixture
