@@ -18,13 +18,16 @@ changes stock without recording who did it or why.
 - Every posting goes through `inventory/services.py`, which locks the
   ingredient row first.
 - A reversal may not take stock below zero.
+- Waste with no lot chosen takes unexpired stock first, expiry order within it
+  (added 2026-12-24). Only the reason `expired` takes expired lots first.
+- A movement that belongs to a document (bill, waste entry, count) is not
+  reversed on its own (added 2026-12-24): the document is voided whole, so it
+  never disagrees with the ledger. Counts are corrected by a new count.
 
 ## Consequences
 
 - The history always explains the balance.
 - A mistyped lot is reversed, not removed, so it stays listed as used up.
-- Until the inventory screens arrive (1C), reversing is available in the API
-  only.
 
 ## Alternatives rejected
 

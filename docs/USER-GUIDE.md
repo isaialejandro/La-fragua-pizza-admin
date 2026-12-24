@@ -100,7 +100,7 @@ to work on the phone in a manager's pocket.
 | **Breadcrumbs** | Where you are, with every level above you as a link. | — |
 | **Search** | Jumps to the ingredient list filtered by what you typed. Not drawn at all without catalogue permission. | — |
 | **Avisos** (bell) | Example alerts. Labelled a preview, because there is no alert system behind it. | — |
-| **Language** (Español / English) | Switches the interface at once, no reload. | On your **user record**, so it follows you to another device |
+| **Language** (Español / English) | Switches the interface at once, no reload. Messages from the server follow it too. | On your **user record**, so it follows you to another device |
 | **Theme** (☀ / ☾) | Light or dark. | In **this browser**, because it belongs to the screen you are looking at |
 | **Your name** | Your roles underneath, the **Django admin** link if your account may open it, and **Sign out**. | — |
 
@@ -153,7 +153,7 @@ data.
 | `/login` | Sign in. Public |
 | `/forgot-password` | Ask for a reset link. Public |
 | `/reset-password/<key>` | Set a new password, from the emailed link. Public, and good for 15 minutes |
-| `/` | **Resumen** — the day at a glance: takings, ticket count, average ticket, open tickets, sales by hour, how people paid. *Preview* |
+| `/` | **Resumen** — the day at a glance: takings, ticket count, average ticket, open tickets, sales by hour, how people paid. *Preview*, except **Costo de mermas** (last 30 days, by reason), which is real and shown to whoever may see costs |
 | `/pos` | **Punto de venta** — the register: a product grid by category, a running ticket, and a payment dialog that works out the change. *Preview* |
 | `/orders` | **Comandas** — every ticket of the day, filtered by status, each one openable. *Preview* |
 | `/kitchen` | **Cocina** — the rail: waiting, in the oven, ready, with anything past 15 minutes marked late. *Preview* |
@@ -265,18 +265,33 @@ has, while something is left of it.
 
 - **Existencias** marks each ingredient out of stock, below minimum, below par
   or enough. **Historial** lists every movement; **Revertir** adds the opposite
-  movement and asks why. Nothing is erased.
+  movement and asks why. Nothing is erased. A movement that came from a bill,
+  a waste entry or a count has no **Revertir**: void the bill or the waste
+  entry, or count again.
 - **Compras y facturas**: type the bill as printed. The lines plus tax must add
   up to the total. Each line of a tracked ingredient needs its expiry date and
   becomes a lot; what you pay becomes the ingredient's current cost. **Anular**
   takes the whole bill back, only while none of it has been used.
-- **Mermas** takes from the lot that expires first unless you choose one, and
-  refuses more than is in stock. If the shelf disagrees, count it.
+  If part of a line arrived unusable, tick **Llegó dañado** and give how much and
+  why: it is recorded as bought, paid and wasted in the same save. It needs the
+  permission to register waste. To void such a bill, void that waste entry first.
+- **Mermas**: type at least 3 letters to find an ingredient (any part of the
+  name, accents optional). Then choose the lot the item came from, even a new one (dropped, poor
+  condition). Left on automatic, only the reason **Caducado** takes expired stock
+  first; every other reason takes unexpired stock first. In **Lotes**, an expired
+  lot has **Registrar como merma**, which fills the form for you to confirm. Waste
+  refuses more than is in stock. If the shelf disagrees, count it. The date
+  may be in the past, never in the future, and never before the lot arrived.
+  **Costo** shows what the thrown-away stock was bought for. **Anular** takes back a whole entry
+  and asks why; it stays listed as void unless you tick **Ocultar anuladas**.
 - **Conteo físico**: one draft at a time. Leave blank what you did not count;
   zero means there is none. You are compared with the stock at the moment you
   type each figure. **Enviar** closes the count, and only **Aprobar** moves
   stock. If an item was corrected after you counted it, count it again. To
   record a new count that gives the same number, clear the field and save first.
+  **Agregar faltantes** adds ingredients created after the count was opened.
+- The **+** beside an ingredient or presentation field creates it without
+  leaving the form. It appears only if you may manage the catalogue.
 
 ### One name per brand
 

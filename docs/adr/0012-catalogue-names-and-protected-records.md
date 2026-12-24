@@ -23,6 +23,10 @@ unit from being changed after packages had been counted in it.
    it stay editable.
 5. **Amounts are non-negative in the database**, not only in serializers.
 
+6. **Related records can be created from the form** (added 2026-12-24). Every
+   select that points at master data has a "+" button, drawn only with that
+   resource's manage permission, which the server enforces.
+
 ## Consequences
 
 - A new module that points at an ingredient (recipes, batches, menu products,
