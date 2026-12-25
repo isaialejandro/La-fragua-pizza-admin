@@ -104,7 +104,7 @@ svg.i {
   overflow: auto;
 }
 .mark {
-  font: 600 20px/1.1 var(--font-display);
+  font: 600 var(--text-lead) / 1.2 var(--font-display);
   letter-spacing: -0.02em;
   padding: 0 8px;
   display: flex;
@@ -129,9 +129,16 @@ svg.i {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  /* The panel is the window's height: the menu takes what the brand leaves and
+     scrolls inside it, however many screens a role may open. */
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--space-4);
 }
 .nav h2 {
-  font: 600 10px var(--font-sans);
+  font: 600 var(--text-micro) var(--font-sans);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
