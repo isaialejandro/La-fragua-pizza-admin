@@ -27,6 +27,7 @@ import { LoginPage } from "@/auth/LoginPage";
 import { RequireSession } from "@/auth/RequireSession";
 import { ResetPasswordPage } from "@/auth/ResetPasswordPage";
 import { BrandsPage } from "@/pages/catalog/BrandsPage";
+import { CostingPage } from "@/pages/costing/CostingPage";
 import { CategoriesPage } from "@/pages/catalog/CategoriesPage";
 import { CustomersPage } from "@/pages/customers/CustomersPage";
 import { DashboardPage } from "@/pages/dashboard/DashboardPage";
@@ -109,14 +110,13 @@ const indexRoute = createRoute({
 /**
  * The service screens.
  *
- * Each runs on placeholder data until its backend exists, and each says so on
- * screen (see `routeMeta.ts`). They are routed rather than hidden because the
- * shape of the application -- what exists, where it sits, how you get to it --
- * is the thing being built here.
+ * The register and orders are real. Kitchen, tables and the rest run on
+ * placeholder data until their backend exists, and each says so on screen (see
+ * `routeMeta.ts`).
  *
- * None of them is permission-gated, deliberately: the server enforces nothing
- * for them yet, and a client-side gate on a codename the API does not check
- * would be a security story that is not true.
+ * Those previews are not permission-gated, deliberately: the server enforces
+ * nothing for them yet, and a client-side gate on a codename the API does not
+ * check would be a security story that is not true.
  */
 const registerRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -140,6 +140,12 @@ const tablesRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/tables",
   component: TablesPage,
+});
+
+const costingRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/costing",
+  component: CostingPage,
 });
 
 const customersRoute = createRoute({
@@ -321,6 +327,7 @@ export const routeTree = rootRoute.addChildren([
     kitchenRoute,
     tablesRoute,
     customersRoute,
+    costingRoute,
     reportsRoute,
     ingredientsRoute,
     categoriesRoute,

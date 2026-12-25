@@ -43,8 +43,20 @@ export interface RouteMeta {
 
 export const ROUTES: readonly RouteMeta[] = [
   { path: "/", titleKey: "nav.dashboard", icon: "dashboard", section: "operate", preview: true },
-  { path: "/pos", titleKey: "nav.register", icon: "register", section: "operate", preview: true },
-  { path: "/orders", titleKey: "nav.orders", icon: "orders", section: "operate", preview: true },
+  {
+    path: "/pos",
+    titleKey: "nav.register",
+    icon: "register",
+    section: "operate",
+    permission: "sales.create_order",
+  },
+  {
+    path: "/orders",
+    titleKey: "nav.orders",
+    icon: "orders",
+    section: "operate",
+    permission: "sales.create_order",
+  },
   { path: "/kitchen", titleKey: "nav.kitchen", icon: "kitchen", section: "operate", preview: true },
   { path: "/tables", titleKey: "nav.tables", icon: "tables", section: "operate", preview: true },
   {
@@ -95,6 +107,13 @@ export const ROUTES: readonly RouteMeta[] = [
     icon: "star",
     section: "catalog",
     permission: "catalog.view_catalog",
+  },
+  {
+    path: "/costing",
+    titleKey: "nav.costing",
+    icon: "reports",
+    section: "catalog",
+    permission: "sales.view_costing",
   },
   {
     path: "/customers",

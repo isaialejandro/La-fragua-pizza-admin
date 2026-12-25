@@ -7,34 +7,45 @@
  *
  * The arithmetic is not done here. `cart.ts` owns it, in integer cents, and this
  * component renders what it returns (see `lib/money.ts` for why). Validation
- * for the fields is the template's rules (`lib/validate.ts`); the server is the
- * authority once orders exist.
+ * for the fields is the template's rules (`lib/validate.ts`); the server prices
+ * the order itself and refuses a total that does not match its own.
  *
- * **Preview.** There is no orders backend yet, so charging a ticket clears it
- * and says plainly that nothing was saved. It never pretends to have taken a
- * payment.
+ * Only prices and IVA reach this screen: the menu endpoint carries no cost.
  */
 
 import { useMemo, useState, type FormEvent } from "react";
 
+import { ErrorCode } from "@/api/errors";
+import { newIdempotencyKey } from "@/api/mutations";
+import {
+  CATEGORIES,
+  useCreateOrder,
+  useMenu,
+  type MenuCategory,
+  type MenuProduct,
+} from "@/api/sales";
+import { useAuth } from "@/auth/context";
 import { PageHeader } from "@/components/PageHeader";
+import { EmptyState, ErrorState, TableSkeleton } from "@/components/StateMessage";
 import { useLast } from "@/components/useLast";
 import { SmokeDialog } from "@/components/SmokeDialog";
 import { useI18n } from "@/i18n/context";
 import type { MessageKey } from "@/i18n/messages";
 import { capitalizeWords } from "@/lib/text";
 import { formatMoney } from "@/lib/format";
-import { changeDue, fromCents, toCents } from "@/lib/money";
+import { changeDue, fromCents, sumCents, toCents } from "@/lib/money";
 import { required, money } from "@/lib/validate";
-import { MENU, TAX_PERCENT, type MenuCategory, type MenuItem } from "@/mock/shop";
 
 import {
   addItem,
   lineSubtotal,
   MAX_DISCOUNT_PERCENT,
   removeItem,
+  repriced,
   setQuantity,
   totals,
+  unavailable,
+  MAX_QUANTITY,
   type CartLine,
   type LineOption,
 } from "./cart";
@@ -47,31 +58,19 @@ const PAY_LABEL: Record<PayMethod, MessageKey> = {
   transfer: "pos.transfer",
 };
 
-const CATEGORIES: readonly MenuCategory[] = ["pizza", "starter", "pasta", "drink", "dessert"];
 const TABLES = ["3", "7", "9", "12"] as const;
 const TIPS = [0, 10, 15] as const;
 
-/** Sizes and extras for a pizza, with what each adds to the base price. */
-const SIZES: readonly { key: MessageKey; delta: string }[] = [
-  { key: "pos.size.small", delta: "0.00" },
-  { key: "pos.size.medium", delta: "30.00" },
-  { key: "pos.size.large", delta: "60.00" },
-];
-const EXTRAS: readonly { key: MessageKey; delta: string }[] = [
-  { key: "pos.extra.cheese", delta: "25.00" },
-  { key: "pos.extra.crust", delta: "35.00" },
-  { key: "pos.extra.bacon", delta: "30.00" },
-];
-
 interface Draft {
-  item: MenuItem;
-  size: MessageKey;
-  extras: MessageKey[];
+  item: MenuProduct;
+  /** Null when the product comes in one size. */
+  size: number | null;
+  extras: readonly number[];
   quantity: number;
   note: string;
 }
 
-function ProductTile({ item, onPick }: { item: MenuItem; onPick: (item: MenuItem) => void }) {
+function ProductTile({ item, onPick }: { item: MenuProduct; onPick: (item: MenuProduct) => void }) {
   const { t } = useI18n();
   return (
     <button
@@ -82,7 +81,7 @@ function ProductTile({ item, onPick }: { item: MenuItem; onPick: (item: MenuItem
       aria-label={`${item.name}, ${formatMoney(item.price)}`}
     >
       {item.available ? null : <span className="tag neutral sold">{t("pos.soldOut")}</span>}
-      <span className="code">{item.tag}</span>
+      <span className="code">{item.name.slice(0, 2).toUpperCase()}</span>
       <span className="name">{item.name}</span>
       <span className="price">{formatMoney(item.price)}</span>
     </button>
@@ -92,7 +91,7 @@ function ProductTile({ item, onPick }: { item: MenuItem; onPick: (item: MenuItem
 export function RegisterPage() {
   const { t } = useI18n();
   const [category, setCategory] = useState<MenuCategory>("pizza");
-  const [lines, setLines] = useState<readonly CartLine[]>([]);
+  const [taken, setLines] = useState<readonly CartLine[]>([]);
   const [orderType, setOrderType] = useState<OrderType>("table");
   const [table, setTable] = useState("");
   const [customer, setCustomer] = useState("");
@@ -102,14 +101,23 @@ export function RegisterPage() {
   const [tipPercent, setTipPercent] = useState<number>(0);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [paying, setPaying] = useState(false);
+  // One per ticket, so charging again after a lost answer cannot sell it twice.
+  const [payKey, setPayKey] = useState(newIdempotencyKey);
   const [method, setMethod] = useState<PayMethod>("cash");
   const [tendered, setTendered] = useState("");
-  const [charged, setCharged] = useState<PayMethod | null>(null);
+  const [charged, setCharged] = useState<string | null>(null);
+  const { can } = useAuth();
+  const menuQuery = useMenu();
+  const menu = menuQuery.data;
+  const create = useCreateOrder();
+  const lines = useMemo(() => repriced(taken, menu), [taken, menu]);
 
   const discountPercent =
     discountText.trim() === "" ? 0 : Math.min(Number(discountText), MAX_DISCOUNT_PERCENT);
-  const foot = totals(lines, TAX_PERCENT, { discountPercent, tipPercent });
-  const visible = MENU.filter((item) => item.category === category);
+  const taxPercent = Number(menu?.iva_percent ?? 0);
+  const foot = totals(lines, taxPercent, { discountPercent, tipPercent });
+  const visible = (menu?.products ?? []).filter((item) => item.category === category);
+  const gone = unavailable(lines, menu);
 
   // Validation for the ticket's own fields, with the template's rules.
   const tableError = orderType === "table" && table === "" ? t("pos.needTable") : null;
@@ -119,7 +127,7 @@ export function RegisterPage() {
     discountText.trim() !== "" && Number(discountText) > MAX_DISCOUNT_PERCENT
       ? t("pos.discountCap", { max: MAX_DISCOUNT_PERCENT })
       : null;
-  const canCharge = foot.itemCount > 0 && !tableError && !addressError;
+  const canCharge = foot.itemCount > 0 && !tableError && !addressError && !gone;
   // The summary names what is missing; the field itself carries its own message.
   const ticketWhy =
     foot.itemCount === 0
@@ -128,7 +136,9 @@ export function RegisterPage() {
         ? t("pos.needTable")
         : addressError
           ? t("pos.needAddress")
-          : "";
+          : gone
+            ? t("pos.gone", { name: gone.name })
+            : "";
 
   // Cash: blank means the exact amount, not a shortfall.
   const tenderedCode = method === "cash" && tendered.trim() !== "" ? money(tendered) : null;
@@ -143,48 +153,86 @@ export function RegisterPage() {
 
   // Kept while the dialog leaves, so it does not empty as it fades.
   const view = useLast(draft);
-  const draftUnit = useMemo(() => {
-    if (!view) return "0.00";
-    const size = SIZES.find((s) => s.key === view.size)?.delta ?? "0.00";
-    const extras = view.extras.map((k) => EXTRAS.find((e) => e.key === k)?.delta ?? "0.00");
-    const cents = [
-      toCents(view.item.price),
-      toCents(size),
-      ...extras.map((e) => toCents(e)),
-    ].reduce((a, b) => a + b, 0);
-    return fromCents(cents * view.quantity);
-  }, [view]);
+  const choices = (menu?.options ?? []).filter((o) => o.category === view?.item.category);
+  const sizes = choices.filter((o) => o.kind === "size");
+  const extras = choices.filter((o) => o.kind === "extra");
+  const chosen = choices.filter((o) => o.id === view?.size || view?.extras.includes(o.id));
+  const draftUnit = view
+    ? fromCents(
+        view.quantity *
+          sumCents([toCents(view.item.price), ...chosen.map((o) => toCents(o.price))]),
+      )
+    : "0.00";
 
-  function openDraft(item: MenuItem) {
-    setDraft({ item, size: "pos.size.small", extras: [], quantity: 1, note: "" });
+  function openDraft(item: MenuProduct) {
+    const first = menu?.options.find((o) => o.category === item.category && o.kind === "size");
+    setDraft({ item, size: first?.id ?? null, extras: [], quantity: 1, note: "" });
   }
 
   function confirmDraft(event: FormEvent) {
     event.preventDefault();
     if (!draft) return;
-    const options: LineOption[] = [
-      {
-        label: t(draft.size),
-        priceDelta: SIZES.find((s) => s.key === draft.size)?.delta ?? "0.00",
-      },
-      ...draft.extras.map((k) => ({
-        label: t(k),
-        priceDelta: EXTRAS.find((e) => e.key === k)?.delta ?? "0.00",
-      })),
-    ];
+    const options: LineOption[] = chosen.map((o) => ({
+      id: o.id,
+      label: o.name,
+      priceDelta: o.price,
+    }));
     setLines((current) =>
       addItem(current, draft.item, { options, note: draft.note, quantity: draft.quantity }),
     );
+    setCharged(null);
     setDraft(null);
   }
 
+  function openPayment() {
+    create.reset();
+    setPaying(true);
+  }
+
+  // It stays open until the answer arrives: the ticket must not change meanwhile.
+  const closePayment = () => {
+    if (!create.isPending) setPaying(false);
+  };
+
   function finish() {
-    setCharged(method);
-    setLines([]);
-    setTendered("");
-    setPaying(false);
-    setTipPercent(0);
-    setDiscountText("");
+    create.mutate(
+      {
+        key: payKey,
+        body: {
+          order_type: orderType,
+          table: orderType === "table" ? table : "",
+          customer_name: customer.trim(),
+          address: orderType === "delivery" ? address.trim() : "",
+          kitchen_note: kitchenNote.trim(),
+          payment_method: method,
+          discount_percent: discountPercent,
+          tip_percent: tipPercent,
+          expected_total: foot.total,
+          lines: lines.map((line) => ({
+            product: line.itemId,
+            options: line.options.map((option) => option.id),
+            quantity: line.quantity,
+            note: line.note.trim(),
+          })),
+        },
+      },
+      {
+        onSuccess: (order) => {
+          setCharged(order.folio);
+          setLines([]);
+          setTendered("");
+          setPaying(false);
+          setPayKey(newIdempotencyKey());
+          setTipPercent(0);
+          setDiscountText("");
+          // The next customer must not inherit this one's name, table or address.
+          setTable("");
+          setCustomer("");
+          setAddress("");
+          setKitchenNote("");
+        },
+      },
+    );
   }
 
   const orderTypeLabel =
@@ -195,7 +243,7 @@ export function RegisterPage() {
   return (
     <div className="reg">
       <section className="browse" aria-labelledby="register-title">
-        <PageHeader title={t("nav.register")} eyebrow={t("pos.caption")} preview />
+        <PageHeader title={t("nav.register")} eyebrow={t("pos.caption")} />
 
         <div className="seg" role="group" aria-label={t("pos.orderType")}>
           {(["table", "togo", "delivery"] as const).map((type) => (
@@ -230,6 +278,13 @@ export function RegisterPage() {
           ))}
         </div>
 
+        {menuQuery.isLoading ? <TableSkeleton /> : null}
+        {menuQuery.isError ? (
+          <ErrorState error={menuQuery.error} onRetry={() => void menuQuery.refetch()} />
+        ) : null}
+        {menu && menu.products.length === 0 ? (
+          <EmptyState title={t("pos.noMenu")} hint={t("pos.noMenuHint")} />
+        ) : null}
         <div className="product-grid">
           {visible.map((item) => (
             <ProductTile key={item.id} item={item} onPick={openDraft} />
@@ -342,28 +397,32 @@ export function RegisterPage() {
             <span>{t("pos.subtotal")}</span>
             <span className="num">{formatMoney(foot.subtotal)}</span>
           </div>
-          <div className="trow">
-            <label htmlFor="discount">{t("pos.discount")}</label>
-            <span className="disc">
-              <input
-                id="discount"
-                inputMode="numeric"
-                placeholder="0"
-                value={discountText}
-                onChange={(e) => setDiscountText(e.currentTarget.value.replace(/[^0-9]/g, ""))}
-                aria-describedby="discount-msg"
-              />
-              <span>%</span>
-              <span className="num">{formatMoney(foot.discount)}</span>
-            </span>
-          </div>
-          {discountError ? (
-            <div className="why" id="discount-msg">
-              {discountError}
-            </div>
+          {can("sales.apply_discount") ? (
+            <>
+              <div className="trow">
+                <label htmlFor="discount">{t("pos.discount")}</label>
+                <span className="disc">
+                  <input
+                    id="discount"
+                    inputMode="numeric"
+                    placeholder="0"
+                    value={discountText}
+                    onChange={(e) => setDiscountText(e.currentTarget.value.replace(/[^0-9]/g, ""))}
+                    aria-describedby="discount-msg"
+                  />
+                  <span>%</span>
+                  <span className="num">{formatMoney(foot.discount)}</span>
+                </span>
+              </div>
+              {discountError ? (
+                <div className="why" id="discount-msg">
+                  {discountError}
+                </div>
+              ) : null}
+            </>
           ) : null}
           <div className="trow">
-            <span>{t("pos.tax", { rate: String(TAX_PERCENT) })}</span>
+            <span>{t("pos.tax", { rate: String(taxPercent) })}</span>
             <span className="num">{formatMoney(foot.tax)}</span>
           </div>
           <div className="trow">
@@ -389,24 +448,22 @@ export function RegisterPage() {
           <div className="why" aria-live="polite">
             {canCharge ? "" : ticketWhy}
           </div>
-          <button
-            type="button"
-            className="pay"
-            disabled={!canCharge}
-            onClick={() => setPaying(true)}
-          >
+          <button type="button" className="pay" disabled={!canCharge} onClick={openPayment}>
             {t("pos.charge", { count: foot.itemCount })}
           </button>
           {charged ? (
             <div className="alert ok" role="status">
-              {t("pos.notSavedTitle")}: {t("pos.notSavedBody", { method: t(PAY_LABEL[charged]) })}
+              {t("pos.saved", { id: charged })}
             </div>
           ) : null}
           <button
             type="button"
             className="btn ghost"
             style={{ width: "100%" }}
-            onClick={() => setLines([])}
+            onClick={() => {
+              setLines([]);
+              setPayKey(newIdempotencyKey());
+            }}
             disabled={lines.length === 0}
           >
             {t("pos.clear")}
@@ -437,52 +494,56 @@ export function RegisterPage() {
             className="grid-form"
             style={{ gridTemplateColumns: "1fr" }}
           >
-            <fieldset className="field" style={{ border: 0, padding: 0 }}>
-              <legend className="lbl">{t("pos.size")}</legend>
-              <div className="opts">
-                {SIZES.map((s) => (
-                  <button
-                    key={s.key}
-                    type="button"
-                    className="opt-btn"
-                    aria-pressed={view.size === s.key}
-                    onClick={() => setDraft({ ...view, size: s.key })}
-                  >
-                    <span>{t(s.key)}</span>
-                    <span className="p">
-                      {s.delta === "0.00" ? t("pos.included") : `+${formatMoney(s.delta)}`}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset className="field" style={{ border: 0, padding: 0 }}>
-              <legend className="lbl">{t("pos.extras")}</legend>
-              <div className="opts">
-                {EXTRAS.map((e) => {
-                  const on = view.extras.includes(e.key);
-                  return (
+            {sizes.length > 0 ? (
+              <fieldset className="field" style={{ border: 0, padding: 0 }}>
+                <legend className="lbl">{t("pos.size")}</legend>
+                <div className="opts">
+                  {sizes.map((s) => (
                     <button
-                      key={e.key}
+                      key={s.id}
                       type="button"
                       className="opt-btn"
-                      aria-pressed={on}
-                      onClick={() =>
-                        setDraft({
-                          ...view,
-                          extras: on
-                            ? view.extras.filter((k) => k !== e.key)
-                            : [...view.extras, e.key],
-                        })
-                      }
+                      aria-pressed={view.size === s.id}
+                      onClick={() => setDraft({ ...view, size: s.id })}
                     >
-                      <span>{t(e.key)}</span>
-                      <span className="p">+{formatMoney(e.delta)}</span>
+                      <span>{s.name}</span>
+                      <span className="p">
+                        {toCents(s.price) === 0 ? t("pos.included") : `+${formatMoney(s.price)}`}
+                      </span>
                     </button>
-                  );
-                })}
-              </div>
-            </fieldset>
+                  ))}
+                </div>
+              </fieldset>
+            ) : null}
+            {extras.length > 0 ? (
+              <fieldset className="field" style={{ border: 0, padding: 0 }}>
+                <legend className="lbl">{t("pos.extras")}</legend>
+                <div className="opts">
+                  {extras.map((e) => {
+                    const on = view.extras.includes(e.id);
+                    return (
+                      <button
+                        key={e.id}
+                        type="button"
+                        className="opt-btn"
+                        aria-pressed={on}
+                        onClick={() =>
+                          setDraft({
+                            ...view,
+                            extras: on
+                              ? view.extras.filter((k) => k !== e.id)
+                              : [...view.extras, e.id],
+                          })
+                        }
+                      >
+                        <span>{e.name}</span>
+                        <span className="p">+{formatMoney(e.price)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ) : null}
             <div className="stepper">
               <button
                 type="button"
@@ -495,7 +556,9 @@ export function RegisterPage() {
               <button
                 type="button"
                 aria-label={t("pos.increase", { name: view.item.name })}
-                onClick={() => setDraft({ ...view, quantity: view.quantity + 1 })}
+                onClick={() =>
+                  setDraft({ ...view, quantity: Math.min(MAX_QUANTITY, view.quantity + 1) })
+                }
               >
                 +
               </button>
@@ -518,20 +581,32 @@ export function RegisterPage() {
 
       <SmokeDialog
         open={paying}
-        onClose={() => setPaying(false)}
+        onClose={closePayment}
         title={t("pos.payTitle")}
         subtitle={orderTypeLabel}
         footer={
           <>
-            <button type="button" className="btn" data-close onClick={() => setPaying(false)}>
+            <button type="button" className="btn" data-close onClick={closePayment}>
               {t("pos.back")}
             </button>
-            <button type="button" className="btn primary" disabled={short} onClick={finish}>
+            <button
+              type="button"
+              className="btn primary"
+              disabled={short || create.isPending}
+              onClick={finish}
+            >
               {t("pos.confirmCharge")}
             </button>
           </>
         }
       >
+        {create.error?.code === ErrorCode.idempotencyKeyReused ? (
+          <p className="alert err" role="alert">
+            {t("pos.alreadySold")}
+          </p>
+        ) : create.isError ? (
+          <ErrorState error={create.error} />
+        ) : null}
         <div className="trow big" style={{ margin: 0 }}>
           <span>{t("pos.paidFor")}</span>
           <span className="figure">{formatMoney(foot.total)}</span>

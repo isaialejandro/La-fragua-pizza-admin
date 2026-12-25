@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: la-fragua\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:29-0600\n"
+"POT-Creation-Date: 2026-12-24 20:48-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -101,7 +101,8 @@ msgstr "nombre completo"
 
 #: apps/accounts/models.py:60 apps/catalog/models.py:92
 #: apps/catalog/models.py:116 apps/catalog/models.py:233
-#: apps/catalog/models.py:347
+#: apps/catalog/models.py:347 apps/sales/models.py:113 apps/sales/models.py:174
+#: apps/sales/models.py:288
 msgid "active"
 msgstr "activo"
 
@@ -194,6 +195,7 @@ msgstr "El peso variable solo aplica a ingredientes que se cuentan por pieza."
 
 #: apps/catalog/models.py:89 apps/catalog/models.py:113
 #: apps/catalog/models.py:140 apps/inventory/models.py:288
+#: apps/sales/models.py:110 apps/sales/models.py:173 apps/sales/models.py:275
 msgid "name"
 msgstr "nombre"
 
@@ -206,6 +208,7 @@ msgid "sort order"
 msgstr "orden"
 
 #: apps/catalog/models.py:95 apps/catalog/models.py:147
+#: apps/sales/models.py:111 apps/sales/models.py:273
 msgid "category"
 msgstr "categoría"
 
@@ -418,7 +421,7 @@ msgid "An ingredient is required to convert a quantity."
 msgstr "Se requiere un ingrediente para convertir una cantidad."
 
 #: apps/catalog/serializers.py:154 apps/core/units.py:215
-#: apps/inventory/serializers.py:78
+#: apps/inventory/serializers.py:78 apps/sales/serializers.py:182
 msgid "This quantity is out of range."
 msgstr "Esta cantidad está fuera de rango."
 
@@ -479,6 +482,10 @@ msgstr "Envía un encabezado Idempotency-Key."
 #: apps/core/api/idempotency.py:66
 msgid "This key was already used for a different request."
 msgstr "Esta llave ya se usó en una solicitud distinta."
+
+#: apps/core/api/lists.py:146
+msgid "That filter is not valid."
+msgstr "Ese filtro no es válido."
 
 #: apps/core/models.py:54 apps/core/models.py:183 apps/inventory/models.py:290
 msgid "business date"
@@ -767,6 +774,7 @@ msgid "receipts"
 msgstr "compras"
 
 #: apps/inventory/models.py:209 apps/inventory/models.py:252
+#: apps/sales/models.py:218
 msgid "quantity, in base units"
 msgstr "cantidad, en unidades base"
 
@@ -862,7 +870,7 @@ msgstr "Esa presentación es de otro ingrediente."
 msgid "How many packages?"
 msgstr "¿Cuántas presentaciones?"
 
-#: apps/inventory/serializers.py:67
+#: apps/inventory/serializers.py:67 apps/sales/serializers.py:171
 msgid "Give a quantity and its unit."
 msgstr "Indica una cantidad y su unidad."
 
@@ -874,7 +882,7 @@ msgstr "No puede ser una fecha futura."
 msgid "This ingredient does not hold stock."
 msgstr "Este ingrediente no lleva existencias."
 
-#: apps/inventory/serializers.py:151 apps/inventory/serializers.py:446
+#: apps/inventory/serializers.py:151 apps/inventory/serializers.py:455
 msgid "The expiry date cannot be before the date received."
 msgstr "La caducidad no puede ser anterior a la fecha de recibo."
 
@@ -882,124 +890,412 @@ msgstr "La caducidad no puede ser anterior a la fecha de recibo."
 msgid "The document that wrote this, which is where it is corrected."
 msgstr "El documento que generó esto, que es donde se corrige."
 
-#: apps/inventory/serializers.py:378 apps/inventory/serializers.py:382
-#: apps/inventory/serializers.py:437 apps/inventory/serializers.py:595
+#: apps/inventory/serializers.py:387 apps/inventory/serializers.py:391
+#: apps/inventory/serializers.py:446 apps/inventory/serializers.py:604
 msgid "This field is required."
 msgstr "Este campo es obligatorio."
 
-#: apps/inventory/serializers.py:380
+#: apps/inventory/serializers.py:389
 msgid "This price is out of range."
 msgstr "Este precio está fuera de rango."
 
-#: apps/inventory/serializers.py:393
+#: apps/inventory/serializers.py:402
 msgid "This item holds no stock."
 msgstr "Este artículo no lleva existencias."
 
-#: apps/inventory/serializers.py:396
+#: apps/inventory/serializers.py:405
 msgid "More damaged than was bought."
 msgstr "Lo dañado es más de lo que se compró."
 
-#: apps/inventory/serializers.py:441
+#: apps/inventory/serializers.py:450
 #, python-format
 msgid "The lines and tax add up to %(sum)s."
 msgstr "Los renglones más impuestos suman %(sum)s."
 
-#: apps/inventory/serializers.py:462 apps/inventory/services.py:271
+#: apps/inventory/serializers.py:471 apps/inventory/services.py:305
 msgid "This folio from this supplier is already recorded."
 msgstr "Este folio de este proveedor ya está registrado."
 
-#: apps/inventory/serializers.py:533
+#: apps/inventory/serializers.py:542
 msgid "That lot is of another ingredient."
 msgstr "Ese lote es de otro ingrediente."
 
-#: apps/inventory/serializers.py:571
+#: apps/inventory/serializers.py:580
 msgid "Leave out for not counted. Zero means there is none."
 msgstr "Déjalo vacío si no se contó. Cero significa que no hay."
 
-#: apps/inventory/serializers.py:621
+#: apps/inventory/serializers.py:630
 msgid "An ingredient appears twice."
 msgstr "Un ingrediente aparece dos veces."
 
-#: apps/inventory/services.py:176
+#: apps/inventory/services.py:210
 msgid "This came from a purchase. Void the purchase instead."
 msgstr "Esto viene de una compra. Mejor anula la compra."
 
-#: apps/inventory/services.py:178
+#: apps/inventory/services.py:212
 msgid "This came from a waste entry. Void the waste entry instead."
 msgstr "Esto viene de un registro de merma. Mejor anula la merma."
 
-#: apps/inventory/services.py:180
+#: apps/inventory/services.py:214
 msgid "This came from a stock count. Correct it with a new count."
 msgstr "Esto viene de un conteo. Corrígelo con un conteo nuevo."
 
-#: apps/inventory/services.py:188
+#: apps/inventory/services.py:222
 msgid "A reversal cannot be reversed."
 msgstr "Una reversa no se puede revertir."
 
-#: apps/inventory/services.py:190
+#: apps/inventory/services.py:224
 msgid "This movement was already reversed."
 msgstr "Este movimiento ya se había revertido."
 
-#: apps/inventory/services.py
+#: apps/inventory/services.py:234
+msgid "Some of this stock has been used, so it cannot be reversed."
+msgstr "Ya se usó parte de estas existencias, así que no se puede revertir."
+
+#: apps/inventory/services.py:348
+msgid "This receipt is already void."
+msgstr "Esta compra ya está anulada."
+
+#: apps/inventory/services.py:353
 msgid ""
 "Stock from this purchase is recorded as waste. Void that waste entry first."
 msgstr ""
 "Parte de esta compra está registrada como merma. Anula primero esa merma."
 
-#: apps/inventory/services.py:200
-msgid "Some of this stock has been used, so it cannot be reversed."
-msgstr "Ya se usó parte de estas existencias, así que no se puede revertir."
+#: apps/inventory/services.py:399
+msgid "pieces"
+msgstr "piezas"
 
-#: apps/inventory/services.py:314
-msgid "This receipt is already void."
-msgstr "Esta compra ya está anulada."
-
-#: apps/inventory/services.py:374
+#: apps/inventory/services.py:422
 msgid "That lot had not arrived on this date."
 msgstr "Ese lote todavía no llegaba en esta fecha."
 
-#: apps/inventory/services.py:385
-#, python-format
+#: apps/inventory/services.py:433
 msgid "Not enough of it had arrived by this date."
 msgstr "En esa fecha todavía no había llegado suficiente."
 
-#: apps/inventory/services.py
+#: apps/inventory/services.py:437
 #, python-format
 msgid "Only %(qty)s %(unit)s in stock. Count it if that is wrong."
 msgstr "Solo hay %(qty)s %(unit)s en existencia. Si no es así, haz un conteo."
 
-#: apps/inventory/services.py:388
-msgid "pieces"
-msgstr "piezas"
-
-#: apps/inventory/services.py:427
+#: apps/inventory/services.py:476
 msgid "This waste entry is already void."
 msgstr "Este registro de merma ya está anulado."
 
-#: apps/inventory/services.py:443
+#: apps/inventory/services.py:492
 msgid "The count is not in a state that allows this."
 msgstr "El conteo no está en un estado que permita esto."
 
-#: apps/inventory/services.py:472
+#: apps/inventory/services.py:521
 msgid "There is already a count in draft."
 msgstr "Ya hay un conteo en borrador."
 
-#: apps/inventory/services.py:508
+#: apps/inventory/services.py:557
 msgid "Nothing has been counted yet."
 msgstr "Todavía no se ha contado nada."
 
-#: apps/inventory/services.py:546
+#: apps/inventory/services.py:595
 #, python-format
 msgid "%(name)s was corrected after it was counted. Count it again."
 msgstr "%(name)s se corrigió después de contarlo. Cuéntalo de nuevo."
 
-#: apps/inventory/services.py:559
+#: apps/inventory/services.py:608
 #, python-format
 msgid "%(name)s has less stock than the count found missing. Count it again."
 msgstr ""
 "%(name)s tiene menos existencias que el faltante encontrado. Cuéntalo de "
 "nuevo."
 
-#: apps/core/api/lists.py
-msgid "That filter is not valid."
-msgstr "Ese filtro no es válido."
+#: apps/sales/models.py:55
+msgid "IVA (%)"
+msgstr "IVA (%)"
+
+#: apps/sales/models.py:56
+msgid "Daily kitchen wage"
+msgstr "Salario diario de cocina"
+
+#: apps/sales/models.py:57
+msgid "Hours in the working week"
+msgstr "Horas de la semana laboral"
+
+#: apps/sales/models.py:58
+msgid "Integration factor"
+msgstr "Factor de integración"
+
+#: apps/sales/models.py:59
+msgid "Employer contributions (%)"
+msgstr "Cuotas patronales (%)"
+
+#: apps/sales/models.py:60
+msgid "Price per kWh"
+msgstr "Precio por kWh"
+
+#: apps/sales/models.py:61
+msgid "Price of water per m³"
+msgstr "Precio del agua por m³"
+
+#: apps/sales/models.py:62
+msgid "General markup on cost (%)"
+msgstr "Ganancia general sobre el costo (%)"
+
+#: apps/sales/models.py:63
+msgid "Round the price up to"
+msgstr "Redondear el precio hacia arriba a"
+
+#: apps/sales/models.py:66
+msgid "Default"
+msgstr "Predeterminado"
+
+#: apps/sales/models.py:67
+msgid "Custom"
+msgstr "Propio"
+
+#: apps/sales/models.py:100
+msgid "Pizza"
+msgstr "Pizza"
+
+#: apps/sales/models.py:101
+msgid "Starter"
+msgstr "Entrada"
+
+#: apps/sales/models.py:102
+msgid "Pasta"
+msgstr "Pasta"
+
+#: apps/sales/models.py:103
+msgid "Drink"
+msgstr "Bebida"
+
+#: apps/sales/models.py:104
+msgid "Dessert"
+msgstr "Postre"
+
+#: apps/sales/models.py:112
+msgid "available today"
+msgstr "disponible hoy"
+
+#: apps/sales/models.py:116
+msgid "units per batch"
+msgstr "unidades por lote"
+
+#: apps/sales/models.py:121
+msgid "kitchen minutes per batch"
+msgstr "minutos de cocina por lote"
+
+#: apps/sales/models.py:124
+msgid "electricity per batch (kWh)"
+msgstr "electricidad por lote (kWh)"
+
+#: apps/sales/models.py:131
+msgid "water per batch (L)"
+msgstr "agua por lote (L)"
+
+#: apps/sales/models.py:138
+msgid "markup on cost (%)"
+msgstr "ganancia sobre el costo (%)"
+
+#: apps/sales/models.py:144
+msgid "Blank: the general markup applies."
+msgstr "En blanco: se aplica la ganancia general."
+
+#: apps/sales/models.py:148
+msgid "sale product"
+msgstr "producto de venta"
+
+#: apps/sales/models.py:149
+msgid "sale products"
+msgstr "productos de venta"
+
+#: apps/sales/models.py:153
+msgid "Can see the menu and its prices"
+msgstr "Puede ver el menú y sus precios"
+
+#: apps/sales/models.py:154
+msgid "Can see costs, margins and calculation parameters"
+msgstr "Puede ver costos, márgenes y parámetros de cálculo"
+
+#: apps/sales/models.py:155
+msgid "Can edit products, costs and calculation parameters"
+msgstr "Puede editar productos, costos y parámetros de cálculo"
+
+#: apps/sales/models.py:156
+msgid "Can publish selling prices"
+msgstr "Puede publicar precios de venta"
+
+#: apps/sales/models.py:177
+msgid "expense type"
+msgstr "tipo de gasto"
+
+#: apps/sales/models.py:178
+msgid "expense types"
+msgstr "tipos de gasto"
+
+#: apps/sales/models.py:193
+msgid "Base cost"
+msgstr "Costo base"
+
+#: apps/sales/models.py:194
+msgid "Other expense"
+msgstr "Otro gasto"
+
+#: apps/sales/models.py:197
+msgid "Per unit"
+msgstr "Por unidad"
+
+#: apps/sales/models.py:198
+msgid "Per batch"
+msgstr "Por lote"
+
+#: apps/sales/models.py:203
+msgid "description"
+msgstr "descripción"
+
+#: apps/sales/models.py:205
+msgid "amount"
+msgstr "importe"
+
+#: apps/sales/models.py:250
+msgid "price, IVA included"
+msgstr "precio, IVA incluido"
+
+#: apps/sales/models.py:270
+msgid "Size"
+msgstr "Tamaño"
+
+#: apps/sales/models.py:271
+msgid "Extra"
+msgstr "Extra"
+
+#: apps/sales/models.py:274
+msgid "kind"
+msgstr "clase"
+
+#: apps/sales/models.py:277
+msgid "adds to the price, IVA included"
+msgstr "suma al precio, IVA incluido"
+
+#: apps/sales/models.py:283
+msgid "adds to the cost"
+msgstr "suma al costo"
+
+#: apps/sales/models.py:291
+msgid "menu option"
+msgstr "opción del menú"
+
+#: apps/sales/models.py:292
+msgid "menu options"
+msgstr "opciones del menú"
+
+#: apps/sales/models.py:313
+msgid "Table"
+msgstr "Mesa"
+
+#: apps/sales/models.py:314
+msgid "To go"
+msgstr "Para llevar"
+
+#: apps/sales/models.py:315
+msgid "Delivery"
+msgstr "A domicilio"
+
+#: apps/sales/models.py:318
+msgid "Cash"
+msgstr "Efectivo"
+
+#: apps/sales/models.py:319
+msgid "Card"
+msgstr "Tarjeta"
+
+#: apps/sales/models.py:320
+msgid "Transfer"
+msgstr "Transferencia"
+
+#: apps/sales/models.py:340
+msgid "order"
+msgstr "comanda"
+
+#: apps/sales/models.py:341
+msgid "orders"
+msgstr "comandas"
+
+#: apps/sales/models.py:345
+msgid "Can take orders and see them"
+msgstr "Puede tomar comandas y verlas"
+
+#: apps/sales/models.py:346
+msgid "Can discount an order"
+msgstr "Puede aplicar descuentos a una comanda"
+
+#: apps/sales/serializers.py:59
+msgid "This name is already in use."
+msgstr "Este nombre ya está en uso."
+
+#: apps/sales/serializers.py:152
+msgid "Each cost needs its kind and basis."
+msgstr "Cada costo necesita su clase y su base."
+
+#: apps/sales/serializers.py:155
+msgid "Choose the expense type."
+msgstr "Elige el tipo de gasto."
+
+#: apps/sales/serializers.py:166
+msgid "Give the amount."
+msgstr "Indica el importe."
+
+#: apps/sales/serializers.py:168
+msgid "Describe this cost."
+msgstr "Describe este costo."
+
+#: apps/sales/serializers.py:234
+msgid "That ingredient is inactive."
+msgstr "Ese ingrediente está inactivo."
+
+#: apps/sales/serializers.py:236
+msgid "That expense type is inactive."
+msgstr "Ese tipo de gasto está inactivo."
+
+#: apps/sales/serializers.py:297
+msgid "A value cannot start in the past."
+msgstr "Un valor no puede empezar en el pasado."
+
+#: apps/sales/serializers.py:302
+msgid "A default needs a value."
+msgstr "Un valor predeterminado no puede quedar en blanco."
+
+#: apps/sales/serializers.py:307
+#, python-format
+msgid "Use a value from %(low)s to %(high)s."
+msgstr "Usa un valor de %(low)s a %(high)s."
+
+#: apps/sales/serializers.py:397
+msgid "Those options do not go with this product."
+msgstr "Esas opciones no corresponden a este producto."
+
+#: apps/sales/serializers.py:422
+msgid "Choose a table."
+msgstr "Elige una mesa."
+
+#: apps/sales/serializers.py:424
+msgid "Delivery needs an address."
+msgstr "La entrega a domicilio necesita una dirección."
+
+#: apps/sales/serializers.py:427
+msgid "You may not apply discounts."
+msgstr "No puedes aplicar descuentos."
+
+#: apps/sales/services.py:164
+msgid "Fill in the missing calculation parameters first."
+msgstr "Primero completa los parámetros de cálculo que faltan."
+
+#: apps/sales/services.py:168
+msgid "The computed price has changed. Review it and publish again."
+msgstr "El precio calculado cambió. Revísalo y publica de nuevo."
+
+#: apps/sales/services.py:170
+msgid "This price is out of range. Review the product's costs."
+msgstr "Este precio está fuera de rango. Revisa los costos del producto."
+
+#: apps/sales/services.py:218
+msgid "Prices changed while you were taking the order. Review the total."
+msgstr "Los precios cambiaron mientras tomabas la comanda. Revisa el total."

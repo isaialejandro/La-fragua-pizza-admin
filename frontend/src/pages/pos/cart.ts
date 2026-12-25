@@ -11,15 +11,16 @@
  * intact for an undo.
  *
  * Money is integer cents throughout (src/lib/money.ts). Each rounding happens
- * once, at the point the design says it does: tax and tip on the discounted
- * subtotal, not per line.
+ * once: prices include IVA, so the tax is split out of the discounted total, not
+ * per line; the tip is on the discounted amount before tax.
  */
 
-import { fromCents, lineTotal, sumCents, taxOf, toCents } from "@/lib/money";
-import type { MenuItem } from "@/mock/shop";
+import { fromCents, includedTax, lineTotal, sumCents, toCents } from "@/lib/money";
+import type { Menu, MenuProduct } from "@/api/sales";
 
 /** A size or an extra chosen on a product, with what it adds to the price. */
 export interface LineOption {
+  id: number;
   label: string;
   /** Decimal string; may be "0.00" for an option included in the price. */
   priceDelta: string;
@@ -62,6 +63,10 @@ export interface CartTotals {
 }
 
 export const MAX_DISCOUNT_PERCENT = 30;
+/** Per line; the server refuses more. */
+export const MAX_QUANTITY = 99;
+
+const capped = (quantity: number) => Math.min(quantity, MAX_QUANTITY);
 
 /** The key that makes two configurations of one product the same line. */
 function keyFor(itemId: number, options: readonly LineOption[], note: string): string {
@@ -89,7 +94,7 @@ function unitCents(line: CartLine): number {
  */
 export function addItem(
   lines: readonly CartLine[],
-  item: MenuItem,
+  item: Pick<MenuProduct, "id" | "name" | "price">,
   config: LineConfig = {},
 ): CartLine[] {
   const options = config.options ?? [];
@@ -100,7 +105,7 @@ export function addItem(
 
   if (existing) {
     return lines.map((line) =>
-      line.key === key ? { ...line, quantity: line.quantity + quantity } : line,
+      line.key === key ? { ...line, quantity: capped(line.quantity + quantity) } : line,
     );
   }
 
@@ -119,11 +124,42 @@ export function addItem(
 export function setQuantity(lines: readonly CartLine[], key: string, quantity: number): CartLine[] {
   if (quantity <= 0) return removeItem(lines, key);
 
-  return lines.map((line) => (line.key === key ? { ...line, quantity } : line));
+  return lines.map((line) => (line.key === key ? { ...line, quantity: capped(quantity) } : line));
 }
 
 export function removeItem(lines: readonly CartLine[], key: string): CartLine[] {
   return lines.filter((line) => line.key !== key);
+}
+
+/**
+ * The ticket at the menu's current prices, so one opened before a price was published
+ * is charged what the menu says now. The server refuses any other total.
+ */
+export function repriced(lines: readonly CartLine[], menu: Menu | undefined): readonly CartLine[] {
+  if (!menu) return lines;
+  const products = new Map(menu.products.map((row) => [row.id, row.price]));
+  const options = new Map(menu.options.map((row) => [row.id, row.price]));
+  return lines.map((line) => ({
+    ...line,
+    unitPrice: products.get(line.itemId) ?? line.unitPrice,
+    options: line.options.map((option) => ({
+      ...option,
+      priceDelta: options.get(option.id) ?? option.priceDelta,
+    })),
+  }));
+}
+
+/** The first line the menu no longer sells as it was ordered, options included. */
+export function unavailable(
+  lines: readonly CartLine[],
+  menu: Menu | undefined,
+): CartLine | undefined {
+  if (!menu) return undefined;
+  const products = new Set(menu.products.filter((row) => row.available).map((row) => row.id));
+  const options = new Set(menu.options.map((row) => row.id));
+  return lines.find(
+    (line) => !products.has(line.itemId) || line.options.some((option) => !options.has(option.id)),
+  );
 }
 
 /** What one line comes to, as a decimal string. */
@@ -151,15 +187,16 @@ export function totals(
   const discountCents = Math.round((subtotalCents * discountPercent) / 100);
   const afterDiscount = subtotalCents - discountCents;
 
-  const taxCents = taxOf(afterDiscount, taxPercent);
-  const tipCents = Math.round((afterDiscount * Math.max(config.tipPercent ?? 0, 0)) / 100);
+  const taxCents = includedTax(afterDiscount, taxPercent);
+  const beforeTax = afterDiscount - taxCents;
+  const tipCents = Math.round((beforeTax * Math.max(config.tipPercent ?? 0, 0)) / 100);
 
   return {
     subtotal: fromCents(subtotalCents),
     discount: fromCents(discountCents),
     tax: fromCents(taxCents),
     tip: fromCents(tipCents),
-    total: fromCents(afterDiscount + taxCents + tipCents),
+    total: fromCents(afterDiscount + tipCents),
     itemCount: lines.reduce((count, line) => count + line.quantity, 0),
   };
 }

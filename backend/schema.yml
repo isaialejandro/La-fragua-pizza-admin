@@ -752,6 +752,1183 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/costing/expense-types/:
+    get:
+      operationId: costing_expense_types_list
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: List expense types
+      parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - costing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedExpenseTypeList'
+          description: ''
+    post:
+      operationId: costing_expense_types_create
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      tags:
+      - costing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseTypeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseTypeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseTypeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/ExpenseType'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/costing/expense-types/{id}/:
+    get:
+      operationId: costing_expense_types_retrieve
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: Retrieve an expense type
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este tipo de gasto.
+        required: true
+      tags:
+      - costing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/ExpenseType'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+    patch:
+      operationId: costing_expense_types_partial_update
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este tipo de gasto.
+        required: true
+      tags:
+      - costing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseTypeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseTypeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseTypeRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/ExpenseType'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/costing/options/:
+    get:
+      operationId: costing_options_list
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: List sizes and extras with their costs
+      parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+      - in: query
+        name: category
+        schema:
+          type: string
+          title: Categoría
+          enum:
+          - dessert
+          - drink
+          - pasta
+          - pizza
+          - starter
+        description: |-
+          * `pizza` - Pizza
+          * `starter` - Entrada
+          * `pasta` - Pasta
+          * `drink` - Bebida
+          * `dessert` - Postre
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - costing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMenuOptionList'
+          description: ''
+    post:
+      operationId: costing_options_create
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      tags:
+      - costing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuOptionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MenuOptionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MenuOptionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/MenuOption'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/costing/options/{id}/:
+    get:
+      operationId: costing_options_retrieve
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      summary: Retrieve a size or extra
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este opción del menú.
+        required: true
+      tags:
+      - costing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/MenuOption'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+    patch:
+      operationId: costing_options_partial_update
+      description: |-
+        Wrap every response body in the project envelope.
+
+        Paginated list responses and error responses are already enveloped by
+        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+        handler, so they pass through untouched. Everything else -- retrieve,
+        create, update -- gets wrapped here, which is what keeps the generated
+        TypeScript client's response type uniform.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este opción del menú.
+        required: true
+      tags:
+      - costing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMenuOptionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMenuOptionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMenuOptionRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/MenuOption'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/costing/parameters/:
+    get:
+      operationId: costing_parameters_list
+      description: The calculation base table. A change is a new row; history is kept.
+      summary: Every parameter as it stands today
+      parameters:
+      - in: query
+        name: key
+        schema:
+          type: string
+          enum:
+          - burden_percent
+          - daily_wage
+          - integration_factor
+          - iva_percent
+          - kwh_price
+          - markup_percent
+          - rounding_step
+          - water_price_m3
+          - weekly_hours
+        description: |-
+          * `iva_percent` - IVA (%)
+          * `daily_wage` - Salario diario de cocina
+          * `weekly_hours` - Horas de la semana laboral
+          * `integration_factor` - Factor de integración
+          * `burden_percent` - Cuotas patronales (%)
+          * `kwh_price` - Precio por kWh
+          * `water_price_m3` - Precio del agua por m³
+          * `markup_percent` - Ganancia general sobre el costo (%)
+          * `rounding_step` - Redondear el precio hacia arriba a
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      - in: query
+        name: source
+        schema:
+          type: string
+          enum:
+          - custom
+          - default
+        description: |-
+          * `default` - Predeterminado
+          * `custom` - Propio
+      tags:
+      - costing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedParameterList'
+          description: ''
+    post:
+      operationId: costing_parameters_create
+      description: The calculation base table. A change is a new row; history is kept.
+      summary: Add a value, from today or a later day
+      tags:
+      - costing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParameterValueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ParameterValueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ParameterValueRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/ParameterValue'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/costing/parameters/history/:
+    get:
+      operationId: costing_parameters_history_list
+      description: The calculation base table. A change is a new row; history is kept.
+      summary: Every value ever set
+      parameters:
+      - in: query
+        name: key
+        schema:
+          type: string
+          enum:
+          - burden_percent
+          - daily_wage
+          - integration_factor
+          - iva_percent
+          - kwh_price
+          - markup_percent
+          - rounding_step
+          - water_price_m3
+          - weekly_hours
+        description: |-
+          * `iva_percent` - IVA (%)
+          * `daily_wage` - Salario diario de cocina
+          * `weekly_hours` - Horas de la semana laboral
+          * `integration_factor` - Factor de integración
+          * `burden_percent` - Cuotas patronales (%)
+          * `kwh_price` - Precio por kWh
+          * `water_price_m3` - Precio del agua por m³
+          * `markup_percent` - Ganancia general sobre el costo (%)
+          * `rounding_step` - Redondear el precio hacia arriba a
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      - in: query
+        name: source
+        schema:
+          type: string
+          enum:
+          - custom
+          - default
+        description: |-
+          * `default` - Predeterminado
+          * `custom` - Propio
+      tags:
+      - costing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedParameterValueList'
+          description: ''
+  /api/v1/costing/products/:
+    get:
+      operationId: costing_products_list
+      description: 'No delete: a product is deactivated.'
+      summary: List products with their costs
+      parameters:
+      - in: query
+        name: active
+        schema:
+          type: boolean
+      - in: query
+        name: category
+        schema:
+          type: string
+          title: Categoría
+          enum:
+          - dessert
+          - drink
+          - pasta
+          - pizza
+          - starter
+        description: |-
+          * `pizza` - Pizza
+          * `starter` - Entrada
+          * `pasta` - Pasta
+          * `drink` - Bebida
+          * `dessert` - Postre
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - costing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSaleProductList'
+          description: ''
+    post:
+      operationId: costing_products_create
+      description: 'No delete: a product is deactivated.'
+      summary: Create a product
+      tags:
+      - costing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaleProductRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SaleProductRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SaleProductRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/SaleProduct'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/costing/products/{id}/:
+    get:
+      operationId: costing_products_retrieve
+      description: 'No delete: a product is deactivated.'
+      summary: Retrieve a product with its costs
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este producto de venta.
+        required: true
+      tags:
+      - costing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/SaleProduct'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+    patch:
+      operationId: costing_products_partial_update
+      description: 'No delete: a product is deactivated.'
+      summary: Update a product
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este producto de venta.
+        required: true
+      tags:
+      - costing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSaleProductRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSaleProductRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSaleProductRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/SaleProduct'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/costing/products/{id}/publish/:
+    post:
+      operationId: costing_products_publish_create
+      description: 'No delete: a product is deactivated.'
+      summary: Make the computed price the menu price
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este producto de venta.
+        required: true
+      tags:
+      - costing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PublishRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PublishRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/SaleProduct'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/costing/products/preview/:
+    post:
+      operationId: costing_products_preview_create
+      description: 'No delete: a product is deactivated.'
+      summary: Cost and price of a product being typed; stores nothing
+      tags:
+      - costing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreviewRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/PreviewResult'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
   /api/v1/csrf/:
     get:
       operationId: csrf_retrieve
@@ -1247,6 +2424,303 @@ paths:
                     example: true
                   data:
                     $ref: '#/components/schemas/Me'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/menu/:
+    get:
+      operationId: menu_retrieve
+      description: 'What the till sells: published prices, IVA included, and no cost.'
+      summary: The menu
+      tags:
+      - menu
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Menu'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/orders/:
+    get:
+      operationId: orders_list
+      description: 'No update and no delete: an order is a record of what was sold.'
+      summary: List registered orders
+      parameters:
+      - in: query
+        name: business_date
+        schema:
+          type: string
+          format: date
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderList'
+          description: ''
+    post:
+      operationId: orders_create
+      description: 'No update and no delete: an order is a record of what was sold.'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Unique per operation. Repeating it returns the first answer.
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/OrderCreate'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/orders/{id}/:
+    get:
+      operationId: orders_retrieve
+      description: 'No update and no delete: an order is a record of what was sold.'
+      summary: Retrieve a registered order
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este comanda.
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Order'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/orders/{id}/costs/:
+    get:
+      operationId: orders_costs_retrieve
+      description: 'No update and no delete: an order is a record of what was sold.'
+      summary: What each line cost when it was sold
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este comanda.
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/OrderCosts'
                   error:
                     type: object
                     nullable: true
@@ -3595,6 +5069,14 @@ components:
         * `g` - g
         * `ml` - ml
         * `each` - each
+    BasisEnum:
+      enum:
+      - unit
+      - batch
+      type: string
+      description: |-
+        * `unit` - Por unidad
+        * `batch` - Por lote
     Brand:
       type: object
       properties:
@@ -3645,6 +5127,71 @@ components:
       required:
       - name
       - slug
+    Breakdown:
+      type: object
+      description: Per unit sold, in pesos.
+      properties:
+        base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,4})?$
+        labor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,4})?$
+        electricity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,4})?$
+        water:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,4})?$
+        expenses:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseShare'
+        additional:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,4})?$
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,4})?$
+        margin:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,4})?$
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        iva:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,14}(?:\.\d{0,2})?$
+        iva_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+      required:
+      - additional
+      - base
+      - cost
+      - electricity
+      - expenses
+      - iva
+      - iva_percent
+      - labor
+      - margin
+      - net
+      - price
+      - water
     Category:
       type: object
       properties:
@@ -3670,6 +5217,20 @@ components:
       - id
       - name
       - slug
+    CategoryEnum:
+      enum:
+      - pizza
+      - starter
+      - pasta
+      - drink
+      - dessert
+      type: string
+      description: |-
+        * `pizza` - Pizza
+        * `starter` - Entrada
+        * `pasta` - Pasta
+        * `drink` - Bebida
+        * `dessert` - Postre
     CategoryRequest:
       type: object
       properties:
@@ -3693,6 +5254,105 @@ components:
       required:
       - name
       - slug
+    CostLine:
+      type: object
+      description: Typed pesos, or an ingredient and how much of it (``qty`` with
+        its unit).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/CostLineKindEnum'
+        basis:
+          $ref: '#/components/schemas/BasisEnum'
+        description:
+          type: string
+          title: Descripción
+          maxLength: 100
+        expense_type:
+          type: integer
+          nullable: true
+        ingredient:
+          type: integer
+          nullable: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          nullable: true
+        qty_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        base_unit:
+          type: string
+          readOnly: true
+          nullable: true
+        name:
+          type: string
+          readOnly: true
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,4})?$
+          readOnly: true
+      required:
+      - base_unit
+      - basis
+      - id
+      - kind
+      - line_total
+      - name
+      - qty_base
+    CostLineKindEnum:
+      enum:
+      - base
+      - expense
+      type: string
+      description: |-
+        * `base` - Costo base
+        * `expense` - Otro gasto
+    CostLineRequest:
+      type: object
+      description: Typed pesos, or an ingredient and how much of it (``qty`` with
+        its unit).
+      properties:
+        kind:
+          $ref: '#/components/schemas/CostLineKindEnum'
+        basis:
+          $ref: '#/components/schemas/BasisEnum'
+        description:
+          type: string
+          title: Descripción
+          maxLength: 100
+        expense_type:
+          type: integer
+          nullable: true
+        ingredient:
+          type: integer
+          nullable: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          nullable: true
+        qty:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          writeOnly: true
+          nullable: true
+        entry_unit:
+          writeOnly: true
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/UnitEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - basis
+      - kind
     CountFrequencyEnum:
       enum:
       - daily
@@ -3807,6 +5467,47 @@ components:
       description: |-
         * `best_before` - Consumo preferente
         * `expiry` - Caducidad
+    ExpenseShare:
+      type: object
+      properties:
+        description:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,4})?$
+      required:
+      - amount
+      - description
+    ExpenseType:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nombre
+          maxLength: 60
+        active:
+          type: boolean
+          title: Activo
+      required:
+      - id
+      - name
+    ExpenseTypeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Nombre
+          maxLength: 60
+        active:
+          type: boolean
+          title: Activo
+      required:
+      - name
     Ingredient:
       type: object
       properties:
@@ -4006,6 +5707,28 @@ components:
       required:
       - base_unit
       - name
+    KeyEnum:
+      enum:
+      - iva_percent
+      - daily_wage
+      - weekly_hours
+      - integration_factor
+      - burden_percent
+      - kwh_price
+      - water_price_m3
+      - markup_percent
+      - rounding_step
+      type: string
+      description: |-
+        * `iva_percent` - IVA (%)
+        * `daily_wage` - Salario diario de cocina
+        * `weekly_hours` - Horas de la semana laboral
+        * `integration_factor` - Factor de integración
+        * `burden_percent` - Cuotas patronales (%)
+        * `kwh_price` - Precio por kWh
+        * `water_price_m3` - Precio del agua por m³
+        * `markup_percent` - Ganancia general sobre el costo (%)
+        * `rounding_step` - Redondear el precio hacia arriba a
     LanguageEnum:
       enum:
       - es
@@ -4082,6 +5805,164 @@ components:
       - permissions
       - roles
       - username
+    Menu:
+      type: object
+      properties:
+        iva_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuProduct'
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuChoice'
+      required:
+      - iva_percent
+      - options
+      - products
+    MenuChoice:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          title: Categoría
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/MenuOptionKindEnum'
+          title: Clase
+        name:
+          type: string
+          title: Nombre
+          maxLength: 60
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Suma al precio, IVA incluido
+      required:
+      - category
+      - id
+      - kind
+      - name
+      - price
+    MenuOption:
+      type: object
+      description: Management view, cost included. The till reads :class:`MenuChoiceSerializer`.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          title: Categoría
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/MenuOptionKindEnum'
+          title: Clase
+        name:
+          type: string
+          title: Nombre
+          maxLength: 60
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Suma al precio, IVA incluido
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,4})?$
+          title: Suma al costo
+        active:
+          type: boolean
+          title: Activo
+      required:
+      - category
+      - cost
+      - id
+      - kind
+      - name
+      - price
+    MenuOptionKindEnum:
+      enum:
+      - size
+      - extra
+      type: string
+      description: |-
+        * `size` - Tamaño
+        * `extra` - Extra
+    MenuOptionRequest:
+      type: object
+      description: Management view, cost included. The till reads :class:`MenuChoiceSerializer`.
+      properties:
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          title: Categoría
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/MenuOptionKindEnum'
+          title: Clase
+        name:
+          type: string
+          minLength: 1
+          title: Nombre
+          maxLength: 60
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Suma al precio, IVA incluido
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,4})?$
+          title: Suma al costo
+        active:
+          type: boolean
+          title: Activo
+      required:
+      - category
+      - cost
+      - kind
+      - name
+      - price
+    MenuProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nombre
+          maxLength: 100
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          title: Categoría
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        available:
+          type: boolean
+          title: Disponible hoy
+      required:
+      - category
+      - id
+      - name
+      - price
     MovementTypeEnum:
       enum:
       - purchase_receive
@@ -4094,9 +5975,321 @@ components:
         * `waste` - Merma
         * `count_adjust` - Ajuste de conteo
         * `correction` - Reversa
+    NewOrderLine:
+      type: object
+      properties:
+        product:
+          type: integer
+        options:
+          type: array
+          items:
+            type: integer
+        quantity:
+          type: integer
+          maximum: 99
+          minimum: 1
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - product
+      - quantity
+    NewOrderLineRequest:
+      type: object
+      properties:
+        product:
+          type: integer
+        options:
+          type: array
+          items:
+            type: integer
+        quantity:
+          type: integer
+          maximum: 99
+          minimum: 1
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - product
+      - quantity
     NullEnum:
       enum:
       - null
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        folio:
+          type: string
+          readOnly: true
+        business_date:
+          type: string
+          format: date
+          readOnly: true
+          title: Fecha de operación
+          description: Día de venta al que pertenece, que no siempre es el día del
+            calendario.
+        occurred_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Ocurrió el
+          description: Cuándo pasó en la realidad, que puede ser antes de cuando se
+            registró.
+        order_type:
+          allOf:
+          - $ref: '#/components/schemas/OrderTypeEnum'
+          readOnly: true
+        table:
+          type: string
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        address:
+          type: string
+          readOnly: true
+        kitchen_note:
+          type: string
+          readOnly: true
+        payment_method:
+          allOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          readOnly: true
+        iva_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
+        discount_percent:
+          type: integer
+          readOnly: true
+        tip_percent:
+          type: integer
+          readOnly: true
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        tip:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+          readOnly: true
+      required:
+      - address
+      - business_date
+      - customer_name
+      - discount
+      - discount_percent
+      - folio
+      - id
+      - iva_percent
+      - kitchen_note
+      - lines
+      - occurred_at
+      - order_type
+      - payment_method
+      - subtotal
+      - table
+      - tax
+      - tip
+      - tip_percent
+      - total
+    OrderCostLine:
+      type: object
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        breakdown:
+          allOf:
+          - $ref: '#/components/schemas/Breakdown'
+          nullable: true
+      required:
+      - breakdown
+      - name
+      - quantity
+      - unit_price
+    OrderCosts:
+      type: object
+      description: Frozen when the order was registered.
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderCostLine'
+      required:
+      - lines
+    OrderCreate:
+      type: object
+      properties:
+        order_type:
+          $ref: '#/components/schemas/OrderTypeEnum'
+        table:
+          type: string
+          maxLength: 10
+        customer_name:
+          type: string
+          maxLength: 100
+        address:
+          type: string
+          maxLength: 300
+        kitchen_note:
+          type: string
+          maxLength: 300
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        discount_percent:
+          type: integer
+          maximum: 30
+          minimum: 0
+          default: 0
+        tip_percent:
+          type: integer
+          maximum: 100
+          minimum: 0
+          default: 0
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/NewOrderLine'
+        expected_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: The total the customer was told.
+      required:
+      - expected_total
+      - lines
+      - order_type
+      - payment_method
+    OrderCreateRequest:
+      type: object
+      properties:
+        order_type:
+          $ref: '#/components/schemas/OrderTypeEnum'
+        table:
+          type: string
+          maxLength: 10
+        customer_name:
+          type: string
+          maxLength: 100
+        address:
+          type: string
+          maxLength: 300
+        kitchen_note:
+          type: string
+          maxLength: 300
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        discount_percent:
+          type: integer
+          maximum: 30
+          minimum: 0
+          default: 0
+        tip_percent:
+          type: integer
+          maximum: 100
+          minimum: 0
+          default: 0
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/NewOrderLineRequest'
+        expected_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: The total the customer was told.
+      required:
+      - expected_total
+      - lines
+      - order_type
+      - payment_method
+    OrderLine:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderedOption'
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        quantity:
+          type: integer
+          readOnly: true
+      required:
+      - id
+      - name
+      - note
+      - options
+      - quantity
+      - unit_price
+    OrderTypeEnum:
+      enum:
+      - table
+      - togo
+      - delivery
+      type: string
+      description: |-
+        * `table` - Mesa
+        * `togo` - Para llevar
+        * `delivery` - A domicilio
+    OrderedOption:
+      type: object
+      properties:
+        name:
+          type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+      required:
+      - name
+      - price
     PaginatedBrandList:
       type: object
       required:
@@ -4213,6 +6406,64 @@ components:
             previous:
               type: string
               nullable: true
+    PaginatedExpenseTypeList:
+      type: object
+      required:
+      - success
+      - data
+      - error
+      - meta
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseType'
+        error:
+          type: object
+          nullable: true
+          required:
+          - code
+          - message
+          - details
+          properties:
+            code:
+              type: string
+              description: Stable machine identifier. Safe to branch on; it is never
+                reworded.
+              example: validation_failed
+            message:
+              type: string
+              description: Operator-facing and translated. Do not branch on this.
+            details:
+              type: object
+              additionalProperties: true
+              description: Per-field errors, keyed by field name.
+        meta:
+          type: object
+          properties:
+            correlation_id:
+              type: string
+            total:
+              type: integer
+              example: 137
+            page:
+              type: integer
+              example: 1
+            pages:
+              type: integer
+              example: 3
+            page_size:
+              type: integer
+              example: 50
+            next:
+              type: string
+              nullable: true
+            previous:
+              type: string
+              nullable: true
     PaginatedIngredientList:
       type: object
       required:
@@ -4228,6 +6479,238 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Ingredient'
+        error:
+          type: object
+          nullable: true
+          required:
+          - code
+          - message
+          - details
+          properties:
+            code:
+              type: string
+              description: Stable machine identifier. Safe to branch on; it is never
+                reworded.
+              example: validation_failed
+            message:
+              type: string
+              description: Operator-facing and translated. Do not branch on this.
+            details:
+              type: object
+              additionalProperties: true
+              description: Per-field errors, keyed by field name.
+        meta:
+          type: object
+          properties:
+            correlation_id:
+              type: string
+            total:
+              type: integer
+              example: 137
+            page:
+              type: integer
+              example: 1
+            pages:
+              type: integer
+              example: 3
+            page_size:
+              type: integer
+              example: 50
+            next:
+              type: string
+              nullable: true
+            previous:
+              type: string
+              nullable: true
+    PaginatedMenuOptionList:
+      type: object
+      required:
+      - success
+      - data
+      - error
+      - meta
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuOption'
+        error:
+          type: object
+          nullable: true
+          required:
+          - code
+          - message
+          - details
+          properties:
+            code:
+              type: string
+              description: Stable machine identifier. Safe to branch on; it is never
+                reworded.
+              example: validation_failed
+            message:
+              type: string
+              description: Operator-facing and translated. Do not branch on this.
+            details:
+              type: object
+              additionalProperties: true
+              description: Per-field errors, keyed by field name.
+        meta:
+          type: object
+          properties:
+            correlation_id:
+              type: string
+            total:
+              type: integer
+              example: 137
+            page:
+              type: integer
+              example: 1
+            pages:
+              type: integer
+              example: 3
+            page_size:
+              type: integer
+              example: 50
+            next:
+              type: string
+              nullable: true
+            previous:
+              type: string
+              nullable: true
+    PaginatedOrderList:
+      type: object
+      required:
+      - success
+      - data
+      - error
+      - meta
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        error:
+          type: object
+          nullable: true
+          required:
+          - code
+          - message
+          - details
+          properties:
+            code:
+              type: string
+              description: Stable machine identifier. Safe to branch on; it is never
+                reworded.
+              example: validation_failed
+            message:
+              type: string
+              description: Operator-facing and translated. Do not branch on this.
+            details:
+              type: object
+              additionalProperties: true
+              description: Per-field errors, keyed by field name.
+        meta:
+          type: object
+          properties:
+            correlation_id:
+              type: string
+            total:
+              type: integer
+              example: 137
+            page:
+              type: integer
+              example: 1
+            pages:
+              type: integer
+              example: 3
+            page_size:
+              type: integer
+              example: 50
+            next:
+              type: string
+              nullable: true
+            previous:
+              type: string
+              nullable: true
+    PaginatedParameterList:
+      type: object
+      required:
+      - success
+      - data
+      - error
+      - meta
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Parameter'
+        error:
+          type: object
+          nullable: true
+          required:
+          - code
+          - message
+          - details
+          properties:
+            code:
+              type: string
+              description: Stable machine identifier. Safe to branch on; it is never
+                reworded.
+              example: validation_failed
+            message:
+              type: string
+              description: Operator-facing and translated. Do not branch on this.
+            details:
+              type: object
+              additionalProperties: true
+              description: Per-field errors, keyed by field name.
+        meta:
+          type: object
+          properties:
+            correlation_id:
+              type: string
+            total:
+              type: integer
+              example: 137
+            page:
+              type: integer
+              example: 1
+            pages:
+              type: integer
+              example: 3
+            page_size:
+              type: integer
+              example: 50
+            next:
+              type: string
+              nullable: true
+            previous:
+              type: string
+              nullable: true
+    PaginatedParameterValueList:
+      type: object
+      required:
+      - success
+      - data
+      - error
+      - meta
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ParameterValue'
         error:
           type: object
           nullable: true
@@ -4344,6 +6827,64 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Receipt'
+        error:
+          type: object
+          nullable: true
+          required:
+          - code
+          - message
+          - details
+          properties:
+            code:
+              type: string
+              description: Stable machine identifier. Safe to branch on; it is never
+                reworded.
+              example: validation_failed
+            message:
+              type: string
+              description: Operator-facing and translated. Do not branch on this.
+            details:
+              type: object
+              additionalProperties: true
+              description: Per-field errors, keyed by field name.
+        meta:
+          type: object
+          properties:
+            correlation_id:
+              type: string
+            total:
+              type: integer
+              example: 137
+            page:
+              type: integer
+              example: 1
+            pages:
+              type: integer
+              example: 3
+            page_size:
+              type: integer
+              example: 50
+            next:
+              type: string
+              nullable: true
+            previous:
+              type: string
+              nullable: true
+    PaginatedSaleProductList:
+      type: object
+      required:
+      - success
+      - data
+      - error
+      - meta
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleProduct'
         error:
           type: object
           nullable: true
@@ -4677,6 +7218,101 @@ components:
             previous:
               type: string
               nullable: true
+    Parameter:
+      type: object
+      description: 'A parameter as it stands today: the default, the owner''s value
+        and which wins.'
+      properties:
+        key:
+          $ref: '#/components/schemas/KeyEnum'
+        default:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          nullable: true
+        custom:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          nullable: true
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          nullable: true
+        source:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/ParameterSourceEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        note:
+          type: string
+      required:
+      - custom
+      - default
+      - key
+      - note
+      - source
+      - value
+    ParameterSourceEnum:
+      enum:
+      - default
+      - custom
+      type: string
+      description: |-
+        * `default` - Predeterminado
+        * `custom` - Propio
+    ParameterValue:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        key:
+          $ref: '#/components/schemas/KeyEnum'
+        source:
+          $ref: '#/components/schemas/ParameterSourceEnum'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          nullable: true
+        effective_from:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 200
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - key
+      - source
+    ParameterValueRequest:
+      type: object
+      properties:
+        key:
+          $ref: '#/components/schemas/KeyEnum'
+        source:
+          $ref: '#/components/schemas/ParameterSourceEnum'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          nullable: true
+        effective_from:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - key
+      - source
     PatchedBrandRequest:
       type: object
       properties:
@@ -4715,6 +7351,17 @@ components:
           maximum: 32767
           minimum: 0
           title: Orden
+        active:
+          type: boolean
+          title: Activo
+    PatchedExpenseTypeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Nombre
+          maxLength: 60
         active:
           type: boolean
           title: Activo
@@ -4841,6 +7488,36 @@ components:
 
             * `es` - Espanol
             * `en` - English
+    PatchedMenuOptionRequest:
+      type: object
+      description: Management view, cost included. The till reads :class:`MenuChoiceSerializer`.
+      properties:
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          title: Categoría
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/MenuOptionKindEnum'
+          title: Clase
+        name:
+          type: string
+          minLength: 1
+          title: Nombre
+          maxLength: 60
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Suma al precio, IVA incluido
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,4})?$
+          title: Suma al costo
+        active:
+          type: boolean
+          title: Activo
     PatchedPurchasePackageWriteRequest:
       type: object
       description: |-
@@ -4887,6 +7564,55 @@ components:
           allOf:
           - $ref: '#/components/schemas/UnitEnum'
           writeOnly: true
+    PatchedSaleProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Nombre
+          maxLength: 100
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          title: Categoría
+        available:
+          type: boolean
+          title: Disponible hoy
+        active:
+          type: boolean
+          title: Activo
+        batch_yield:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          title: Unidades por lote
+        labor_minutes:
+          type: integer
+          maximum: 10000
+          minimum: 0
+          title: Minutos de cocina por lote
+        kwh:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,3})?$
+          title: Electricidad por lote (kWh)
+        water_litres:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,3})?$
+          title: Agua por lote (L)
+        markup_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+          title: Ganancia sobre el costo (%)
+          description: 'En blanco: se aplica la ganancia general.'
+        cost_lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostLineRequest'
     PatchedStockCountRequest:
       type: object
       properties:
@@ -4911,6 +7637,80 @@ components:
           type: string
           format: date
           title: Caduca el
+    PaymentMethodEnum:
+      enum:
+      - cash
+      - card
+      - transfer
+      type: string
+      description: |-
+        * `cash` - Efectivo
+        * `card` - Tarjeta
+        * `transfer` - Transferencia
+    PreviewRequest:
+      type: object
+      description: 'A product being typed: nothing is required and nothing is stored.'
+      properties:
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        available:
+          type: boolean
+          title: Disponible hoy
+        active:
+          type: boolean
+          title: Activo
+        batch_yield:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          title: Unidades por lote
+        labor_minutes:
+          type: integer
+          maximum: 10000
+          minimum: 0
+          title: Minutos de cocina por lote
+        kwh:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,3})?$
+          title: Electricidad por lote (kWh)
+        water_litres:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,3})?$
+          title: Agua por lote (L)
+        markup_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+          title: Ganancia sobre el costo (%)
+          description: 'En blanco: se aplica la ganancia general.'
+        cost_lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostLineRequest'
+    PreviewResult:
+      type: object
+      properties:
+        computed:
+          allOf:
+          - $ref: '#/components/schemas/Breakdown'
+          nullable: true
+      required:
+      - computed
+    PublishRequest:
+      type: object
+      properties:
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          description: The computed price the person is looking at.
+      required:
+      - price
     PurchasePackage:
       type: object
       properties:
@@ -5300,12 +8100,126 @@ components:
           maxLength: 200
       required:
       - note
-    SourceEnum:
-      enum:
-      - receipt
-      - waste
-      - count
-      type: string
+    SaleProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nombre
+          maxLength: 100
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          title: Categoría
+        available:
+          type: boolean
+          title: Disponible hoy
+        active:
+          type: boolean
+          title: Activo
+        batch_yield:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          title: Unidades por lote
+        labor_minutes:
+          type: integer
+          maximum: 10000
+          minimum: 0
+          title: Minutos de cocina por lote
+        kwh:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,3})?$
+          title: Electricidad por lote (kWh)
+        water_litres:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,3})?$
+          title: Agua por lote (L)
+        markup_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+          title: Ganancia sobre el costo (%)
+          description: 'En blanco: se aplica la ganancia general.'
+        cost_lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostLine'
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        computed:
+          allOf:
+          - $ref: '#/components/schemas/Breakdown'
+          nullable: true
+          readOnly: true
+      required:
+      - category
+      - computed
+      - id
+      - name
+      - price
+    SaleProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Nombre
+          maxLength: 100
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          title: Categoría
+        available:
+          type: boolean
+          title: Disponible hoy
+        active:
+          type: boolean
+          title: Activo
+        batch_yield:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          title: Unidades por lote
+        labor_minutes:
+          type: integer
+          maximum: 10000
+          minimum: 0
+          title: Minutos de cocina por lote
+        kwh:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,3})?$
+          title: Electricidad por lote (kWh)
+        water_litres:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,3})?$
+          title: Agua por lote (L)
+        markup_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+          nullable: true
+          title: Ganancia sobre el costo (%)
+          description: 'En blanco: se aplica la ganancia general.'
+        cost_lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CostLineRequest'
+      required:
+      - category
+      - name
     StateEnum:
       enum:
       - draft
@@ -5698,7 +8612,7 @@ components:
           nullable: true
           readOnly: true
           oneOf:
-          - $ref: '#/components/schemas/SourceEnum'
+          - $ref: '#/components/schemas/StockMovementSourceEnum'
           - $ref: '#/components/schemas/NullEnum'
       required:
       - actor_name
@@ -5716,6 +8630,12 @@ components:
       - reverses
       - source
       - unit_cost_base
+    StockMovementSourceEnum:
+      enum:
+      - receipt
+      - waste
+      - count
+      type: string
     StockSummary:
       type: object
       description: How many tracked ingredients are in each state.

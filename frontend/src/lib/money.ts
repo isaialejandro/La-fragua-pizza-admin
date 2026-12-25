@@ -56,6 +56,14 @@ export function taxOf(subtotalCents: number, ratePercent: number): number {
   return Math.round((subtotalCents * ratePercent) / 100);
 }
 
+/**
+ * The tax already inside a price, as Mexican menu prices carry IVA.
+ * Rounded on the net, so net + tax is exactly the price.
+ */
+export function includedTax(grossCents: number, ratePercent: number): number {
+  return grossCents - Math.round((grossCents * 100) / (100 + ratePercent));
+}
+
 /** What the customer hands over minus what they owe. Negative means short. */
 export function changeDue(tenderedCents: number, totalCents: number): number {
   return tenderedCents - totalCents;

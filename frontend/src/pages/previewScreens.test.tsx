@@ -18,13 +18,11 @@ import { renderWithProviders } from "@/test/renderWithProviders";
 import { CustomersPage } from "./customers/CustomersPage";
 import { DashboardPage } from "./dashboard/DashboardPage";
 import { KitchenPage } from "./kitchen/KitchenPage";
-import { OrdersPage } from "./orders/OrdersPage";
 import { ReportsPage } from "./reports/ReportsPage";
 import { TablesPage } from "./tables/TablesPage";
 
 const SCREENS = [
   { name: "Resumen", render: () => <DashboardPage /> },
-  { name: "Comandas", render: () => <OrdersPage /> },
   { name: "Cocina", render: () => <KitchenPage /> },
   { name: "Mesas", render: () => <TablesPage /> },
   { name: "Clientes", render: () => <CustomersPage /> },
@@ -84,36 +82,6 @@ describe("the dashboard", () => {
     // A-1042 is preparing; A-1038 is paid and therefore closed.
     expect(screen.getByText("A-1042")).toBeInTheDocument();
     expect(screen.queryByText("A-1038")).not.toBeInTheDocument();
-  });
-});
-
-describe("orders", () => {
-  it("filters the table by status", async () => {
-    renderWithProviders(<OrdersPage />);
-    expect(screen.getByText("A-1038")).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole("button", { name: "Cancelada" }));
-
-    expect(screen.getByText("A-1035")).toBeInTheDocument();
-    expect(screen.queryByText("A-1038")).not.toBeInTheDocument();
-  });
-
-  it("opens a ticket's detail and says it is not real", async () => {
-    renderWithProviders(<OrdersPage />);
-
-    await userEvent.click(screen.getByRole("button", { name: "Ver la comanda A-1042" }));
-
-    const panel = await screen.findByRole("dialog", { name: "Comanda A-1042" });
-    expect(within(panel).getByText("Mesa 7")).toBeInTheDocument();
-    expect(within(panel).getByText(/no existe en el servidor/)).toBeInTheDocument();
-  });
-
-  it("says so when a filter matches nothing", async () => {
-    renderWithProviders(<OrdersPage />);
-
-    await userEvent.click(screen.getByRole("button", { name: "Lista" }));
-
-    expect(screen.getByText("A-1041")).toBeInTheDocument();
   });
 });
 

@@ -180,6 +180,278 @@ export interface paths {
     patch: operations["categories_partial_update"];
     trace?: never;
   };
+  "/api/v1/costing/expense-types/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List expense types
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["costing_expense_types_list"];
+    put?: never;
+    /**
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    post: operations["costing_expense_types_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/costing/expense-types/{id}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Retrieve an expense type
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["costing_expense_types_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    patch: operations["costing_expense_types_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/costing/options/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List sizes and extras with their costs
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["costing_options_list"];
+    put?: never;
+    /**
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    post: operations["costing_options_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/costing/options/{id}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Retrieve a size or extra
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    get: operations["costing_options_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * @description Wrap every response body in the project envelope.
+     *
+     *     Paginated list responses and error responses are already enveloped by
+     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
+     *     handler, so they pass through untouched. Everything else -- retrieve,
+     *     create, update -- gets wrapped here, which is what keeps the generated
+     *     TypeScript client's response type uniform.
+     */
+    patch: operations["costing_options_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/costing/parameters/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Every parameter as it stands today
+     * @description The calculation base table. A change is a new row; history is kept.
+     */
+    get: operations["costing_parameters_list"];
+    put?: never;
+    /**
+     * Add a value, from today or a later day
+     * @description The calculation base table. A change is a new row; history is kept.
+     */
+    post: operations["costing_parameters_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/costing/parameters/history/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Every value ever set
+     * @description The calculation base table. A change is a new row; history is kept.
+     */
+    get: operations["costing_parameters_history_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/costing/products/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List products with their costs
+     * @description No delete: a product is deactivated.
+     */
+    get: operations["costing_products_list"];
+    put?: never;
+    /**
+     * Create a product
+     * @description No delete: a product is deactivated.
+     */
+    post: operations["costing_products_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/costing/products/{id}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Retrieve a product with its costs
+     * @description No delete: a product is deactivated.
+     */
+    get: operations["costing_products_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update a product
+     * @description No delete: a product is deactivated.
+     */
+    patch: operations["costing_products_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/costing/products/{id}/publish/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Make the computed price the menu price
+     * @description No delete: a product is deactivated.
+     */
+    post: operations["costing_products_publish_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/costing/products/preview/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cost and price of a product being typed; stores nothing
+     * @description No delete: a product is deactivated.
+     */
+    post: operations["costing_products_preview_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/csrf/": {
     parameters: {
       query?: never;
@@ -284,6 +556,87 @@ export interface paths {
      *     stale values for fields it does not manage.
      */
     patch: operations["me_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/menu/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The menu
+     * @description What the till sells: published prices, IVA included, and no cost.
+     */
+    get: operations["menu_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orders/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List registered orders
+     * @description No update and no delete: an order is a record of what was sold.
+     */
+    get: operations["orders_list"];
+    put?: never;
+    /** @description No update and no delete: an order is a record of what was sold. */
+    post: operations["orders_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orders/{id}/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Retrieve a registered order
+     * @description No update and no delete: an order is a record of what was sold.
+     */
+    get: operations["orders_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orders/{id}/costs/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * What each line cost when it was sold
+     * @description No update and no delete: an order is a record of what was sold.
+     */
+    get: operations["orders_costs_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/purchase-packages/": {
@@ -929,6 +1282,12 @@ export interface components {
      * @enum {string}
      */
     BaseUnitEnum: "g" | "ml" | "each";
+    /**
+     * @description * `unit` - Por unidad
+     *     * `batch` - Por lote
+     * @enum {string}
+     */
+    BasisEnum: "unit" | "batch";
     Brand: {
       readonly id: number;
       /** Nombre */
@@ -948,6 +1307,32 @@ export interface components {
       /** Activo */
       active?: boolean;
     };
+    /** @description Per unit sold, in pesos. */
+    Breakdown: {
+      /** Format: decimal */
+      base: string;
+      /** Format: decimal */
+      labor: string;
+      /** Format: decimal */
+      electricity: string;
+      /** Format: decimal */
+      water: string;
+      expenses: components["schemas"]["ExpenseShare"][];
+      /** Format: decimal */
+      additional: string;
+      /** Format: decimal */
+      cost: string;
+      /** Format: decimal */
+      margin: string;
+      /** Format: decimal */
+      net: string;
+      /** Format: decimal */
+      iva: string;
+      /** Format: decimal */
+      price: string;
+      /** Format: decimal */
+      iva_percent: string;
+    };
     Category: {
       readonly id: number;
       name: string;
@@ -957,6 +1342,15 @@ export interface components {
       /** Activo */
       active?: boolean;
     };
+    /**
+     * @description * `pizza` - Pizza
+     *     * `starter` - Entrada
+     *     * `pasta` - Pasta
+     *     * `drink` - Bebida
+     *     * `dessert` - Postre
+     * @enum {string}
+     */
+    CategoryEnum: "pizza" | "starter" | "pasta" | "drink" | "dessert";
     CategoryRequest: {
       name: string;
       slug: string;
@@ -964,6 +1358,44 @@ export interface components {
       sort_order?: number;
       /** Activo */
       active?: boolean;
+    };
+    /** @description Typed pesos, or an ingredient and how much of it (``qty`` with its unit). */
+    CostLine: {
+      readonly id: number;
+      kind: components["schemas"]["CostLineKindEnum"];
+      basis: components["schemas"]["BasisEnum"];
+      /** Descripción */
+      description?: string;
+      expense_type?: number | null;
+      ingredient?: number | null;
+      /** Format: decimal */
+      amount?: string | null;
+      /** Format: decimal */
+      readonly qty_base: string;
+      readonly base_unit: string | null;
+      readonly name: string;
+      /** Format: decimal */
+      readonly line_total: string;
+    };
+    /**
+     * @description * `base` - Costo base
+     *     * `expense` - Otro gasto
+     * @enum {string}
+     */
+    CostLineKindEnum: "base" | "expense";
+    /** @description Typed pesos, or an ingredient and how much of it (``qty`` with its unit). */
+    CostLineRequest: {
+      kind: components["schemas"]["CostLineKindEnum"];
+      basis: components["schemas"]["BasisEnum"];
+      /** Descripción */
+      description?: string;
+      expense_type?: number | null;
+      ingredient?: number | null;
+      /** Format: decimal */
+      amount?: string | null;
+      /** Format: decimal */
+      qty?: string | null;
+      entry_unit?: (components["schemas"]["UnitEnum"] | components["schemas"]["NullEnum"]) | null;
     };
     /**
      * @description * `daily` - Diario
@@ -1015,6 +1447,24 @@ export interface components {
      * @enum {string}
      */
     DueTypeEnum: "best_before" | "expiry";
+    ExpenseShare: {
+      description: string;
+      /** Format: decimal */
+      amount: string;
+    };
+    ExpenseType: {
+      readonly id: number;
+      /** Nombre */
+      name: string;
+      /** Activo */
+      active?: boolean;
+    };
+    ExpenseTypeRequest: {
+      /** Nombre */
+      name: string;
+      /** Activo */
+      active?: boolean;
+    };
     Ingredient: {
       readonly id: number;
       name: string;
@@ -1161,6 +1611,28 @@ export interface components {
       active?: boolean;
     };
     /**
+     * @description * `iva_percent` - IVA (%)
+     *     * `daily_wage` - Salario diario de cocina
+     *     * `weekly_hours` - Horas de la semana laboral
+     *     * `integration_factor` - Factor de integración
+     *     * `burden_percent` - Cuotas patronales (%)
+     *     * `kwh_price` - Precio por kWh
+     *     * `water_price_m3` - Precio del agua por m³
+     *     * `markup_percent` - Ganancia general sobre el costo (%)
+     *     * `rounding_step` - Redondear el precio hacia arriba a
+     * @enum {string}
+     */
+    KeyEnum:
+      | "iva_percent"
+      | "daily_wage"
+      | "weekly_hours"
+      | "integration_factor"
+      | "burden_percent"
+      | "kwh_price"
+      | "water_price_m3"
+      | "markup_percent"
+      | "rounding_step";
+    /**
      * @description * `es` - Espanol
      *     * `en` - English
      * @enum {string}
@@ -1207,6 +1679,86 @@ export interface components {
       readonly permissions: string[];
       readonly admin_url: string | null;
     };
+    Menu: {
+      /** Format: decimal */
+      iva_percent: string;
+      products: components["schemas"]["MenuProduct"][];
+      options: components["schemas"]["MenuChoice"][];
+    };
+    MenuChoice: {
+      readonly id: number;
+      /** Categoría */
+      category: components["schemas"]["CategoryEnum"];
+      /** Clase */
+      kind: components["schemas"]["MenuOptionKindEnum"];
+      /** Nombre */
+      name: string;
+      /**
+       * Suma al precio, IVA incluido
+       * Format: decimal
+       */
+      price: string;
+    };
+    /** @description Management view, cost included. The till reads :class:`MenuChoiceSerializer`. */
+    MenuOption: {
+      readonly id: number;
+      /** Categoría */
+      category: components["schemas"]["CategoryEnum"];
+      /** Clase */
+      kind: components["schemas"]["MenuOptionKindEnum"];
+      /** Nombre */
+      name: string;
+      /**
+       * Suma al precio, IVA incluido
+       * Format: decimal
+       */
+      price: string;
+      /**
+       * Suma al costo
+       * Format: decimal
+       */
+      cost: string;
+      /** Activo */
+      active?: boolean;
+    };
+    /**
+     * @description * `size` - Tamaño
+     *     * `extra` - Extra
+     * @enum {string}
+     */
+    MenuOptionKindEnum: "size" | "extra";
+    /** @description Management view, cost included. The till reads :class:`MenuChoiceSerializer`. */
+    MenuOptionRequest: {
+      /** Categoría */
+      category: components["schemas"]["CategoryEnum"];
+      /** Clase */
+      kind: components["schemas"]["MenuOptionKindEnum"];
+      /** Nombre */
+      name: string;
+      /**
+       * Suma al precio, IVA incluido
+       * Format: decimal
+       */
+      price: string;
+      /**
+       * Suma al costo
+       * Format: decimal
+       */
+      cost: string;
+      /** Activo */
+      active?: boolean;
+    };
+    MenuProduct: {
+      readonly id: number;
+      /** Nombre */
+      name: string;
+      /** Categoría */
+      category: components["schemas"]["CategoryEnum"];
+      /** Format: decimal */
+      readonly price: string;
+      /** Disponible hoy */
+      available?: boolean;
+    };
     /**
      * @description * `purchase_receive` - Entrada
      *     * `waste` - Merma
@@ -1215,8 +1767,125 @@ export interface components {
      * @enum {string}
      */
     MovementTypeEnum: "purchase_receive" | "waste" | "count_adjust" | "correction";
+    NewOrderLine: {
+      product: number;
+      options?: number[];
+      quantity: number;
+      note?: string;
+    };
+    NewOrderLineRequest: {
+      product: number;
+      options?: number[];
+      quantity: number;
+      note?: string;
+    };
     /** @enum {unknown} */
     NullEnum: null;
+    Order: {
+      readonly id: number;
+      readonly folio: string;
+      /**
+       * Fecha de operación
+       * Format: date
+       * @description Día de venta al que pertenece, que no siempre es el día del calendario.
+       */
+      readonly business_date: string;
+      /**
+       * Ocurrió el
+       * Format: date-time
+       * @description Cuándo pasó en la realidad, que puede ser antes de cuando se registró.
+       */
+      readonly occurred_at: string;
+      readonly order_type: components["schemas"]["OrderTypeEnum"];
+      readonly table: string;
+      readonly customer_name: string;
+      readonly address: string;
+      readonly kitchen_note: string;
+      readonly payment_method: components["schemas"]["PaymentMethodEnum"];
+      /** Format: decimal */
+      readonly iva_percent: string;
+      readonly discount_percent: number;
+      readonly tip_percent: number;
+      /** Format: decimal */
+      readonly subtotal: string;
+      /** Format: decimal */
+      readonly discount: string;
+      /** Format: decimal */
+      readonly tax: string;
+      /** Format: decimal */
+      readonly tip: string;
+      /** Format: decimal */
+      readonly total: string;
+      readonly lines: components["schemas"]["OrderLine"][];
+    };
+    OrderCostLine: {
+      name: string;
+      quantity: number;
+      /** Format: decimal */
+      unit_price: string;
+      breakdown: components["schemas"]["Breakdown"] | null;
+    };
+    /** @description Frozen when the order was registered. */
+    OrderCosts: {
+      lines: components["schemas"]["OrderCostLine"][];
+    };
+    OrderCreate: {
+      order_type: components["schemas"]["OrderTypeEnum"];
+      table?: string;
+      customer_name?: string;
+      address?: string;
+      kitchen_note?: string;
+      payment_method: components["schemas"]["PaymentMethodEnum"];
+      /** @default 0 */
+      discount_percent: number;
+      /** @default 0 */
+      tip_percent: number;
+      lines: components["schemas"]["NewOrderLine"][];
+      /**
+       * Format: decimal
+       * @description The total the customer was told.
+       */
+      expected_total: string;
+    };
+    OrderCreateRequest: {
+      order_type: components["schemas"]["OrderTypeEnum"];
+      table?: string;
+      customer_name?: string;
+      address?: string;
+      kitchen_note?: string;
+      payment_method: components["schemas"]["PaymentMethodEnum"];
+      /** @default 0 */
+      discount_percent: number;
+      /** @default 0 */
+      tip_percent: number;
+      lines: components["schemas"]["NewOrderLineRequest"][];
+      /**
+       * Format: decimal
+       * @description The total the customer was told.
+       */
+      expected_total: string;
+    };
+    OrderLine: {
+      readonly id: number;
+      readonly name: string;
+      readonly options: components["schemas"]["OrderedOption"][];
+      readonly note: string;
+      /** Format: decimal */
+      readonly unit_price: string;
+      readonly quantity: number;
+    };
+    /**
+     * @description * `table` - Mesa
+     *     * `togo` - Para llevar
+     *     * `delivery` - A domicilio
+     * @enum {string}
+     */
+    OrderTypeEnum: "table" | "togo" | "delivery";
+    OrderedOption: {
+      name: string;
+      /** Format: decimal */
+      price: string;
+    };
     PaginatedBrandList: {
       /** @example true */
       success: boolean;
@@ -1279,10 +1948,165 @@ export interface components {
         previous?: string | null;
       };
     };
+    PaginatedExpenseTypeList: {
+      /** @example true */
+      success: boolean;
+      data: components["schemas"]["ExpenseType"][];
+      error: {
+        /**
+         * @description Stable machine identifier. Safe to branch on; it is never reworded.
+         * @example validation_failed
+         */
+        code: string;
+        /** @description Operator-facing and translated. Do not branch on this. */
+        message: string;
+        /** @description Per-field errors, keyed by field name. */
+        details: {
+          [key: string]: unknown;
+        };
+      } | null;
+      meta: {
+        correlation_id?: string;
+        /** @example 137 */
+        total?: number;
+        /** @example 1 */
+        page?: number;
+        /** @example 3 */
+        pages?: number;
+        /** @example 50 */
+        page_size?: number;
+        next?: string | null;
+        previous?: string | null;
+      };
+    };
     PaginatedIngredientList: {
       /** @example true */
       success: boolean;
       data: components["schemas"]["Ingredient"][];
+      error: {
+        /**
+         * @description Stable machine identifier. Safe to branch on; it is never reworded.
+         * @example validation_failed
+         */
+        code: string;
+        /** @description Operator-facing and translated. Do not branch on this. */
+        message: string;
+        /** @description Per-field errors, keyed by field name. */
+        details: {
+          [key: string]: unknown;
+        };
+      } | null;
+      meta: {
+        correlation_id?: string;
+        /** @example 137 */
+        total?: number;
+        /** @example 1 */
+        page?: number;
+        /** @example 3 */
+        pages?: number;
+        /** @example 50 */
+        page_size?: number;
+        next?: string | null;
+        previous?: string | null;
+      };
+    };
+    PaginatedMenuOptionList: {
+      /** @example true */
+      success: boolean;
+      data: components["schemas"]["MenuOption"][];
+      error: {
+        /**
+         * @description Stable machine identifier. Safe to branch on; it is never reworded.
+         * @example validation_failed
+         */
+        code: string;
+        /** @description Operator-facing and translated. Do not branch on this. */
+        message: string;
+        /** @description Per-field errors, keyed by field name. */
+        details: {
+          [key: string]: unknown;
+        };
+      } | null;
+      meta: {
+        correlation_id?: string;
+        /** @example 137 */
+        total?: number;
+        /** @example 1 */
+        page?: number;
+        /** @example 3 */
+        pages?: number;
+        /** @example 50 */
+        page_size?: number;
+        next?: string | null;
+        previous?: string | null;
+      };
+    };
+    PaginatedOrderList: {
+      /** @example true */
+      success: boolean;
+      data: components["schemas"]["Order"][];
+      error: {
+        /**
+         * @description Stable machine identifier. Safe to branch on; it is never reworded.
+         * @example validation_failed
+         */
+        code: string;
+        /** @description Operator-facing and translated. Do not branch on this. */
+        message: string;
+        /** @description Per-field errors, keyed by field name. */
+        details: {
+          [key: string]: unknown;
+        };
+      } | null;
+      meta: {
+        correlation_id?: string;
+        /** @example 137 */
+        total?: number;
+        /** @example 1 */
+        page?: number;
+        /** @example 3 */
+        pages?: number;
+        /** @example 50 */
+        page_size?: number;
+        next?: string | null;
+        previous?: string | null;
+      };
+    };
+    PaginatedParameterList: {
+      /** @example true */
+      success: boolean;
+      data: components["schemas"]["Parameter"][];
+      error: {
+        /**
+         * @description Stable machine identifier. Safe to branch on; it is never reworded.
+         * @example validation_failed
+         */
+        code: string;
+        /** @description Operator-facing and translated. Do not branch on this. */
+        message: string;
+        /** @description Per-field errors, keyed by field name. */
+        details: {
+          [key: string]: unknown;
+        };
+      } | null;
+      meta: {
+        correlation_id?: string;
+        /** @example 137 */
+        total?: number;
+        /** @example 1 */
+        page?: number;
+        /** @example 3 */
+        pages?: number;
+        /** @example 50 */
+        page_size?: number;
+        next?: string | null;
+        previous?: string | null;
+      };
+    };
+    PaginatedParameterValueList: {
+      /** @example true */
+      success: boolean;
+      data: components["schemas"]["ParameterValue"][];
       error: {
         /**
          * @description Stable machine identifier. Safe to branch on; it is never reworded.
@@ -1345,6 +2169,37 @@ export interface components {
       /** @example true */
       success: boolean;
       data: components["schemas"]["Receipt"][];
+      error: {
+        /**
+         * @description Stable machine identifier. Safe to branch on; it is never reworded.
+         * @example validation_failed
+         */
+        code: string;
+        /** @description Operator-facing and translated. Do not branch on this. */
+        message: string;
+        /** @description Per-field errors, keyed by field name. */
+        details: {
+          [key: string]: unknown;
+        };
+      } | null;
+      meta: {
+        correlation_id?: string;
+        /** @example 137 */
+        total?: number;
+        /** @example 1 */
+        page?: number;
+        /** @example 3 */
+        pages?: number;
+        /** @example 50 */
+        page_size?: number;
+        next?: string | null;
+        previous?: string | null;
+      };
+    };
+    PaginatedSaleProductList: {
+      /** @example true */
+      success: boolean;
+      data: components["schemas"]["SaleProduct"][];
       error: {
         /**
          * @description Stable machine identifier. Safe to branch on; it is never reworded.
@@ -1527,6 +2382,46 @@ export interface components {
         previous?: string | null;
       };
     };
+    /** @description A parameter as it stands today: the default, the owner's value and which wins. */
+    Parameter: {
+      key: components["schemas"]["KeyEnum"];
+      /** Format: decimal */
+      default: string | null;
+      /** Format: decimal */
+      custom: string | null;
+      /** Format: decimal */
+      value: string | null;
+      source:
+        (components["schemas"]["ParameterSourceEnum"] | components["schemas"]["NullEnum"]) | null;
+      note: string;
+    };
+    /**
+     * @description * `default` - Predeterminado
+     *     * `custom` - Propio
+     * @enum {string}
+     */
+    ParameterSourceEnum: "default" | "custom";
+    ParameterValue: {
+      readonly id: number;
+      key: components["schemas"]["KeyEnum"];
+      source: components["schemas"]["ParameterSourceEnum"];
+      /** Format: decimal */
+      value?: string | null;
+      /** Format: date */
+      effective_from?: string;
+      note?: string;
+      /** Format: date-time */
+      readonly created_at: string;
+    };
+    ParameterValueRequest: {
+      key: components["schemas"]["KeyEnum"];
+      source: components["schemas"]["ParameterSourceEnum"];
+      /** Format: decimal */
+      value?: string | null;
+      /** Format: date */
+      effective_from?: string;
+      note?: string;
+    };
     PatchedBrandRequest: {
       /** Nombre */
       name?: string;
@@ -1541,6 +2436,12 @@ export interface components {
       slug?: string;
       /** Orden */
       sort_order?: number;
+      /** Activo */
+      active?: boolean;
+    };
+    PatchedExpenseTypeRequest: {
+      /** Nombre */
+      name?: string;
       /** Activo */
       active?: boolean;
     };
@@ -1644,6 +2545,27 @@ export interface components {
        */
       language?: components["schemas"]["LanguageEnum"];
     };
+    /** @description Management view, cost included. The till reads :class:`MenuChoiceSerializer`. */
+    PatchedMenuOptionRequest: {
+      /** Categoría */
+      category?: components["schemas"]["CategoryEnum"];
+      /** Clase */
+      kind?: components["schemas"]["MenuOptionKindEnum"];
+      /** Nombre */
+      name?: string;
+      /**
+       * Suma al precio, IVA incluido
+       * Format: decimal
+       */
+      price?: string;
+      /**
+       * Suma al costo
+       * Format: decimal
+       */
+      cost?: string;
+      /** Activo */
+      active?: boolean;
+    };
     /**
      * @description Accepts a package size in a human unit and converts it once, here.
      *
@@ -1678,6 +2600,37 @@ export interface components {
       qty?: string;
       unit?: components["schemas"]["UnitEnum"];
     };
+    PatchedSaleProductRequest: {
+      /** Nombre */
+      name?: string;
+      /** Categoría */
+      category?: components["schemas"]["CategoryEnum"];
+      /** Disponible hoy */
+      available?: boolean;
+      /** Activo */
+      active?: boolean;
+      /** Unidades por lote */
+      batch_yield?: number;
+      /** Minutos de cocina por lote */
+      labor_minutes?: number;
+      /**
+       * Electricidad por lote (kWh)
+       * Format: decimal
+       */
+      kwh?: string;
+      /**
+       * Agua por lote (L)
+       * Format: decimal
+       */
+      water_litres?: string;
+      /**
+       * Ganancia sobre el costo (%)
+       * Format: decimal
+       * @description En blanco: se aplica la ganancia general.
+       */
+      markup_percent?: string | null;
+      cost_lines?: components["schemas"]["CostLineRequest"][];
+    };
     PatchedStockCountRequest: {
       /** Nombre */
       name?: string;
@@ -1695,6 +2648,53 @@ export interface components {
        * Format: date
        */
       expires_on?: string;
+    };
+    /**
+     * @description * `cash` - Efectivo
+     *     * `card` - Tarjeta
+     *     * `transfer` - Transferencia
+     * @enum {string}
+     */
+    PaymentMethodEnum: "cash" | "card" | "transfer";
+    /** @description A product being typed: nothing is required and nothing is stored. */
+    PreviewRequest: {
+      name?: string;
+      category?: components["schemas"]["CategoryEnum"];
+      /** Disponible hoy */
+      available?: boolean;
+      /** Activo */
+      active?: boolean;
+      /** Unidades por lote */
+      batch_yield?: number;
+      /** Minutos de cocina por lote */
+      labor_minutes?: number;
+      /**
+       * Electricidad por lote (kWh)
+       * Format: decimal
+       */
+      kwh?: string;
+      /**
+       * Agua por lote (L)
+       * Format: decimal
+       */
+      water_litres?: string;
+      /**
+       * Ganancia sobre el costo (%)
+       * Format: decimal
+       * @description En blanco: se aplica la ganancia general.
+       */
+      markup_percent?: string | null;
+      cost_lines?: components["schemas"]["CostLineRequest"][];
+    };
+    PreviewResult: {
+      computed: components["schemas"]["Breakdown"] | null;
+    };
+    PublishRequest: {
+      /**
+       * Format: decimal
+       * @description The computed price the person is looking at.
+       */
+      price: string;
     };
     PurchasePackage: {
       readonly id: number;
@@ -1923,8 +2923,72 @@ export interface components {
     ReversalRequest: {
       note: string;
     };
-    /** @enum {string} */
-    SourceEnum: "receipt" | "waste" | "count";
+    SaleProduct: {
+      readonly id: number;
+      /** Nombre */
+      name: string;
+      /** Categoría */
+      category: components["schemas"]["CategoryEnum"];
+      /** Disponible hoy */
+      available?: boolean;
+      /** Activo */
+      active?: boolean;
+      /** Unidades por lote */
+      batch_yield?: number;
+      /** Minutos de cocina por lote */
+      labor_minutes?: number;
+      /**
+       * Electricidad por lote (kWh)
+       * Format: decimal
+       */
+      kwh?: string;
+      /**
+       * Agua por lote (L)
+       * Format: decimal
+       */
+      water_litres?: string;
+      /**
+       * Ganancia sobre el costo (%)
+       * Format: decimal
+       * @description En blanco: se aplica la ganancia general.
+       */
+      markup_percent?: string | null;
+      cost_lines?: components["schemas"]["CostLine"][];
+      /** Format: decimal */
+      readonly price: string | null;
+      readonly computed: components["schemas"]["Breakdown"] | null;
+    };
+    SaleProductRequest: {
+      /** Nombre */
+      name: string;
+      /** Categoría */
+      category: components["schemas"]["CategoryEnum"];
+      /** Disponible hoy */
+      available?: boolean;
+      /** Activo */
+      active?: boolean;
+      /** Unidades por lote */
+      batch_yield?: number;
+      /** Minutos de cocina por lote */
+      labor_minutes?: number;
+      /**
+       * Electricidad por lote (kWh)
+       * Format: decimal
+       */
+      kwh?: string;
+      /**
+       * Agua por lote (L)
+       * Format: decimal
+       */
+      water_litres?: string;
+      /**
+       * Ganancia sobre el costo (%)
+       * Format: decimal
+       * @description En blanco: se aplica la ganancia general.
+       */
+      markup_percent?: string | null;
+      cost_lines?: components["schemas"]["CostLineRequest"][];
+    };
     /**
      * @description * `draft` - Borrador
      *     * `submitted` - Por aprobar
@@ -2116,8 +3180,11 @@ export interface components {
       readonly reversed_by: number | null;
       /** @description El documento que generó esto, que es donde se corrige. */
       readonly source:
-        (components["schemas"]["SourceEnum"] | components["schemas"]["NullEnum"]) | null;
+        | (components["schemas"]["StockMovementSourceEnum"] | components["schemas"]["NullEnum"])
+        | null;
     };
+    /** @enum {string} */
+    StockMovementSourceEnum: "receipt" | "waste" | "count";
     /** @description How many tracked ingredients are in each state. */
     StockSummary: {
       out: number;
@@ -2679,6 +3746,772 @@ export interface operations {
       };
     };
   };
+  costing_expense_types_list: {
+    parameters: {
+      query?: {
+        active?: boolean;
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
+        /** @description Un número de página dentro del conjunto de resultados paginado. */
+        page?: number;
+        /** @description Número de resultados a devolver por página. */
+        page_size?: number;
+        /** @description Un término de búsqueda. */
+        search?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedExpenseTypeList"];
+        };
+      };
+    };
+  };
+  costing_expense_types_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ExpenseTypeRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["ExpenseTypeRequest"];
+        "multipart/form-data": components["schemas"]["ExpenseTypeRequest"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["ExpenseType"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  costing_expense_types_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este tipo de gasto. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["ExpenseType"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  costing_expense_types_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este tipo de gasto. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["PatchedExpenseTypeRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["PatchedExpenseTypeRequest"];
+        "multipart/form-data": components["schemas"]["PatchedExpenseTypeRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["ExpenseType"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  costing_options_list: {
+    parameters: {
+      query?: {
+        active?: boolean;
+        /**
+         * @description * `pizza` - Pizza
+         *     * `starter` - Entrada
+         *     * `pasta` - Pasta
+         *     * `drink` - Bebida
+         *     * `dessert` - Postre
+         */
+        category?: "dessert" | "drink" | "pasta" | "pizza" | "starter";
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
+        /** @description Un número de página dentro del conjunto de resultados paginado. */
+        page?: number;
+        /** @description Número de resultados a devolver por página. */
+        page_size?: number;
+        /** @description Un término de búsqueda. */
+        search?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedMenuOptionList"];
+        };
+      };
+    };
+  };
+  costing_options_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MenuOptionRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["MenuOptionRequest"];
+        "multipart/form-data": components["schemas"]["MenuOptionRequest"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["MenuOption"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  costing_options_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este opción del menú. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["MenuOption"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  costing_options_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este opción del menú. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["PatchedMenuOptionRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["PatchedMenuOptionRequest"];
+        "multipart/form-data": components["schemas"]["PatchedMenuOptionRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["MenuOption"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  costing_parameters_list: {
+    parameters: {
+      query?: {
+        /**
+         * @description * `iva_percent` - IVA (%)
+         *     * `daily_wage` - Salario diario de cocina
+         *     * `weekly_hours` - Horas de la semana laboral
+         *     * `integration_factor` - Factor de integración
+         *     * `burden_percent` - Cuotas patronales (%)
+         *     * `kwh_price` - Precio por kWh
+         *     * `water_price_m3` - Precio del agua por m³
+         *     * `markup_percent` - Ganancia general sobre el costo (%)
+         *     * `rounding_step` - Redondear el precio hacia arriba a
+         */
+        key?:
+          | "burden_percent"
+          | "daily_wage"
+          | "integration_factor"
+          | "iva_percent"
+          | "kwh_price"
+          | "markup_percent"
+          | "rounding_step"
+          | "water_price_m3"
+          | "weekly_hours";
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
+        /** @description Un número de página dentro del conjunto de resultados paginado. */
+        page?: number;
+        /** @description Número de resultados a devolver por página. */
+        page_size?: number;
+        /** @description Un término de búsqueda. */
+        search?: string;
+        /**
+         * @description * `default` - Predeterminado
+         *     * `custom` - Propio
+         */
+        source?: "custom" | "default";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedParameterList"];
+        };
+      };
+    };
+  };
+  costing_parameters_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ParameterValueRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["ParameterValueRequest"];
+        "multipart/form-data": components["schemas"]["ParameterValueRequest"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["ParameterValue"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  costing_parameters_history_list: {
+    parameters: {
+      query?: {
+        /**
+         * @description * `iva_percent` - IVA (%)
+         *     * `daily_wage` - Salario diario de cocina
+         *     * `weekly_hours` - Horas de la semana laboral
+         *     * `integration_factor` - Factor de integración
+         *     * `burden_percent` - Cuotas patronales (%)
+         *     * `kwh_price` - Precio por kWh
+         *     * `water_price_m3` - Precio del agua por m³
+         *     * `markup_percent` - Ganancia general sobre el costo (%)
+         *     * `rounding_step` - Redondear el precio hacia arriba a
+         */
+        key?:
+          | "burden_percent"
+          | "daily_wage"
+          | "integration_factor"
+          | "iva_percent"
+          | "kwh_price"
+          | "markup_percent"
+          | "rounding_step"
+          | "water_price_m3"
+          | "weekly_hours";
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
+        /** @description Un número de página dentro del conjunto de resultados paginado. */
+        page?: number;
+        /** @description Número de resultados a devolver por página. */
+        page_size?: number;
+        /** @description Un término de búsqueda. */
+        search?: string;
+        /**
+         * @description * `default` - Predeterminado
+         *     * `custom` - Propio
+         */
+        source?: "custom" | "default";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedParameterValueList"];
+        };
+      };
+    };
+  };
+  costing_products_list: {
+    parameters: {
+      query?: {
+        active?: boolean;
+        /**
+         * @description * `pizza` - Pizza
+         *     * `starter` - Entrada
+         *     * `pasta` - Pasta
+         *     * `drink` - Bebida
+         *     * `dessert` - Postre
+         */
+        category?: "dessert" | "drink" | "pasta" | "pizza" | "starter";
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
+        /** @description Un número de página dentro del conjunto de resultados paginado. */
+        page?: number;
+        /** @description Número de resultados a devolver por página. */
+        page_size?: number;
+        /** @description Un término de búsqueda. */
+        search?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedSaleProductList"];
+        };
+      };
+    };
+  };
+  costing_products_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaleProductRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["SaleProductRequest"];
+        "multipart/form-data": components["schemas"]["SaleProductRequest"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["SaleProduct"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  costing_products_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este producto de venta. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["SaleProduct"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  costing_products_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este producto de venta. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["PatchedSaleProductRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["PatchedSaleProductRequest"];
+        "multipart/form-data": components["schemas"]["PatchedSaleProductRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["SaleProduct"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  costing_products_publish_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este producto de venta. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PublishRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["PublishRequest"];
+        "multipart/form-data": components["schemas"]["PublishRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["SaleProduct"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  costing_products_preview_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["PreviewRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["PreviewRequest"];
+        "multipart/form-data": components["schemas"]["PreviewRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["PreviewResult"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
   csrf_retrieve: {
     parameters: {
       query?: never;
@@ -3012,6 +4845,210 @@ export interface operations {
             /** @example true */
             success: boolean;
             data: components["schemas"]["Me"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  menu_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["Menu"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  orders_list: {
+    parameters: {
+      query?: {
+        business_date?: string;
+        /** @description Qué campo usar para ordenar los resultados. */
+        ordering?: string;
+        /** @description Un número de página dentro del conjunto de resultados paginado. */
+        page?: number;
+        /** @description Número de resultados a devolver por página. */
+        page_size?: number;
+        /** @description Un término de búsqueda. */
+        search?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedOrderList"];
+        };
+      };
+    };
+  };
+  orders_create: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Unique per operation. Repeating it returns the first answer. */
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrderCreateRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["OrderCreateRequest"];
+        "multipart/form-data": components["schemas"]["OrderCreateRequest"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["OrderCreate"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  orders_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este comanda. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["Order"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  orders_costs_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Un valor de entero único que identifique este comanda. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["OrderCosts"];
             error: {
               /**
                * @description Stable machine identifier. Safe to branch on; it is never reworded.

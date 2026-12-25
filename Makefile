@@ -62,7 +62,7 @@ migrate: ## Apply migrations
 	$(RUN) python manage.py migrate
 
 migrations: ## Generate migrations for our apps
-	$(RUN) python manage.py makemigrations core accounts catalog
+	$(RUN) python manage.py makemigrations core accounts catalog inventory sales
 
 seed: ## Create or update the preset roles
 	$(RUN) python manage.py seed_roles
@@ -107,7 +107,7 @@ check: lint types security messages-check test ## Everything CI runs
 # 0005 adds the unique name-per-brand index to the same few dozen rows.
 # inventory 0004_drop_lot_active drops a column the ledger replaced; nothing is
 # deployed yet, so no older code can still be reading it.
-	$(RUN) python manage.py lintmigrations --include-apps core accounts catalog inventory \
+	$(RUN) python manage.py lintmigrations --include-apps core accounts catalog inventory sales \
 		--ignore-name 0003_user_username 0004_unit_cost_precision \
 		0005_ingredient_catalog_ingredient_unique_name_per_brand 0004_drop_lot_active
 	@echo ""

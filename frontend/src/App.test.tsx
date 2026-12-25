@@ -601,6 +601,8 @@ describe("App", () => {
     });
 
     it("reaches the register from the sidebar", async () => {
+      const permissions = ["sales.view_menu", "sales.create_order"];
+      server.use(http.get(API.me, () => okJson(makeMe({ permissions }))));
       renderWithProviders(<App />);
       const nav = await screen.findByRole("navigation", { name: "Navegación principal" });
 

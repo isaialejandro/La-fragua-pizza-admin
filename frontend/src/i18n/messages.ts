@@ -10,6 +10,7 @@
  * carries `name_es` and `name_en` as real columns. This file is the chrome.
  */
 
+import { costingEn, costingEs } from "./costing";
 import { inventoryEn, inventoryEs } from "./inventory";
 
 export const LOCALES = ["es", "en"] as const;
@@ -22,6 +23,7 @@ export function isLocale(value: unknown): value is Locale {
 
 const es = {
   ...inventoryEs,
+  ...costingEs,
   "app.name": "La Fragua Pizza Mx",
   "app.subtitle": "Administración",
   "app.skipToContent": "Saltar al contenido",
@@ -93,6 +95,7 @@ const es = {
   "pay.app": "Aplicación",
 
   "order.id": "Folio",
+  "order.customer": "Cliente",
   "order.where": "Origen",
   "order.status": "Estado",
   "order.items": "Artículos",
@@ -111,12 +114,11 @@ const es = {
   "order.status.paid": "Cobrada",
   "order.status.void": "Cancelada",
 
-  "orders.caption": "Las comandas del turno y en qué paró cada una.",
-  "orders.filterLabel": "Filtrar por estado",
+  "orders.caption": "Las comandas registradas, con sus importes finales.",
+  "orders.empty": "Todavía no hay comandas",
+  "orders.emptyHint": "Las que cobres en Punto de venta aparecen aquí.",
   "orders.view": "Ver la comanda {id}",
   "orders.detail": "Comanda {id}",
-  "orders.noneWithStatus": "Ninguna comanda con ese estado.",
-  "orders.detailPreviewNote": "Datos de ejemplo: esta comanda no existe en el servidor.",
 
   "kitchen.caption": "Las comandas en la barra, la más vieja primero.",
   "kitchen.queued": "En espera",
@@ -226,8 +228,6 @@ const es = {
   "kitchen.lateAfter": "Pasó de {n} minutos: avisar al mesero.",
   "kitchen.saveSettings": "Guardar ajustes",
   "kitchen.settingsNote": "Aplican a esta pantalla en este dispositivo.",
-  "orders.search": "Buscar comanda",
-  "orders.searchPlaceholder": "Buscar por comanda, mesa o mesero",
   "orders.actions": "Acciones",
   "validate.money": "Escribe un monto mayor que cero, con hasta 2 decimales.",
   "pos.orderType": "Tipo de pedido",
@@ -258,13 +258,7 @@ const es = {
   "pos.transfer": "Transferencia",
   "pos.printTicket": "Imprimir ticket",
   "pos.startHint": "Elige un producto para empezar la comanda.",
-  "pos.size.small": "Chica",
-  "pos.size.medium": "Mediana",
-  "pos.size.large": "Grande",
   "pos.included": "incluido",
-  "pos.extra.cheese": "Queso extra",
-  "pos.extra.crust": "Orilla rellena",
-  "pos.extra.bacon": "Tocino",
   "pos.shortAlert": "El cobro en efectivo no puede quedar corto.",
   "pos.from": "Faltan {amount}",
   "pos.paidFor": "Total a cobrar",
@@ -277,11 +271,17 @@ const es = {
   "pos.category.drink": "Bebidas",
   "pos.category.dessert": "Postres",
   "pos.soldOut": "Agotado",
+  "pos.alreadySold":
+    "Esta comanda ya quedó registrada. Revísala en Comandas y luego límpiala aquí.",
+  "pos.saved": "Comanda {id} registrada.",
+  "pos.gone": "{name} ya no está a la venta. Quítalo de la comanda.",
+  "pos.noMenu": "Todavía no hay nada a la venta",
+  "pos.noMenuHint": "Un producto aparece aquí cuando se publica su precio en Costeo y precios.",
   "pos.ticket": "Comanda",
   "pos.clear": "Vaciar",
   "pos.empty": "Toca un producto para empezar.",
   "pos.subtotal": "Subtotal",
-  "pos.tax": "IVA ({rate}%)",
+  "pos.tax": "IVA incluido ({rate}%)",
   "pos.total": "Total",
   "pos.charge": "Cobrar · {count} art.",
   "pos.increase": "Agregar uno más de {name}",
@@ -294,9 +294,6 @@ const es = {
   "pos.method": "Forma de pago",
   "pos.pay.cash": "Efectivo",
   "pos.pay.card": "Tarjeta",
-  "pos.notSavedTitle": "Nada se guardó",
-  "pos.notSavedBody":
-    "Así se vería un cobro con {method}, pero todavía no existe el registro de ventas: esta comanda no quedó guardada en ningún lado.",
 
   "auth.signIn": "Iniciar sesión",
 
@@ -496,6 +493,7 @@ const es = {
 
 const en: Record<keyof typeof es, string> = {
   ...inventoryEn,
+  ...costingEn,
   "app.name": "La Fragua Pizza Mx",
   "app.subtitle": "Administration",
   "app.skipToContent": "Skip to content",
@@ -567,6 +565,7 @@ const en: Record<keyof typeof es, string> = {
   "pay.app": "App",
 
   "order.id": "Ticket",
+  "order.customer": "Customer",
   "order.where": "Where",
   "order.status": "Status",
   "order.items": "Items",
@@ -585,12 +584,11 @@ const en: Record<keyof typeof es, string> = {
   "order.status.paid": "Paid",
   "order.status.void": "Voided",
 
-  "orders.caption": "Every ticket of the shift, and what happened to it.",
-  "orders.filterLabel": "Filter by status",
+  "orders.caption": "Registered tickets, with their final amounts.",
+  "orders.empty": "No tickets yet",
+  "orders.emptyHint": "The ones you charge at the register show up here.",
   "orders.view": "View ticket {id}",
   "orders.detail": "Ticket {id}",
-  "orders.noneWithStatus": "No ticket has that status.",
-  "orders.detailPreviewNote": "Example data: this ticket does not exist on the server.",
 
   "kitchen.caption": "What is on the rail, oldest first.",
   "kitchen.queued": "Queued",
@@ -700,8 +698,6 @@ const en: Record<keyof typeof es, string> = {
   "kitchen.lateAfter": "Past {n} minutes: tell the server.",
   "kitchen.saveSettings": "Save settings",
   "kitchen.settingsNote": "Applies to this screen on this device.",
-  "orders.search": "Search an order",
-  "orders.searchPlaceholder": "Search by order, table or server",
   "orders.actions": "Actions",
   "validate.money": "Enter an amount above zero, with up to 2 decimals.",
   "pos.orderType": "Order type",
@@ -732,13 +728,7 @@ const en: Record<keyof typeof es, string> = {
   "pos.transfer": "Transfer",
   "pos.printTicket": "Print the ticket",
   "pos.startHint": "Choose an item to start the ticket.",
-  "pos.size.small": "Small",
-  "pos.size.medium": "Medium",
-  "pos.size.large": "Large",
   "pos.included": "included",
-  "pos.extra.cheese": "Extra cheese",
-  "pos.extra.crust": "Stuffed crust",
-  "pos.extra.bacon": "Bacon",
   "pos.shortAlert": "A cash payment cannot fall short.",
   "pos.from": "{amount} short",
   "pos.paidFor": "Total to charge",
@@ -751,11 +741,16 @@ const en: Record<keyof typeof es, string> = {
   "pos.category.drink": "Drinks",
   "pos.category.dessert": "Desserts",
   "pos.soldOut": "Sold out",
+  "pos.alreadySold": "This ticket is already registered. Check it in Orders, then clear it here.",
+  "pos.saved": "Ticket {id} registered.",
+  "pos.gone": "{name} is no longer on sale. Take it off the ticket.",
+  "pos.noMenu": "Nothing is on sale yet",
+  "pos.noMenuHint": "A product shows up here once its price is published in Costing and prices.",
   "pos.ticket": "Ticket",
   "pos.clear": "Clear",
   "pos.empty": "Tap a product to start.",
   "pos.subtotal": "Subtotal",
-  "pos.tax": "VAT ({rate}%)",
+  "pos.tax": "VAT included ({rate}%)",
   "pos.total": "Total",
   "pos.charge": "Charge · {count} items",
   "pos.increase": "Add one more {name}",
@@ -768,9 +763,6 @@ const en: Record<keyof typeof es, string> = {
   "pos.method": "Payment method",
   "pos.pay.cash": "Cash",
   "pos.pay.card": "Card",
-  "pos.notSavedTitle": "Nothing was saved",
-  "pos.notSavedBody":
-    "This is what taking {method} would look like, but there is no sales ledger yet: this ticket was not recorded anywhere.",
 
   "auth.signIn": "Sign in",
 

@@ -154,13 +154,14 @@ data.
 | `/forgot-password` | Ask for a reset link. Public |
 | `/reset-password/<key>` | Set a new password, from the emailed link. Public, and good for 15 minutes |
 | `/` | **Resumen** — the day at a glance: takings, ticket count, average ticket, open tickets, sales by hour, how people paid. *Preview*, except **Costo de mermas** (last 30 days, by reason), which is real and shown to whoever may see costs |
-| `/pos` | **Punto de venta** — the register: a product grid by category, a running ticket, and a payment dialog that works out the change. *Preview* |
-| `/orders` | **Comandas** — every ticket of the day, filtered by status, each one openable. *Preview* |
+| `/pos` | **Punto de venta** — the register: products with a published price, a running ticket with IVA included, and a payment dialog that works out the change. **Real** |
+| `/orders` | **Comandas** — registered tickets, each one openable. **Real** |
 | `/kitchen` | **Cocina** — the rail: waiting, in the oven, ready, with anything past 15 minutes marked late. *Preview* |
 | `/tables` | **Mesas** — the floor plan, each table free, seated, waiting to pay or needing cleaning. *Preview* |
 | `/catalog/ingredients` | Ingredients: list, search, filter, sort, and the forms. See below. **Real** |
 | `/catalog/categories` | The groups ingredients belong to. Same controls, fewer columns. **Real** |
 | `/catalog/brands` | Ingredient brands. Same screen as categories. **Real** |
+| `/costing` | **Costeo y precios** — what each product costs, and the price it sells for. See [Costing](#costing-and-prices). **Real** |
 | `/inventory/stock` | **Existencias** — what is on the shelves against minimum and par, with each ingredient's history. Works as in [Lists](#lists). **Real** |
 | `/inventory/receipts` | **Compras y facturas** — supplier bills that bring stock in. **Real** |
 | `/inventory/waste` | **Mermas** — what was thrown away and why. **Real** |
@@ -247,6 +248,26 @@ not the package size: leave it empty for dry goods.
 
 The bag itself (1 kg, $120) is a *package*, added from the ingredient's row.
 The bags you actually receive are *lots*.
+
+### Costing and prices
+
+Only roles that may see costs have this screen.
+
+1. **Calculation base table.** IVA, wage, hours, rates, markup and rounding. Each
+   has a default, a custom value, or neither (**Falta**). Nothing is computed
+   until all have a value. Edit one to set a custom value from today or a later
+   day; save it blank to go back to the default. Earlier values stay in its history.
+2. **Sale products.** Give the batch (pieces, minutes, kWh, litres) and its costs:
+   an ingredient and its quantity, an amount in pesos, or another expense such as
+   gas. The breakdown updates as you type.
+3. **Publish.** The menu keeps its price until you press **Publicar**. If wages or
+   IVA change, you see the new computed price next to the published one.
+4. **Sizes and extras.** What each one adds to the price and to the cost.
+
+At the register, prices include IVA. If a price changes while a ticket is open,
+the charge is refused and the ticket shows the new total. A registered ticket
+keeps its price, IVA and costs for good. Only roles that may see costs can open
+its breakdown.
 
 ### Lots and expiry dates
 
@@ -346,9 +367,9 @@ Saving a view under a name is not there yet.
 
 The platform was built before the features. As of today:
 
-- **Only the catalogue and inventory can be managed.** They have their forms,
+- **Only the catalogue, inventory, costing and orders are real.** They have their forms,
   and they talk to the server. Everything else
-  is a **preview**: the register, orders, kitchen, tables, customers and
+  is a **preview**: the dashboard, kitchen, tables, customers and
   reports draw invented data, save nothing, and sit on no backend. They are
   there to settle how the app should look and move before that backend is
   built, and each one says so on its own face.
@@ -356,6 +377,8 @@ The platform was built before the features. As of today:
   oversight: a client-side permission check against a codename no endpoint
   enforces would look like access control and be none. When those screens get
   a server, they get their permissions with it, and not before.
+- **A registered ticket cannot be cancelled or edited**, and selling does not take
+  ingredients out of stock. The table numbers at the register are fixed.
 - **No saved views.** Search, filters and sort live in the address, so a link is
   the way to keep one.
 - **No settings screen.** Language is changed from the header; the business-day
@@ -399,7 +422,7 @@ a superuser may edit any of them or build another.
 |---|---|
 | **Administrador** | Everything |
 | **Gerente de Inventario** | Stock, counts, purchases, costs |
-| **Gerente de Ventas** | Menu, prices, orders, customers, financials |
+| **Gerente de Ventas** | Costing, prices, orders, customers, financials |
 | **Comprador** | Log a purchase and submit a receipt — *cannot* adjust stock, approve its own receipt, or see margins |
 | **Pizzero** | Recipes, batches, waste, counts |
 | **Cajero** | Take orders, reprint tickets |

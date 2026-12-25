@@ -3,18 +3,27 @@
  *
  * The arithmetic is pinned in `cart.test.ts`; this is the screen: that a
  * product is configured and billed, that the ticket's own fields are required
- * before a charge, that cash must cover the total, and -- most importantly --
- * that charging never claims a sale was saved while there is no backend.
+ * before a charge, that cash must cover the total, and that what is sent is what
+ * the customer was told.
  */
 
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+import { beforeEach, describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
 
 import { renderWithProviders } from "@/test/renderWithProviders";
+import { API, failJson, makeMe, makeMenu, makeOrder, okJson, server } from "@/test/server";
 
 import { RegisterPage } from "./RegisterPage";
+
+function signIn(...codes: string[]) {
+  const permissions = codes.map((code) => `sales.${code}`);
+  server.use(http.get(API.me, () => okJson(makeMe({ permissions }))));
+}
+
+beforeEach(() => signIn("view_menu", "create_order", "apply_discount"));
 
 /** Opens the options dialog for a product and adds it with its defaults. */
 async function addProduct(name: string) {
@@ -124,7 +133,7 @@ describe("the register", () => {
     renderWithProviders(<RegisterPage />);
     await addProduct("Margherita");
 
-    await userEvent.type(screen.getByLabelText("Descuento"), "45");
+    await userEvent.type(await screen.findByLabelText("Descuento"), "45");
 
     expect(screen.getByText("El descuento máximo es 30%.")).toBeInTheDocument();
   });
@@ -136,8 +145,8 @@ describe("the register", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "10%" }));
 
-    // tip 10% of 149.00 = 14.90
-    expect(screen.getByRole("group", { name: "Propina" })).toHaveTextContent("$14.90");
+    // tip 10% of 149.00 before IVA (128.45) = 12.85
+    expect(screen.getByRole("group", { name: "Propina" })).toHaveTextContent("$12.85");
   });
 });
 
@@ -155,8 +164,8 @@ describe("taking payment", () => {
 
     await userEvent.type(within(dialog).getByLabelText("Con cuánto paga"), "200");
 
-    // total 172.84; change 27.16
-    expect(within(dialog).getByText("$27.16")).toBeInTheDocument();
+    // total 149.00; change 51.00
+    expect(within(dialog).getByText("$51.00")).toBeInTheDocument();
   });
 
   it("says how short the customer is, and will not take the cash", async () => {
@@ -164,7 +173,7 @@ describe("taking payment", () => {
 
     await userEvent.type(within(dialog).getByLabelText("Con cuánto paga"), "100");
 
-    expect(within(dialog).getByText("Faltan $72.84")).toBeInTheDocument();
+    expect(within(dialog).getByText("Faltan $49.00")).toBeInTheDocument();
     expect(within(dialog).getByRole("button", { name: "Confirmar cobro" })).toBeDisabled();
   });
 
@@ -185,16 +194,105 @@ describe("taking payment", () => {
     expect(within(dialog).getByRole("button", { name: "Confirmar cobro" })).toBeEnabled();
   });
 
-  it("says plainly that nothing was saved, and clears the ticket", async () => {
+  it("registers the ticket once, at the total shown, and clears it", async () => {
+    const sent: { key: string | null; body: unknown }[] = [];
+    server.use(
+      http.post(API.orders, async ({ request }) => {
+        sent.push({ key: request.headers.get("Idempotency-Key"), body: await request.json() });
+        return okJson(makeOrder());
+      }),
+    );
     const dialog = await openPayment();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Transferencia" }));
     await userEvent.click(within(dialog).getByRole("button", { name: "Confirmar cobro" }));
 
-    expect(await screen.findByText(/Nada se guardó/)).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/\{\w+\}/);
-    expect(screen.getByText("IVA (16%)")).toBeInTheDocument();
+    expect(await screen.findByText("Comanda C-00012 registrada.")).toBeInTheDocument();
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.key).toMatch(/^[0-9a-f]{32}$/);
+    expect(sent[0]?.body).toMatchObject({
+      order_type: "table",
+      table: "7",
+      payment_method: "transfer",
+      discount_percent: 0,
+      expected_total: "149.00",
+      lines: [{ product: 1, options: [1], quantity: 1 }],
+    });
+    expect(screen.getByLabelText("Mesa")).toHaveValue("");
     expect(screen.getByText("Elige un producto para empezar la comanda.")).toBeInTheDocument();
+  });
+
+  it("reuses the ticket's key after a lost answer, so it cannot sell twice", async () => {
+    const keys: (string | null)[] = [];
+    server.use(
+      http.post(API.orders, ({ request }) => {
+        keys.push(request.headers.get("Idempotency-Key"));
+        return keys.length === 1
+          ? HttpResponse.error()
+          : failJson(409, "idempotency_key_reused", "x");
+      }),
+    );
+    const dialog = await openPayment();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Confirmar cobro" }));
+    await within(dialog).findByRole("alert");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(await screen.findByRole("button", { name: /^Cobrar/ }));
+    const again = await screen.findByRole("dialog");
+    await userEvent.click(within(again).getByRole("button", { name: "Confirmar cobro" }));
+
+    expect(await within(again).findByText(/ya quedó registrada/)).toBeInTheDocument();
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toBe(keys[1]);
+  });
+
+  it("keeps the ticket and reprices it when the server refuses the total", async () => {
+    const dialog = await openPayment();
+    const [first, ...others] = makeMenu().products;
+    server.use(
+      http.post(API.orders, () => failJson(409, "conflict", "Los precios cambiaron.")),
+      http.get(API.menu, () =>
+        okJson(makeMenu({ products: [{ ...first!, price: "169.00" }, ...others] })),
+      ),
+    );
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Confirmar cobro" }));
+
+    expect(await within(dialog).findByText("Los precios cambiaron.")).toBeInTheDocument();
+    expect(await within(dialog).findByText("$169.00")).toBeInTheDocument();
+  });
+});
+
+describe("what the server decides", () => {
+  it("shows the IVA the menu carries", async () => {
+    server.use(http.get(API.menu, () => okJson(makeMenu({ iva_percent: "8.00" }))));
+    renderWithProviders(<RegisterPage />);
+
+    expect(await screen.findByText("IVA incluido (8%)")).toBeInTheDocument();
+  });
+
+  it("offers no discount to someone who may not give one", async () => {
+    signIn("view_menu", "create_order");
+    renderWithProviders(<RegisterPage />);
+    await screen.findByRole("button", { name: /^Margherita/ });
+
+    expect(screen.queryByLabelText("Descuento")).not.toBeInTheDocument();
+  });
+
+  it("says so when nothing has a published price", async () => {
+    server.use(http.get(API.menu, () => okJson(makeMenu({ products: [] }))));
+    renderWithProviders(<RegisterPage />);
+
+    expect(await screen.findByText("Todavía no hay nada a la venta")).toBeInTheDocument();
+  });
+
+  it("offers sizes and extras only where the product has them", async () => {
+    renderWithProviders(<RegisterPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Bebidas" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Agua mineral/ }));
+    const dialog = await screen.findByRole("dialog");
+
+    expect(within(dialog).queryByText("Tamaño")).not.toBeInTheDocument();
+    expect(within(dialog).getByText("$30.00")).toBeInTheDocument();
   });
 });
 

@@ -7,8 +7,10 @@ import {
   lineSubtotal,
   MAX_DISCOUNT_PERCENT,
   removeItem,
+  repriced,
   setQuantity,
   totals,
+  unavailable,
   type CartLine,
 } from "./cart";
 
@@ -21,8 +23,8 @@ function item(name: string): MenuItem {
 
 const margherita = () => item("Margherita");
 const diavola = () => item("Diavola");
-const EXTRA_CHEESE = { label: "Queso extra", priceDelta: "25.00" };
-const LARGE = { label: "Grande", priceDelta: "60.00" };
+const EXTRA_CHEESE = { id: 4, label: "Queso extra", priceDelta: "25.00" };
+const LARGE = { id: 3, label: "Grande", priceDelta: "60.00" };
 
 describe("adding items", () => {
   it("adds a new line at quantity one", () => {
@@ -102,7 +104,7 @@ describe("line subtotal", () => {
   });
 
   it("includes a size whose price is zero", () => {
-    const included = { label: "Chica", priceDelta: "0.00" };
+    const included = { id: 1, label: "Chica", priceDelta: "0.00" };
     const lines = addItem([], margherita(), { options: [included] });
 
     expect(lineSubtotal(lines[0] as CartLine)).toBe("149.00");
@@ -110,13 +112,13 @@ describe("line subtotal", () => {
 });
 
 describe("totals", () => {
-  it("adds tax to the subtotal and counts the items", () => {
+  it("splits the included tax out of the total and counts the items", () => {
     const lines = addItem(addItem([], margherita(), { quantity: 2 }), diavola());
     const t = totals(lines, 16);
 
     expect(t.subtotal).toBe("487.00");
-    expect(t.tax).toBe("77.92");
-    expect(t.total).toBe("564.92");
+    expect(t.tax).toBe("67.17");
+    expect(t.total).toBe("487.00");
     expect(t.itemCount).toBe(3);
   });
 
@@ -124,10 +126,10 @@ describe("totals", () => {
     const lines = addItem([], margherita());
     const t = totals(lines, 16, { discountPercent: 10 });
 
-    // 149.00 less 14.90 = 134.10; tax 16% of 134.10 = 21.456 -> 21.46
+    // 149.00 less 14.90 = 134.10; 16% inside 134.10 is 18.50
     expect(t.discount).toBe("14.90");
-    expect(t.tax).toBe("21.46");
-    expect(t.total).toBe("155.56");
+    expect(t.tax).toBe("18.50");
+    expect(t.total).toBe("134.10");
   });
 
   it("caps the discount at the maximum, whatever is asked", () => {
@@ -149,9 +151,9 @@ describe("totals", () => {
     const lines = addItem([], margherita());
     const t = totals(lines, 16, { tipPercent: 10 });
 
-    // tax 23.84 on 149.00; tip 10% of 149.00 = 14.90
-    expect(t.tip).toBe("14.90");
-    expect(t.total).toBe("187.74");
+    // 149.00 holds 20.55 of tax; tip 10% of 128.45 = 12.85
+    expect(t.tip).toBe("12.85");
+    expect(t.total).toBe("161.85");
   });
 
   it("rounds the tax once on the whole subtotal, not per line", () => {
@@ -162,7 +164,7 @@ describe("totals", () => {
       { quantity: 1 },
     );
 
-    // 0.20 at 16% = 0.032 -> 0.03; per line would have been 0.02 + 0.02 = 0.04
+    // 16% inside 0.20 is 0.03; per line would have been 0.01 + 0.01 = 0.02
     expect(totals(b, 16).tax).toBe("0.03");
   });
 
@@ -177,5 +179,49 @@ describe("totals", () => {
       total: "0.00",
       itemCount: 0,
     });
+  });
+});
+
+describe("repricing", () => {
+  it("charges what the menu says now, not when the line was added", () => {
+    const lines = addItem([], margherita(), { options: [LARGE] });
+    const [line] = repriced(lines, {
+      iva_percent: "16.00",
+      products: [{ id: 1, name: "Margherita", category: "pizza", price: "169.00" }],
+      options: [{ id: 3, name: "Grande", category: "pizza", kind: "size", price: "70.00" }],
+    });
+
+    expect(lineSubtotal(line as CartLine)).toBe("239.00");
+  });
+
+  it("keeps a line whose product left the menu, for the person to take off", () => {
+    const lines = addItem([], margherita());
+
+    expect(repriced(lines, { iva_percent: "16.00", products: [], options: [] })).toEqual(lines);
+  });
+});
+
+describe("limits", () => {
+  it("never goes past what the server accepts on one line", () => {
+    const lines = addItem(addItem([], margherita(), { quantity: 60 }), margherita(), {
+      quantity: 60,
+    });
+
+    expect(lines[0]?.quantity).toBe(99);
+    expect(setQuantity(lines, lines[0]!.key, 100)[0]?.quantity).toBe(99);
+  });
+
+  it("finds a line whose option was retired", () => {
+    const lines = addItem([], margherita(), { options: [LARGE] });
+    const menu = {
+      iva_percent: "16.00",
+      products: [
+        { id: 1, name: "Margherita", category: "pizza" as const, price: "149.00", available: true },
+      ],
+      options: [],
+    };
+
+    expect(unavailable(lines, menu)?.name).toBe("Margherita");
+    expect(unavailable(addItem([], margherita()), menu)).toBeUndefined();
   });
 });

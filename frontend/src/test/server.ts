@@ -12,6 +12,7 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
 import type { Category, Ingredient, Me, PurchasePackage } from "@/api/queries";
+import type { Menu, Order } from "@/api/sales";
 
 export const API = {
   me: "/api/v1/me/",
@@ -29,6 +30,8 @@ export const API = {
   stockLot: "/api/v1/stock-lots/:id/",
   purchasePackages: "/api/v1/purchase-packages/",
   purchasePackage: "/api/v1/purchase-packages/:id/",
+  menu: "/api/v1/menu/",
+  orders: "/api/v1/orders/",
 } as const;
 
 export type PageMetaInit = {
@@ -151,6 +154,51 @@ export function makeMe(overrides: Partial<Me> = {}): Me {
   };
 }
 
+export function makeMenu(overrides: Partial<Menu> = {}): Menu {
+  return {
+    iva_percent: "16.00",
+    products: [
+      { id: 1, name: "Margherita", category: "pizza", price: "149.00", available: true },
+      { id: 2, name: "Diavola", category: "pizza", price: "189.00", available: true },
+      { id: 3, name: "Vegetariana", category: "pizza", price: "169.00", available: false },
+      { id: 4, name: "Agua mineral", category: "drink", price: "30.00", available: true },
+    ],
+    options: [
+      { id: 1, category: "pizza", kind: "size", name: "Chica", price: "0.00" },
+      { id: 2, category: "pizza", kind: "size", name: "Grande", price: "60.00" },
+      { id: 3, category: "pizza", kind: "extra", name: "Queso extra", price: "25.00" },
+    ],
+    ...overrides,
+  };
+}
+
+export function makeOrder(overrides: Partial<Order> = {}): Order {
+  return {
+    id: 12,
+    folio: "C-00012",
+    business_date: "2026-12-24",
+    occurred_at: "2026-12-24T20:00:00Z",
+    order_type: "table",
+    table: "7",
+    customer_name: "",
+    address: "",
+    kitchen_note: "",
+    payment_method: "cash",
+    iva_percent: "16.00",
+    discount_percent: 0,
+    tip_percent: 0,
+    subtotal: "169.00",
+    discount: "0.00",
+    tax: "23.31",
+    tip: "0.00",
+    total: "169.00",
+    lines: [
+      { id: 1, name: "Margherita", options: [], note: "", unit_price: "169.00", quantity: 1 },
+    ],
+    ...overrides,
+  };
+}
+
 /** The refusal the API returns to an anonymous caller. */
 export function notAuthenticated() {
   return failJson(403, "not_authenticated", "Las credenciales de autenticación no se proveyeron.");
@@ -175,6 +223,7 @@ export const handlers = [
   http.get(API.brands, () => okJson([], { total: 0, page: 1, pages: 1 })),
   http.get(API.stockLots, () => okJson([], { total: 0, page: 1, pages: 1 })),
   http.get(API.purchasePackages, () => okJson([], { total: 0, page: 1, pages: 1 })),
+  http.get(API.menu, () => okJson(makeMenu())),
 ];
 
 export const server = setupServer(...handlers);

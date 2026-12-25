@@ -858,6 +858,7 @@ table.tbl {
 }
 .tbl .acts {
   display: flex;
+  align-items: center;
   gap: 4px;
   justify-content: flex-end;
 }
@@ -2517,7 +2518,8 @@ th[aria-sort="descending"] .th-sort {
 .panel > header h2 {
   font-size: 1.1rem;
 }
-.panel summary {
+.panel summary,
+.dialog summary {
   cursor: pointer;
   line-height: var(--touch-min);
 }
@@ -2635,3 +2637,5 @@ th[aria-sort="descending"] .th-sort {
 .count-entry.field > select {
   flex: 0 0 6rem;
 }
+
+/* Costing: description, amount (and basis), remove, on one row where it fits. */
