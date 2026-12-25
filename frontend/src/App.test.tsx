@@ -418,10 +418,14 @@ describe("App", () => {
 
     it("puts a sort into the URL when a column header is clicked", async () => {
       recordQuery();
+      const permissions = ["catalog.view_catalog", "inventory.view_cost"];
+      server.use(http.get(API.me, () => okJson(makeMe({ permissions }))));
       renderWithProviders(<App />);
       await screen.findByText("Harina 000");
 
-      await userEvent.click(screen.getByRole("button", { name: "Ordenar por Costo / unidad" }));
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Ordenar por Costo / unidad" }),
+      );
 
       await waitFor(() => expect(window.location.search).toContain("ordering=current_unit_cost"));
     });

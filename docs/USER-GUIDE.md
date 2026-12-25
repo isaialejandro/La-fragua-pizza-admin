@@ -436,6 +436,8 @@ Two habits run through every module as it ships
   whoever confirms it.
 - **Seeing a cost is a separate permission from editing the thing.** A buyer can
   log a Costco run without seeing what the pizzeria makes on a slice.
+  Without it, ingredient costs and package prices come back blank, cannot be
+  sorted by and cannot be changed: the kitchen reads the catalogue, not prices.
 
 Today only `catalog.view_catalog` has a visible effect — it is what draws the
 Ingredients link. Roles covering unshipped modules are already seeded and

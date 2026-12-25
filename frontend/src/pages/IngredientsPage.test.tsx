@@ -13,6 +13,11 @@ import { IngredientsPage } from "./IngredientsPage";
 /** The URL state this screen reads, with everything at its default. */
 const DEFAULT_VIEW = toListView({}, INGREDIENT_LIST);
 
+function seesCosts() {
+  const permissions = ["catalog.view_catalog", "inventory.view_cost"];
+  server.use(http.get(API.me, () => okJson(makeMe({ permissions }))));
+}
+
 function renderPage(page = 1, onViewChange = vi.fn()) {
   return renderWithProviders(
     <IngredientsPage view={{ ...DEFAULT_VIEW, page }} onViewChange={onViewChange} />,
@@ -83,12 +88,21 @@ describe("IngredientsPage", () => {
     expect(screen.getByText("2 ingredientes")).toBeInTheDocument();
   });
 
+  it("shows no cost column to someone who may not see costs", async () => {
+    renderPage();
+
+    expect(await screen.findByText("50 kg")).toBeInTheDocument();
+    expect(screen.queryByText("Costo / unidad")).not.toBeInTheDocument();
+    expect(screen.queryByText("$28.00 / kg")).not.toBeInTheDocument();
+  });
+
   it("renders quantities as grouped decimal strings", async () => {
+    seesCosts();
     renderPage();
 
     expect(await screen.findByText("50 kg")).toBeInTheDocument();
     expect(screen.getByText("10 kg")).toBeInTheDocument();
-    expect(screen.getByText("$28.00 / kg")).toBeInTheDocument();
+    expect(await screen.findByText("$28.00 / kg")).toBeInTheDocument();
   });
 
   it("sends the requested page as a query parameter", async () => {

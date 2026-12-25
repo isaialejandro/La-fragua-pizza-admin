@@ -54,6 +54,8 @@ export function IngredientsPage({ view, onViewChange }: IngredientsPageProps) {
   const t = useT();
   const { can } = useAuth();
 
+  // The server blanks costs for anyone else; an empty column would read as zero.
+  const seesPrices = can("inventory.view_cost") || can("sales.view_costing");
   const query = useIngredients(toListParams(view));
   // The list only carries category and brand ids; the names come from here.
   const recordFilters = useRecordFilters();
@@ -124,17 +126,21 @@ export function IngredientsPage({ view, onViewChange }: IngredientsPageProps) {
       numeric: true,
       cell: (row) => amount(row, row.min_on_hand_base),
     },
-    {
-      key: "current_unit_cost",
-      label: t("catalog.col.unitCost"),
-      sort: "current_unit_cost",
-      numeric: true,
-      cell: (row) => {
-        const unit = ENTRY_UNITS[row.base_unit][0] ?? "each";
-        const cost = shiftDecimal(row.current_unit_cost ?? "0", placesOf(unit));
-        return `${formatUnitMoney(cost)} / ${UNIT_SYMBOL[unit]}`;
-      },
-    },
+    ...(seesPrices
+      ? [
+          {
+            key: "current_unit_cost",
+            label: t("catalog.col.unitCost"),
+            sort: "current_unit_cost",
+            numeric: true,
+            cell: (row) => {
+              const unit = ENTRY_UNITS[row.base_unit][0] ?? "each";
+              const cost = shiftDecimal(row.current_unit_cost ?? "0", placesOf(unit));
+              return `${formatUnitMoney(cost)} / ${UNIT_SYMBOL[unit]}`;
+            },
+          } satisfies Column<Ingredient>,
+        ]
+      : []),
     {
       key: "active",
       label: t("catalog.col.status"),

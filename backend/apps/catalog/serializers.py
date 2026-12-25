@@ -72,7 +72,38 @@ class BrandSerializer(serializers.ModelSerializer[Brand]):
         read_only_fields = ["id"]
 
 
-class PurchasePackageSerializer(serializers.ModelSerializer[PurchasePackage]):
+def sees_prices(request: Any) -> bool:
+    """Buyers and whoever costs the menu; the kitchen reads the catalogue without prices."""
+    user = getattr(request, "user", None)
+    return user is not None and (
+        user.has_perm("inventory.view_cost") or user.has_perm("sales.view_costing")
+    )
+
+
+class _PricesWithheld:
+    """Blank ``price_fields`` for anyone who may not see them, and ignore them on
+    write: that person's form holds no price, so it would save a blank over one."""
+
+    price_fields: tuple[str, ...] = ()
+    context: dict[str, Any]
+
+    def to_representation(self, instance: Any) -> dict[str, Any]:
+        data: dict[str, Any] = super().to_representation(instance)  # type: ignore[misc]
+        if not sees_prices(self.context.get("request")):
+            data.update({name: None for name in self.price_fields if name in data})
+        return data
+
+    def to_internal_value(self, data: Any) -> dict[str, Any]:
+        attrs: dict[str, Any] = super().to_internal_value(data)  # type: ignore[misc]
+        if not sees_prices(self.context.get("request")):
+            for name in self.price_fields:
+                attrs.pop(name, None)
+        return attrs
+
+
+class PurchasePackageSerializer(_PricesWithheld, serializers.ModelSerializer[PurchasePackage]):
+    price_fields = ("last_price", "unit_cost_base")
+
     unit_cost_base = serializers.DecimalField(
         max_digits=UNIT_COST_MAX_DIGITS,
         decimal_places=UNIT_COST_DECIMAL_PLACES,
@@ -156,7 +187,8 @@ class PurchasePackageWriteSerializer(PurchasePackageSerializer):
         return attrs
 
 
-class IngredientSerializer(serializers.ModelSerializer[Ingredient]):
+class IngredientSerializer(_PricesWithheld, serializers.ModelSerializer[Ingredient]):
+    price_fields = ("current_unit_cost",)
     name = _spanish_name(150)
     entry_unit = serializers.ChoiceField(
         choices=ENTRY_UNIT_CHOICES,

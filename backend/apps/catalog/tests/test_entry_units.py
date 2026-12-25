@@ -19,7 +19,8 @@ INGREDIENTS = "/api/v1/ingredients/"
 
 @pytest.fixture
 def manager(user: User, grant: Callable[[User, str], User], api: APIClient) -> APIClient:
-    api.force_authenticate(grant(user, "catalog.manage_products"))
+    buyer = grant(user, "inventory.view_cost")
+    api.force_authenticate(grant(buyer, "catalog.manage_products"))
     return api
 
 

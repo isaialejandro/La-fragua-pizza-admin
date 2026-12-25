@@ -123,9 +123,14 @@ class TestFilter:
 
 class TestOrdering:
     def test_by_unit_cost_ascending_and_descending(
-        self, api: APIClient, reader: User, flour: Ingredient, olive_oil: Ingredient
+        self,
+        api: APIClient,
+        reader: User,
+        grant: Callable[[User, str], User],
+        flour: Ingredient,
+        olive_oil: Ingredient,
     ) -> None:
-        api.force_authenticate(reader)
+        api.force_authenticate(grant(reader, "inventory.view_cost"))
 
         assert names(api.get(INGREDIENTS, {"ordering": "current_unit_cost"})) == [
             "Harina 000",

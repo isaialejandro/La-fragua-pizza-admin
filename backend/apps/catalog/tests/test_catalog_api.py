@@ -242,7 +242,8 @@ class TestUnitEntry:
         flour_sack: PurchasePackage,
     ) -> None:
         """The edit the app actually makes: a new price, nothing else."""
-        api.force_authenticate(grant(user, "catalog.manage_products"))
+        buyer = grant(user, "inventory.view_cost")
+        api.force_authenticate(grant(buyer, "catalog.manage_products"))
 
         response = api.patch(
             f"{PACKAGES}{flour_sack.pk}/",

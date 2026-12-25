@@ -19,6 +19,7 @@ from apps.catalog.serializers import (
     IngredientSerializer,
     PurchasePackageSerializer,
     PurchasePackageWriteSerializer,
+    sees_prices,
 )
 from apps.core.api.lists import BaseListMixin
 from apps.core.api.mixins import EnvelopeMixin
@@ -98,14 +99,12 @@ class IngredientViewSet(
         "min_on_hand_base": "quantity",
         "updated_at": "date",
     }
-    ordering_fields = [
-        "name_es",
-        "base_unit",
-        "current_unit_cost",
-        "par_qty_base",
-        "min_on_hand_base",
-        "updated_at",
-    ]
+
+    @property
+    def ordering_fields(self) -> list[str]:
+        fields = ["name_es", "base_unit", "par_qty_base", "min_on_hand_base", "updated_at"]
+        # Sorting by cost would rank what the response withholds.
+        return [*fields, "current_unit_cost"] if sees_prices(self.request) else fields
 
     permission_map = {
         "list": _READ,
@@ -135,7 +134,11 @@ class PurchasePackageViewSet(
 ):
     filterset_fields = ["ingredient", "active"]
     search_fields = ["label", "supplier_name"]
-    ordering_fields = ["label", "last_price", "qty_in_base"]
+
+    @property
+    def ordering_fields(self) -> list[str]:
+        fields = ["label", "qty_in_base"]
+        return [*fields, "last_price"] if sees_prices(self.request) else fields
 
     permission_map = {
         "list": _READ,
