@@ -12,7 +12,7 @@
  * four rewrites of the same plumbing.
  */
 
-import { INGREDIENT_LIST, STOCK_LIST } from "@/lib/listSpecs";
+import { INGREDIENT_LIST, ORDER_LIST, SALE_PRODUCT_LIST, STOCK_LIST } from "@/lib/listSpecs";
 import { toListSearch, toListView, type ListSearch as DataListSearch } from "@/lib/listState";
 import {
   createRootRoute,
@@ -127,7 +127,19 @@ const registerRoute = createRoute({
 const ordersRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/orders",
-  component: OrdersPage,
+  validateSearch: (raw: Record<string, unknown>): DataListSearch =>
+    toListSearch(toListView(raw, ORDER_LIST)),
+  component: function OrdersRoute() {
+    const view = toListView(ordersRoute.useSearch(), ORDER_LIST);
+    const navigate = ordersRoute.useNavigate();
+
+    return (
+      <OrdersPage
+        view={view}
+        onViewChange={(change) => void navigate({ search: toListSearch({ ...view, ...change }) })}
+      />
+    );
+  },
 });
 
 const kitchenRoute = createRoute({
@@ -145,7 +157,19 @@ const tablesRoute = createRoute({
 const costingRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/costing",
-  component: CostingPage,
+  validateSearch: (raw: Record<string, unknown>): DataListSearch =>
+    toListSearch(toListView(raw, SALE_PRODUCT_LIST)),
+  component: function CostingRoute() {
+    const view = toListView(costingRoute.useSearch(), SALE_PRODUCT_LIST);
+    const navigate = costingRoute.useNavigate();
+
+    return (
+      <CostingPage
+        view={view}
+        onViewChange={(change) => void navigate({ search: toListSearch({ ...view, ...change }) })}
+      />
+    );
+  },
 });
 
 const customersRoute = createRoute({

@@ -174,8 +174,8 @@ export function makeMenu(overrides: Partial<Menu> = {}): Menu {
 
 export function makeOrder(overrides: Partial<Order> = {}): Order {
   return {
-    id: 12,
-    folio: "C-00012",
+    id: "5b0c6a0e-2f6b-4c39-9a53-0a1b2c3d4e5f",
+    folio: "T1-00012",
     business_date: "2026-12-24",
     occurred_at: "2026-12-24T20:00:00Z",
     order_type: "table",
@@ -193,8 +193,16 @@ export function makeOrder(overrides: Partial<Order> = {}): Order {
     tip: "0.00",
     total: "169.00",
     lines: [
-      { id: 1, name: "Margherita", options: [], note: "", unit_price: "169.00", quantity: 1 },
+      {
+        id: "7c1d7b1f-3a7c-4d4a-8b64-1b2c3d4e5f60",
+        name: "Margherita",
+        options: [],
+        note: "",
+        unit_price: "169.00",
+        quantity: 1,
+      },
     ],
+    void: null,
     ...overrides,
   };
 }

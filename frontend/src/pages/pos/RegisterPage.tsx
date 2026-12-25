@@ -16,7 +16,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 
 import { ErrorCode } from "@/api/errors";
-import { newIdempotencyKey } from "@/api/mutations";
 import {
   CATEGORIES,
   useCreateOrder,
@@ -33,6 +32,7 @@ import { useI18n } from "@/i18n/context";
 import type { MessageKey } from "@/i18n/messages";
 import { capitalizeWords } from "@/lib/text";
 import { formatMoney } from "@/lib/format";
+import { deviceId, newUuid } from "@/lib/identity";
 import { changeDue, fromCents, sumCents, toCents } from "@/lib/money";
 import { required, money } from "@/lib/validate";
 
@@ -102,7 +102,7 @@ export function RegisterPage() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [paying, setPaying] = useState(false);
   // One per ticket, so charging again after a lost answer cannot sell it twice.
-  const [payKey, setPayKey] = useState(newIdempotencyKey);
+  const [orderId, setOrderId] = useState(newUuid);
   const [method, setMethod] = useState<PayMethod>("cash");
   const [tendered, setTendered] = useState("");
   const [charged, setCharged] = useState<string | null>(null);
@@ -197,24 +197,24 @@ export function RegisterPage() {
   function finish() {
     create.mutate(
       {
-        key: payKey,
-        body: {
-          order_type: orderType,
-          table: orderType === "table" ? table : "",
-          customer_name: customer.trim(),
-          address: orderType === "delivery" ? address.trim() : "",
-          kitchen_note: kitchenNote.trim(),
-          payment_method: method,
-          discount_percent: discountPercent,
-          tip_percent: tipPercent,
-          expected_total: foot.total,
-          lines: lines.map((line) => ({
-            product: line.itemId,
-            options: line.options.map((option) => option.id),
-            quantity: line.quantity,
-            note: line.note.trim(),
-          })),
-        },
+        id: orderId,
+        device_id: deviceId(),
+        order_type: orderType,
+        table: orderType === "table" ? table : "",
+        customer_name: customer.trim(),
+        address: orderType === "delivery" ? address.trim() : "",
+        kitchen_note: kitchenNote.trim(),
+        payment_method: method,
+        discount_percent: discountPercent,
+        tip_percent: tipPercent,
+        expected_total: foot.total,
+        lines: lines.map((line) => ({
+          id: line.id,
+          product: line.itemId,
+          options: line.options.map((option) => option.id),
+          quantity: line.quantity,
+          note: line.note.trim(),
+        })),
       },
       {
         onSuccess: (order) => {
@@ -222,7 +222,7 @@ export function RegisterPage() {
           setLines([]);
           setTendered("");
           setPaying(false);
-          setPayKey(newIdempotencyKey());
+          setOrderId(newUuid());
           setTipPercent(0);
           setDiscountText("");
           // The next customer must not inherit this one's name, table or address.
@@ -462,7 +462,7 @@ export function RegisterPage() {
             style={{ width: "100%" }}
             onClick={() => {
               setLines([]);
-              setPayKey(newIdempotencyKey());
+              setOrderId(newUuid());
             }}
             disabled={lines.length === 0}
           >

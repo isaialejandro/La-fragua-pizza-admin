@@ -4,7 +4,7 @@ import datetime as dt
 from collections.abc import Callable
 from decimal import Decimal
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4, uuid5
 
 import pytest
 from rest_framework.test import APIClient
@@ -57,6 +57,7 @@ def manager(client_for: Callable[..., APIClient]) -> APIClient:
                 "manage_prices",
                 "create_order",
                 "apply_discount",
+                "void_ticket",
             }
         )
     )
@@ -107,6 +108,7 @@ def margherita(margherita_body: dict[str, Any], manager: APIClient) -> SaleProdu
 @pytest.fixture
 def order_body(margherita: SaleProduct) -> dict[str, Any]:
     return {
+        "device_id": str(uuid4()),
         "order_type": "togo",
         "payment_method": "cash",
         "lines": [{"product": margherita.pk, "quantity": 2}],
@@ -117,8 +119,17 @@ def order_body(margherita: SaleProduct) -> dict[str, Any]:
 @pytest.fixture
 def place() -> Callable[..., Any]:
     def _place(client: APIClient, body: dict[str, Any], key: str | None = None) -> Any:
+        """A new order each time, unless the body or the key says it is the same one."""
+        order_id = body.get("id", key or str(uuid4()))
+        lines = [
+            {"id": str(uuid5(UUID(order_id), str(n))), **line}
+            for n, line in enumerate(body["lines"])
+        ]
         return client.post(
-            "/api/v1/orders/", body, format="json", headers={"Idempotency-Key": key or str(uuid4())}
+            "/api/v1/orders/",
+            {"id": order_id, **body, "lines": lines},
+            format="json",
+            headers={"Idempotency-Key": key or str(uuid4())},
         )
 
     return _place

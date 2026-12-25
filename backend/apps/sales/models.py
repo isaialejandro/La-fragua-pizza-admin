@@ -16,7 +16,7 @@ from django.db import models
 from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 
-from apps.core.models import OperationalModel, TimeStampedModel
+from apps.core.models import OperationalModel, TimeStampedModel, UuidPrimaryKeyModel
 
 _ACTOR = settings.AUTH_USER_MODEL
 
@@ -306,8 +306,23 @@ class MenuOption(TimeStampedModel):
         return self.name
 
 
-class Order(AppendOnlyModel, OperationalModel):
-    """A registered order. Its figures are final."""
+class Device(UuidPrimaryKeyModel):
+    """A browser that sells. It mints its own id; the server numbers it on its first sale."""
+
+    number = models.PositiveIntegerField(unique=True)
+    last_folio = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["number"]
+        default_permissions = ()
+
+    def __str__(self) -> str:
+        return f"T{self.number}"
+
+
+class Order(AppendOnlyModel, UuidPrimaryKeyModel, OperationalModel):
+    """A registered order. Its figures are final; a mistake is voided, not edited."""
 
     class Type(models.TextChoices):
         TABLE = "table", _("Table")
@@ -319,6 +334,9 @@ class Order(AppendOnlyModel, OperationalModel):
         CARD = "card", _("Card")
         TRANSFER = "transfer", _("Transfer")
 
+    device = models.ForeignKey(Device, on_delete=models.PROTECT, related_name="orders")
+    # The device's number and its own count (T2-00042), so two devices cannot collide.
+    folio = models.CharField(_("folio"), max_length=20, unique=True)
     order_type = models.CharField(max_length=10, choices=Type.choices)
     table = models.CharField(max_length=10, blank=True)
     customer_name = models.CharField(max_length=100, blank=True)
@@ -339,12 +357,14 @@ class Order(AppendOnlyModel, OperationalModel):
     class Meta:
         verbose_name = _("order")
         verbose_name_plural = _("orders")
-        ordering = ["-pk"]
+        ordering = ["-occurred_at", "-pk"]
         default_permissions = ()
         permissions = [
             ("create_order", _("Can take orders and see them")),
             ("apply_discount", _("Can discount an order")),
+            ("void_ticket", _("Can void a registered order")),
         ]
+        indexes = [models.Index(fields=["-occurred_at", "-id"], name="sales_order_latest_idx")]
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(subtotal__gte=0, discount__gte=0, tax__gte=0, tip__gte=0)
@@ -356,15 +376,31 @@ class Order(AppendOnlyModel, OperationalModel):
     def __str__(self) -> str:
         return self.folio
 
-    @property
-    def folio(self) -> str:
-        return f"C-{self.pk:05d}"
+
+class OrderVoid(AppendOnlyModel, OperationalModel):
+    """An order that no longer counts. A row beside it, so its figures stay as sold."""
+
+    order = models.OneToOneField(Order, on_delete=models.PROTECT, related_name="void")
+    reason = models.CharField(_("reason"), max_length=200)
+    actor = models.ForeignKey(_ACTOR, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        default_permissions = ()
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(reason=""), name="sales_order_void_has_reason"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.order}: {self.reason}"
 
 
-class OrderLine(AppendOnlyModel):
+class OrderLine(AppendOnlyModel, UuidPrimaryKeyModel):
     """No cost column on purpose: whoever reads an order cannot be shown one."""
 
     order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="lines")
+    position = models.PositiveSmallIntegerField()
     product = models.ForeignKey(SaleProduct, on_delete=models.PROTECT, related_name="+")
     name = models.CharField(max_length=100)
     options = models.JSONField(default=list)
@@ -373,13 +409,16 @@ class OrderLine(AppendOnlyModel):
     quantity = models.PositiveSmallIntegerField()
 
     class Meta:
-        ordering = ["pk"]
+        ordering = ["position"]
         default_permissions = ()
         constraints = [
+            models.UniqueConstraint(
+                fields=["order", "position"], name="sales_order_line_unique_position"
+            ),
             models.CheckConstraint(
                 condition=models.Q(quantity__gte=1, unit_price__gte=0),
                 name="sales_order_line_valid",
-            )
+            ),
         ]
 
     def __str__(self) -> str:

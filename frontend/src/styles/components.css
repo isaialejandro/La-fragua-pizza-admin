@@ -671,6 +671,10 @@ input[type="search"]:focus-visible {
 .panel > .body.flush {
   padding: 0;
 }
+/* A list inside a panel: its table reaches the edges, its controls do not. */
+.panel > :is(.list-tools, .filter-bar, .sort-field, .list-foot) {
+  padding: var(--space-3) 18px;
+}
 .grid-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));

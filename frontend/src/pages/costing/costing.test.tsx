@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http } from "msw";
@@ -5,6 +7,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
 
 import type { Breakdown, MenuOption, Parameter, SaleProduct } from "@/api/sales";
+import { SALE_PRODUCT_LIST } from "@/lib/listSpecs";
+import { toListView } from "@/lib/listState";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { API, failJson, makeIngredient, makeMe, okJson, server } from "@/test/server";
 
@@ -97,6 +101,14 @@ const cheese: MenuOption = {
   cost: "0.0000",
   active: true,
 };
+
+/** Holds the list state the route keeps in the URL. */
+function Costing() {
+  const [view, setView] = useState(() => toListView({}, SALE_PRODUCT_LIST));
+  return (
+    <CostingPage view={view} onViewChange={(change) => setView((was) => ({ ...was, ...change }))} />
+  );
+}
 
 let posts: { url: string; body: Record<string, unknown> }[] = [];
 
@@ -217,7 +229,7 @@ describe("a product draft", () => {
 
 describe("the costing screen", () => {
   it("publishes the computed price only when asked", async () => {
-    renderWithProviders(<CostingPage />);
+    renderWithProviders(<Costing />);
 
     await userEvent.click(
       await screen.findByRole("button", { name: "Publicar $169.00 para Margherita" }),
@@ -236,7 +248,7 @@ describe("the costing screen", () => {
         failJson(409, "conflict", "El precio calculado cambió."),
       ),
     );
-    renderWithProviders(<CostingPage />);
+    renderWithProviders(<Costing />);
 
     await userEvent.click(await screen.findByRole("button", { name: /^Publicar/ }));
 
@@ -245,15 +257,17 @@ describe("the costing screen", () => {
 
   it("offers no edit or publication to someone who may only look", async () => {
     serve(["view_costing"]);
-    renderWithProviders(<CostingPage />);
+    renderWithProviders(<Costing />);
 
     expect(await screen.findByText("$58.0375")).toBeInTheDocument();
     expect(await screen.findByText("Queso extra")).toBeInTheDocument();
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /^(Editar|Publicar|Nuevo)/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("names the parameters the owner still owes", async () => {
-    renderWithProviders(<CostingPage />);
+    renderWithProviders(<Costing />);
 
     expect(await screen.findByText(/Faltan parámetros/)).toBeInTheDocument();
     expect(screen.getByText("Falta")).toBeInTheDocument();
@@ -261,13 +275,29 @@ describe("the costing screen", () => {
 
   it("invites a first product when there are none", async () => {
     serve(undefined, []);
-    renderWithProviders(<CostingPage />);
+    renderWithProviders(<Costing />);
 
     expect(await screen.findByText(/Todavía no hay productos de venta/)).toBeInTheDocument();
   });
 
+  it("searches products on the server, whatever page they are on", async () => {
+    const asked: (string | null)[] = [];
+    server.use(
+      http.get(`${COSTING}/products/`, ({ request }) => {
+        const search = new URL(request.url).searchParams.get("search");
+        asked.push(search);
+        return okJson(search ? [] : [margherita], one);
+      }),
+    );
+    renderWithProviders(<Costing />);
+    await userEvent.type(await screen.findByPlaceholderText("Nombre del producto…"), "calzone");
+
+    expect(await screen.findByText("Nada coincide")).toBeInTheDocument();
+    expect(asked.at(-1)).toBe("calzone");
+  });
+
   it("has no detectable accessibility violations", async () => {
-    const { container } = renderWithProviders(<CostingPage />);
+    const { container } = renderWithProviders(<Costing />);
     await screen.findByRole("button", { name: "Editar costos de Margherita" });
     await screen.findByText("Queso extra");
 
@@ -277,7 +307,7 @@ describe("the costing screen", () => {
 
 describe("adjusting a parameter", () => {
   async function openIva() {
-    renderWithProviders(<CostingPage />);
+    renderWithProviders(<Costing />);
     await userEvent.click(await screen.findByRole("button", { name: "Editar IVA (%)" }));
     return screen.findByRole("dialog");
   }
@@ -315,7 +345,7 @@ describe("adjusting a parameter", () => {
 
 describe("editing a product", () => {
   async function openProduct() {
-    renderWithProviders(<CostingPage />);
+    renderWithProviders(<Costing />);
     await userEvent.click(
       await screen.findByRole("button", { name: "Editar costos de Margherita" }),
     );
@@ -389,7 +419,7 @@ describe("editing a product", () => {
 
 describe("sizes and extras", () => {
   it("saves what an extra adds to the cost", async () => {
-    renderWithProviders(<CostingPage />);
+    renderWithProviders(<Costing />);
     await userEvent.click(await screen.findByRole("button", { name: "Editar Queso extra" }));
     const dialog = await screen.findByRole("dialog");
     const cost = within(dialog).getByLabelText(/^Suma al costo/);

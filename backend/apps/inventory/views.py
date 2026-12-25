@@ -110,7 +110,7 @@ class StockFilter(django_filters.FilterSet):
     list=extend_schema(summary="List stock on hand"),
     retrieve=extend_schema(summary="Stock on hand for one ingredient"),
 )
-class StockViewSet(  # type: ignore[misc]  # the mixin replaces filter_backends
+class StockViewSet(
     BaseListMixin,
     EnvelopeMixin,
     RequiresPermissionMixin,

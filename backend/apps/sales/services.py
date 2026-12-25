@@ -7,9 +7,10 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
+from uuid import UUID
 
-from django.db import transaction
-from django.db.models import OuterRef, Prefetch, QuerySet, Subquery
+from django.db import connection, transaction
+from django.db.models import Exists, F, Max, OuterRef, Prefetch, QuerySet, Subquery
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -19,10 +20,12 @@ from apps.core.business_date import business_date_for, current_business_date
 from apps.sales import costing
 from apps.sales.models import (
     CostLine,
+    Device,
     MenuOption,
     Order,
     OrderLine,
     OrderLineCost,
+    OrderVoid,
     ParameterValue,
     PricePublication,
     SaleProduct,
@@ -30,6 +33,9 @@ from apps.sales.models import (
 
 Key = ParameterValue.Key
 Source = ParameterValue.Source
+
+#: Held while a new device takes its number, so two cannot take the same one.
+_DEVICE_LOCK = 0x4C46_0001
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,6 +184,7 @@ def publish(product_id: int, expected: Decimal, actor: User) -> PricePublication
 
 @dataclass(frozen=True, slots=True)
 class NewLine:
+    id: UUID
     product: SaleProduct
     options: Sequence[MenuOption]
     quantity: int
@@ -197,6 +204,49 @@ def _frozen_cost(
         breakdown=figures.as_json(),
         parameters={key: str(value) for key, value in params.items()},
     )
+
+
+def _next_folio(device_id: UUID) -> str:
+    """T2-00042: the device's number and its own count. Needs a transaction.
+
+    The count lives on the device's row, so a refused order gives its folio back.
+    """
+    devices = Device.objects.filter(pk=device_id)
+    if not devices.exists():
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(%s)", [_DEVICE_LOCK])
+        last = Device.objects.aggregate(last=Max("number"))["last"] or 0
+        Device.objects.get_or_create(pk=device_id, defaults={"number": last + 1})
+    devices.update(last_folio=F("last_folio") + 1)
+    device = devices.get()
+    return f"{device}-{device.last_folio:05d}"
+
+
+def orders() -> QuerySet[Order]:
+    """Registered orders, each saying whether it was voided."""
+    voids = OrderVoid.objects.filter(order=OuterRef("pk"))
+    return (
+        Order.objects.annotate(voided=Exists(voids))
+        .select_related("void__actor")
+        .prefetch_related("lines")
+    )
+
+
+@transaction.atomic
+def void_order(order: Order, *, reason: str, actor: User) -> Order:
+    """Mark the order as not counting. Its lines, totals and costs stay as sold."""
+    if OrderVoid.objects.filter(order=order).exists():
+        raise Conflict(_("This order is already void."))
+    now = timezone.now()
+    OrderVoid.objects.create(
+        order=order,
+        reason=reason,
+        actor=actor,
+        occurred_at=now,
+        business_date=business_date_for(now),
+        correlation_id=order.correlation_id,
+    )
+    return orders().get(pk=order.pk)
 
 
 @transaction.atomic
@@ -219,6 +269,7 @@ def register_order(
 
     order = Order.objects.create(
         **header,
+        folio=_next_folio(header["device_id"]),
         iva_percent=iva,
         subtotal=totals.subtotal,
         discount=totals.discount,
@@ -231,7 +282,9 @@ def register_order(
     )
     rows = OrderLine.objects.bulk_create(
         OrderLine(
+            id=new.id,
             order=order,
+            position=position,
             product=new.product,
             name=new.product.name,
             options=[{"name": o.name, "price": f"{o.price:.2f}"} for o in new.options],
@@ -239,7 +292,7 @@ def register_order(
             unit_price=unit_price(new),
             quantity=new.quantity,
         )
-        for new in lines
+        for position, new in enumerate(lines)
     )
     params = in_force()
     costs = [_frozen_cost(row, new, params) for row, new in zip(rows, lines, strict=True)]

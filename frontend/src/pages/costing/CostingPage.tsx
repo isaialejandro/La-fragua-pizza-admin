@@ -1,6 +1,7 @@
 /** Costing: the calculation base table, the sale products, and sizes and extras. */
 
 import {
+  CATEGORIES,
   useMenuOptions,
   useParameters,
   usePublishPrice,
@@ -10,19 +11,27 @@ import {
   type SaleProduct,
 } from "@/api/sales";
 import { useAuth } from "@/auth/context";
+import { DataList, type Column } from "@/components/DataList";
 import { PageHeader } from "@/components/PageHeader";
 import { ErrorState, TableSkeleton } from "@/components/StateMessage";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useDialog } from "@/components/useDialog";
 import { useI18n } from "@/i18n/context";
 import { formatMoney, formatUnitMoney } from "@/lib/format";
+import type { ListView } from "@/lib/listState";
 import { shiftDecimal } from "@/lib/units";
 
 import { OptionForm } from "./OptionForm";
 import { ParameterForm } from "./ParameterForm";
 import { ProductForm } from "./ProductForm";
 
-export function CostingPage() {
+/** The page's URL holds the state of its one long list, the products. */
+export interface CostingPageProps {
+  view: ListView;
+  onViewChange: (change: Partial<ListView>) => void;
+}
+
+export function CostingPage(props: CostingPageProps) {
   const { t } = useI18n();
 
   return (
@@ -33,7 +42,7 @@ export function CostingPage() {
         caption={t("cost.caption")}
       />
       <Parameters />
-      <Products />
+      <Products {...props} />
       <Options />
     </div>
   );
@@ -119,13 +128,56 @@ function Parameters() {
   );
 }
 
-function Products() {
+function Products({ view, onViewChange }: CostingPageProps) {
   const { t } = useI18n();
   const { can } = useAuth();
-  const query = useSaleProducts();
+  const query = useSaleProducts(view);
   const publish = usePublishPrice();
   const form = useDialog<SaleProduct>();
-  const rows = query.data?.rows ?? [];
+  const narrowed = view.search !== "" || view.filters.length > 0;
+
+  const columns: [Column<SaleProduct>, ...Column<SaleProduct>[]] = [
+    {
+      key: "name",
+      label: t("cost.product"),
+      sort: "name",
+      cell: (row) => <strong>{row.name}</strong>,
+    },
+    {
+      key: "category",
+      label: t("cost.category"),
+      sort: "category",
+      cell: (row) => t(`pos.category.${row.category}`),
+    },
+    {
+      key: "cost",
+      label: t("cost.unitCost"),
+      numeric: true,
+      cell: (row) => (row.computed ? formatUnitMoney(row.computed.cost) : "—"),
+    },
+    {
+      key: "computed",
+      label: t("cost.computed"),
+      numeric: true,
+      cell: (row) => (row.computed ? formatMoney(row.computed.price) : "—"),
+    },
+    {
+      key: "price",
+      label: t("cost.published"),
+      sort: "price",
+      numeric: true,
+      cell: (row) => (row.price ? formatMoney(row.price) : "—"),
+    },
+    {
+      key: "active",
+      label: t("order.status"),
+      cell: (row) => (
+        <StatusBadge tone={row.active ? "ok" : "neutral"}>
+          {t(row.active ? "cost.active" : "cost.inactive")}
+        </StatusBadge>
+      ),
+    },
+  ];
 
   return (
     <section className="panel" aria-labelledby="cost-products">
@@ -137,71 +189,51 @@ function Products() {
           </button>
         ) : null}
       </header>
-      {query.isLoading ? <TableSkeleton /> : null}
-      {query.isError ? (
-        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
-      ) : null}
       {publish.isError ? <ErrorState error={publish.error} /> : null}
-      {query.isSuccess && rows.length === 0 ? (
-        <div className="empty">{t("cost.noProducts")}</div>
-      ) : null}
-      {rows.length > 0 ? (
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>{t("cost.product")}</th>
-                <th className="r">{t("cost.unitCost")}</th>
-                <th className="r">{t("cost.computed")}</th>
-                <th className="r">{t("cost.published")}</th>
-                <th>
-                  <span className="sr">{t("cost.actions")}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td data-label={t("cost.product")}>
-                    <div>
-                      <strong>{row.name}</strong>
-                      {row.active ? null : <span className="cell-sub">{t("cost.inactive")}</span>}
-                    </div>
-                  </td>
-                  <td data-label={t("cost.unitCost")} className="r num">
-                    {row.computed ? formatUnitMoney(row.computed.cost) : "—"}
-                  </td>
-                  <td data-label={t("cost.computed")} className="r num">
-                    {row.computed ? formatMoney(row.computed.price) : "—"}
-                  </td>
-                  <td data-label={t("cost.published")} className="r num">
-                    {row.price ? formatMoney(row.price) : "—"}
-                  </td>
-                  <td className="noLabel">
-                    <div className="acts">
-                      <PublishAction
-                        row={row}
-                        pending={publish.isPending}
-                        onPublish={(price) => publish.mutate({ id: row.id, price })}
-                      />
-                      {can("sales.manage_costing") ? (
-                        <button
-                          type="button"
-                          className="btn sm"
-                          aria-label={t("cost.editProduct", { name: row.name })}
-                          onClick={() => form.show(row)}
-                        >
-                          {t("action.edit")}
-                        </button>
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : null}
+      <DataList
+        columns={columns}
+        filters={[
+          { field: "name", label: t("cost.product"), kind: "text" },
+          {
+            field: "category",
+            label: t("cost.category"),
+            kind: "choice",
+            options: CATEGORIES.map((value) => ({ value, label: t(`pos.category.${value}`) })),
+          },
+          { field: "available", label: t("cost.available"), kind: "boolean" },
+          { field: "active", label: t("cost.active"), kind: "boolean" },
+        ]}
+        searchPlaceholder={t("cost.search")}
+        rowKey={(row) => row.id}
+        actions={(row) => (
+          <div className="acts">
+            <PublishAction
+              row={row}
+              pending={publish.isPending}
+              onPublish={(price) => publish.mutate({ id: row.id, price })}
+            />
+            {can("sales.manage_costing") ? (
+              <button
+                type="button"
+                className="btn sm"
+                aria-label={t("cost.editProduct", { name: row.name })}
+                onClick={() => form.show(row)}
+              >
+                {t("action.edit")}
+              </button>
+            ) : null}
+          </div>
+        )}
+        query={query}
+        view={view}
+        onViewChange={onViewChange}
+        empty={
+          narrowed
+            ? { title: t("list.noMatch"), hint: t("list.noMatchHint") }
+            : { title: t("cost.noProducts"), hint: t("cost.noProductsHint") }
+        }
+        label={t("cost.products")}
+      />
       {form.round > 0 ? (
         <ProductForm key={form.round} opened={form.open} product={form.value} onClose={form.hide} />
       ) : null}

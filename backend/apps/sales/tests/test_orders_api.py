@@ -4,15 +4,28 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from typing import Any
+from uuid import uuid4
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
 
-from apps.sales.models import MenuOption, Order, OrderLine, OrderLineCost, SaleProduct
+from apps.sales.models import (
+    Device,
+    HistoryIsAppendOnly,
+    MenuOption,
+    Order,
+    OrderLine,
+    OrderLineCost,
+    OrderVoid,
+    SaleProduct,
+)
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration, pytest.mark.usefixtures("in_english")]
 
 Place = Callable[..., Any]
+SAME = "0d0f7a52-7f0e-4a35-9d3a-0c4f6a0b1c2d"
 
 
 def test_the_menu_holds_exactly_these_fields(cashier: APIClient, margherita: SaleProduct) -> None:
@@ -39,7 +52,7 @@ def test_the_server_prices_the_order(
     data = created.data["data"]
     assert (data["subtotal"], data["tax"], data["total"]) == ("338.00", "46.62", "338.00")
     assert data["iva_percent"] == "16.00"
-    assert data["folio"].startswith("C-")
+    assert data["folio"] == "T1-00001"
 
 
 def test_an_order_never_carries_a_cost(
@@ -70,6 +83,7 @@ def test_an_order_never_carries_a_cost(
             "tip",
             "total",
             "lines",
+            "void",
         }
         assert set(data["lines"][0]) == {
             "id",
@@ -124,7 +138,7 @@ def test_a_stale_total_is_refused_and_saves_nothing(
 def test_a_repeated_request_registers_one_order(
     cashier: APIClient, order_body: dict[str, Any], place: Place
 ) -> None:
-    first, second = (place(cashier, order_body, key="same") for _ in range(2))
+    first, second = (place(cashier, order_body, key=SAME) for _ in range(2))
 
     assert first.data["data"]["id"] == second.data["data"]["id"]
     assert Order.objects.count() == 1
@@ -201,7 +215,7 @@ def test_an_order_cannot_be_edited_or_deleted(
     assert manager.delete(f"/api/v1/orders/{pk}/").status_code in (403, 405)
     assert str(OrderLine.objects.get()) == "2 x Margherita"
     assert str(OrderLineCost.objects.get()) == "2 x Margherita"
-    assert str(Order.objects.get()) == f"C-{pk:05d}"
+    assert str(Order.objects.get(pk=pk)) == "T1-00001"
 
 
 def test_nothing_is_open_to_a_stranger(
@@ -212,3 +226,169 @@ def test_nothing_is_open_to_a_stranger(
     assert stranger.get("/api/v1/menu/").status_code == 403
     assert stranger.get("/api/v1/orders/").status_code == 403
     assert place(stranger, order_body).status_code == 403
+
+
+# ── identity and folios ───────────────────────────────────────────────────
+
+
+def test_the_client_names_the_order_and_its_lines(
+    cashier: APIClient, margherita: SaleProduct, order_body: dict[str, Any], place: Place
+) -> None:
+    ids = [str(uuid4()) for _ in range(3)]
+    lines = [{"id": pk, "product": margherita.pk, "quantity": 1} for pk in ids[1:]]
+
+    data = place(cashier, order_body | {"id": ids[0], "lines": lines}).data["data"]
+
+    assert [data["id"], *(line["id"] for line in data["lines"])] == ids
+
+
+def test_each_device_counts_its_own_folios(
+    cashier: APIClient, order_body: dict[str, Any], place: Place
+) -> None:
+    other = order_body | {"device_id": str(uuid4())}
+
+    folios = [
+        place(cashier, body).data["data"]["folio"]
+        for body in (order_body, other, order_body, other)
+    ]
+
+    assert folios == ["T1-00001", "T2-00001", "T1-00002", "T2-00002"]
+
+
+def test_a_refused_order_uses_no_folio_and_no_device_number(
+    cashier: APIClient, order_body: dict[str, Any], place: Place
+) -> None:
+    assert place(cashier, order_body | {"expected_total": "1.00"}).status_code == 409
+
+    assert not Device.objects.exists()
+    assert place(cashier, order_body).data["data"]["folio"] == "T1-00001"
+
+
+def test_an_order_id_is_used_once(
+    cashier: APIClient, order_body: dict[str, Any], place: Place
+) -> None:
+    body = order_body | {"id": SAME}
+
+    assert place(cashier, body).status_code == 201
+    assert place(cashier, body).status_code == 409
+    assert Order.objects.count() == 1
+
+
+# ── voids ─────────────────────────────────────────────────────────────────
+
+
+def void(client: APIClient, pk: str, note: str = "Se cobró dos veces", key: str = "") -> Any:
+    return client.post(
+        f"/api/v1/orders/{pk}/void/",
+        {"note": note},
+        format="json",
+        headers={"Idempotency-Key": key or str(uuid4())},
+    )
+
+
+def test_a_void_says_who_when_and_why_and_changes_no_figure(
+    manager: APIClient, order_body: dict[str, Any], place: Place
+) -> None:
+    before = place(manager, order_body).data["data"]
+    costs = manager.get(f"/api/v1/orders/{before['id']}/costs/").data["data"]
+
+    answer = void(manager, before["id"])
+
+    assert answer.status_code == 200, answer.data
+    after = manager.get(f"/api/v1/orders/{before['id']}/").data["data"]
+    assert after == answer.data["data"]
+    assert after["void"]["reason"] == "Se cobró dos veces"
+    assert after["void"]["voided_by_name"]
+    assert after["void"]["voided_at"]
+    assert before["void"] is None
+    assert {**after, "void": None} == before
+    assert manager.get(f"/api/v1/orders/{before['id']}/costs/").data["data"] == costs
+
+
+def test_a_void_happens_once(manager: APIClient, order_body: dict[str, Any], place: Place) -> None:
+    pk = place(manager, order_body).data["data"]["id"]
+
+    assert void(manager, pk, key="one").status_code == 200
+    assert void(manager, pk, key="one").status_code == 200
+    assert void(manager, pk).status_code == 409
+    assert str(OrderVoid.objects.get()) == "T1-00001: Se cobró dos veces"
+    with pytest.raises(HistoryIsAppendOnly):
+        OrderVoid.objects.get().delete()
+
+
+@pytest.mark.parametrize("note", ["", "   ", "x" * 201])
+def test_a_void_needs_a_reason(
+    manager: APIClient, order_body: dict[str, Any], place: Place, note: str
+) -> None:
+    pk = place(manager, order_body).data["data"]["id"]
+
+    assert void(manager, pk, note).status_code == 400
+    assert not OrderVoid.objects.exists()
+
+
+def test_a_cashier_cannot_void_but_sees_the_void(
+    cashier: APIClient, manager: APIClient, order_body: dict[str, Any], place: Place
+) -> None:
+    pk = place(cashier, order_body).data["data"]["id"]
+
+    assert void(cashier, pk).status_code == 403
+    void(manager, pk)
+    seen = cashier.get(f"/api/v1/orders/{pk}/").data["data"]["void"]
+    assert set(seen) == {"reason", "business_date", "voided_at", "voided_by_name"}
+
+
+# ── the list ──────────────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def three(manager: APIClient, order_body: dict[str, Any], place: Place) -> None:
+    """Ana's table, Peña's delivery (voided) and one to go with no name, in that order."""
+    table = {"order_type": "table", "table": "7", "customer_name": "Ana"}
+    delivery = {"order_type": "delivery", "address": "Calle 1", "customer_name": "Peña"}
+    place(manager, order_body | table)
+    voided = place(manager, order_body | delivery | {"payment_method": "card"})
+    void(manager, voided.data["data"]["id"])
+    place(manager, order_body)
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ({}, ["T1-00003", "T1-00002", "T1-00001"]),
+        ({"ordering": "occurred_at"}, ["T1-00001", "T1-00002", "T1-00003"]),
+        ({"search": "pena"}, ["T1-00002"]),
+        ({"search": "00003"}, ["T1-00003"]),
+        ({"filter": "voided:is:true"}, ["T1-00002"]),
+        ({"filter": "voided:is:false"}, ["T1-00003", "T1-00001"]),
+        ({"filter": "order_type:in:table,togo"}, ["T1-00003", "T1-00001"]),
+        ({"filter": "payment_method:in:card"}, ["T1-00002"]),
+        ({"filter": "customer_name:empty:"}, ["T1-00003"]),
+        ({"filter": "business_date:preset:today"}, ["T1-00003", "T1-00002", "T1-00001"]),
+        ({"filter": "business_date:range:,2020-01-01"}, []),
+        ({"page_size": 1, "page": 2}, ["T1-00002"]),
+    ],
+)
+def test_the_server_searches_filters_and_sorts_orders(
+    cashier: APIClient, three: None, query: dict[str, Any], expected: list[str]
+) -> None:
+    rows = cashier.get("/api/v1/orders/", query).data["data"]
+
+    assert [row["folio"] for row in rows] == expected
+
+
+@pytest.mark.parametrize("condition", ["total:eq:1", "business_date:preset:someday", "actor:in:1"])
+def test_the_order_list_refuses_other_filters(cashier: APIClient, condition: str) -> None:
+    assert cashier.get("/api/v1/orders/", {"filter": condition}).status_code == 400
+
+
+def test_the_order_list_costs_the_same_queries_however_long(
+    cashier: APIClient, three: None
+) -> None:
+    def ask(size: int) -> int:
+        with CaptureQueriesContext(connection) as queries:
+            rows = cashier.get("/api/v1/orders/", {"page_size": size}).data["data"]
+        assert len(rows) == size
+        return len(queries)
+
+    ask(1)  # The first request also reads the caller's permissions.
+    assert ask(1) == ask(3)

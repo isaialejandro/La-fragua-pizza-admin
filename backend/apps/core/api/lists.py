@@ -5,18 +5,19 @@ See docs/adr/0015-one-base-for-every-list.md.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from django.db.models import Case, CharField, Lookup, Q, QuerySet, TextField, Value, When
+from django.db.models import Case, CharField, F, Lookup, Q, QuerySet, TextField, Value, When
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.exceptions import ValidationError
 from rest_framework.filters import BaseFilterBackend, OrderingFilter, SearchFilter
 from rest_framework.request import Request
+
+from apps.core.business_date import current_business_date
 
 __all__ = ["MAX_SORT_COLUMNS", "MIN_SEARCH_LENGTH", "BaseListMixin"]
 
@@ -32,6 +33,7 @@ _OPERATORS = {
     "choice": ("in", "not_in"),
     "quantity": ("eq", "range"),
     "date": ("range", "preset"),
+    "day": ("range", "preset"),
     "boolean": ("is",),
 }
 
@@ -63,13 +65,20 @@ class PhraseSearchFilter(SearchFilter):
 class StableOrderingFilter(OrderingFilter):
     """Ties broken by primary key, so no row repeats or vanishes between pages."""
 
-    def get_ordering(self, request: Request, queryset: Any, view: Any) -> list[str]:
+    def get_ordering(self, request: Request, queryset: Any, view: Any) -> list[Any]:
         ordering = super().get_ordering(request, queryset, view) or []
-        return [*list(ordering)[:MAX_SORT_COLUMNS], "pk"]
+        # PostgreSQL puts blanks first when descending; a view names the columns that have them.
+        blanks = {f"-{name}" for name in getattr(view, "nullable_ordering", ())}
+        return [
+            *(
+                F(name[1:]).desc(nulls_last=True) if name in blanks else name
+                for name in list(ordering)[:MAX_SORT_COLUMNS]
+            ),
+            "pk",
+        ]
 
 
-def _dates(preset: str) -> tuple[date, date]:
-    today = timezone.localdate()
+def _dates(preset: str, today: date) -> tuple[date, date]:
     starts = {
         "today": today,
         "this_week": today - timedelta(days=today.weekday()),
@@ -122,9 +131,14 @@ def _condition(name: str, kind: str, operator: str, value: str) -> Q:
         return _bounds(name, value, _quantity)
     if kind == "date":
         if operator == "preset":
-            first, last = _dates(value)
+            first, last = _dates(value, timezone.localdate())
             return Q(**{f"{name}__date__range": (first, last)})
         return _bounds(f"{name}__date", value, date.fromisoformat)
+    if kind == "day":
+        # A trading day, already a date: at 01:00 "today" is still last night's.
+        if operator == "preset":
+            return Q(**{f"{name}__range": _dates(value, current_business_date())})
+        return _bounds(name, value, date.fromisoformat)
     return Q(**{name: {"true": True, "false": False}[value]})
 
 
@@ -164,7 +178,7 @@ class BaseListMixin:
     """A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
     ``ordering_fields``; paging comes from the default pagination."""
 
-    filter_backends: Sequence[type[BaseFilterBackend]] = [
+    filter_backends: Any = [
         DjangoFilterBackend,
         ListFilter,
         PhraseSearchFilter,

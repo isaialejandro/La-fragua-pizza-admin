@@ -1533,27 +1533,16 @@ paths:
       description: 'No delete: a product is deactivated.'
       summary: List products with their costs
       parameters:
-      - in: query
-        name: active
+      - name: filter
+        in: query
+        required: false
+        description: field:operator:value, repeated; all must match.
         schema:
-          type: boolean
-      - in: query
-        name: category
-        schema:
-          type: string
-          title: Categoría
-          enum:
-          - dessert
-          - drink
-          - pasta
-          - pizza
-          - starter
-        description: |-
-          * `pizza` - Pizza
-          * `starter` - Entrada
-          * `pasta` - Pasta
-          * `drink` - Bebida
-          * `dessert` - Postre
+          type: array
+          items:
+            type: string
+        style: form
+        explode: true
       - name: ordering
         required: false
         in: query
@@ -2511,14 +2500,20 @@ paths:
   /api/v1/orders/:
     get:
       operationId: orders_list
-      description: 'No update and no delete: an order is a record of what was sold.'
+      description: 'No update and no delete: an order is a record of what was sold.
+        A wrong one is voided.'
       summary: List registered orders
       parameters:
-      - in: query
-        name: business_date
+      - name: filter
+        in: query
+        required: false
+        description: field:operator:value, repeated; all must match.
         schema:
-          type: string
-          format: date
+          type: array
+          items:
+            type: string
+        style: form
+        explode: true
       - name: ordering
         required: false
         in: query
@@ -2556,7 +2551,8 @@ paths:
           description: ''
     post:
       operationId: orders_create
-      description: 'No update and no delete: an order is a record of what was sold.'
+      description: 'No update and no delete: an order is a record of what was sold.
+        A wrong one is voided.'
       parameters:
       - in: header
         name: Idempotency-Key
@@ -2629,14 +2625,16 @@ paths:
   /api/v1/orders/{id}/:
     get:
       operationId: orders_retrieve
-      description: 'No update and no delete: an order is a record of what was sold.'
+      description: 'No update and no delete: an order is a record of what was sold.
+        A wrong one is voided.'
       summary: Retrieve a registered order
       parameters:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este comanda.
+          type: string
+          format: uuid
+        description: Un Cadena UUID que identifique este comanda.
         required: true
       tags:
       - orders
@@ -2691,14 +2689,16 @@ paths:
   /api/v1/orders/{id}/costs/:
     get:
       operationId: orders_costs_retrieve
-      description: 'No update and no delete: an order is a record of what was sold.'
+      description: 'No update and no delete: an order is a record of what was sold.
+        A wrong one is voided.'
       summary: What each line cost when it was sold
       parameters:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este comanda.
+          type: string
+          format: uuid
+        description: Un Cadena UUID que identifique este comanda.
         required: true
       tags:
       - orders
@@ -2721,6 +2721,88 @@ paths:
                     example: true
                   data:
                     $ref: '#/components/schemas/OrderCosts'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/orders/{id}/void/:
+    post:
+      operationId: orders_void_create
+      description: 'No update and no delete: an order is a record of what was sold.
+        A wrong one is voided.'
+      summary: Void an order; its figures stay as sold
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Unique per operation. Repeating it returns the first answer.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un Cadena UUID que identifique este comanda.
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoidRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VoidRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VoidRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Order'
                   error:
                     type: object
                     nullable: true
@@ -5510,6 +5592,9 @@ components:
       - name
     Ingredient:
       type: object
+      description: |-
+        Blank ``price_fields`` for anyone who may not see them, and ignore them on
+        write: that person's form holds no price, so it would save a blank over one.
       properties:
         id:
           type: integer
@@ -5607,6 +5692,9 @@ components:
       - purchase_packages
     IngredientRequest:
       type: object
+      description: |-
+        Blank ``price_fields`` for anyone who may not see them, and ignore them on
+        write: that person's form holds no price, so it would save a blank over one.
       properties:
         name:
           type: string
@@ -5978,6 +6066,10 @@ components:
     NewOrderLine:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
+          description: Minted by the client.
         product:
           type: integer
         options:
@@ -5992,11 +6084,16 @@ components:
           type: string
           maxLength: 200
       required:
+      - id
       - product
       - quantity
     NewOrderLineRequest:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
+          description: Minted by the client.
         product:
           type: integer
         options:
@@ -6011,6 +6108,7 @@ components:
           type: string
           maxLength: 200
       required:
+      - id
       - product
       - quantity
     NullEnum:
@@ -6020,7 +6118,8 @@ components:
       type: object
       properties:
         id:
-          type: integer
+          type: string
+          format: uuid
           readOnly: true
         folio:
           type: string
@@ -6100,6 +6199,11 @@ components:
           items:
             $ref: '#/components/schemas/OrderLine'
           readOnly: true
+        void:
+          allOf:
+          - $ref: '#/components/schemas/OrderVoid'
+          readOnly: true
+          nullable: true
       required:
       - address
       - business_date
@@ -6120,6 +6224,7 @@ components:
       - tip
       - tip_percent
       - total
+      - void
     OrderCostLine:
       type: object
       properties:
@@ -6153,6 +6258,14 @@ components:
     OrderCreate:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
+          description: Minted by the client.
+        device_id:
+          type: string
+          format: uuid
+          description: Minted once by each device and kept there.
         order_type:
           $ref: '#/components/schemas/OrderTypeEnum'
         table:
@@ -6189,13 +6302,23 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           description: The total the customer was told.
       required:
+      - device_id
       - expected_total
+      - id
       - lines
       - order_type
       - payment_method
     OrderCreateRequest:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
+          description: Minted by the client.
+        device_id:
+          type: string
+          format: uuid
+          description: Minted once by each device and kept there.
         order_type:
           $ref: '#/components/schemas/OrderTypeEnum'
         table:
@@ -6232,7 +6355,9 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           description: The total the customer was told.
       required:
+      - device_id
       - expected_total
+      - id
       - lines
       - order_type
       - payment_method
@@ -6240,7 +6365,8 @@ components:
       type: object
       properties:
         id:
-          type: integer
+          type: string
+          format: uuid
           readOnly: true
         name:
           type: string
@@ -6278,6 +6404,32 @@ components:
         * `table` - Mesa
         * `togo` - Para llevar
         * `delivery` - A domicilio
+    OrderVoid:
+      type: object
+      properties:
+        reason:
+          type: string
+          readOnly: true
+          title: Motivo
+        business_date:
+          type: string
+          format: date
+          readOnly: true
+          title: Fecha de operación
+          description: Día de venta al que pertenece, que no siempre es el día del
+            calendario.
+        voided_at:
+          type: string
+          format: date-time
+          readOnly: true
+        voided_by_name:
+          type: string
+          readOnly: true
+      required:
+      - business_date
+      - reason
+      - voided_at
+      - voided_by_name
     OrderedOption:
       type: object
       properties:
@@ -7367,6 +7519,9 @@ components:
           title: Activo
     PatchedIngredientRequest:
       type: object
+      description: |-
+        Blank ``price_fields`` for anyone who may not see them, and ignore them on
+        write: that person's form holds no price, so it would save a blank over one.
       properties:
         name:
           type: string
@@ -7713,6 +7868,9 @@ components:
       - price
     PurchasePackage:
       type: object
+      description: |-
+        Blank ``price_fields`` for anyone who may not see them, and ignore them on
+        write: that person's form holds no price, so it would save a blank over one.
       properties:
         id:
           type: integer
@@ -7759,6 +7917,9 @@ components:
       - unit_cost_base
     PurchasePackageRequest:
       type: object
+      description: |-
+        Blank ``price_fields`` for anyone who may not see them, and ignore them on
+        write: that person's form holds no price, so it would save a blank over one.
       properties:
         ingredient:
           type: integer
@@ -8679,6 +8840,16 @@ components:
         * `fl_oz` - fl_oz
         * `each` - each
         * `dozen` - dozen
+    VoidRequestRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          minLength: 1
+          description: Why the order is voided.
+          maxLength: 200
+      required:
+      - note
     Waste:
       type: object
       properties:

@@ -38,3 +38,24 @@ export const INGREDIENT_LIST = {
     "active",
   ],
 } as const satisfies ListSpec;
+
+export const ORDER_LIST = {
+  filters: {
+    business_date: "date",
+    customer_name: "text",
+    order_type: "choice",
+    payment_method: "choice",
+    voided: "boolean",
+  },
+  columns: ["folio", "business_date", "where", "customer_name", "items", "total", "status"],
+} as const satisfies ListSpec;
+
+export const SALE_PRODUCT_LIST = {
+  filters: {
+    name: "text",
+    category: "choice",
+    available: "boolean",
+    active: "boolean",
+  },
+  columns: ["name", "category", "cost", "computed", "price", "active"],
+} as const satisfies ListSpec;

@@ -21,6 +21,14 @@ must not move with it, and an order must keep the figures it was sold with.
   table** (`OrderLineCost`), read only through `orders/{id}/costs/`.
 - **Every costing endpoint needs `sales.view_costing`**, also the ones that
   write, because their answers carry costs.
+- **Orders and their lines are named by the client** with UUIDs. The order's id is
+  also its idempotency key, so sending a ticket again cannot sell it twice.
+- **A folio is the device's number and its own count** (`T2-00042`). Each browser
+  mints an id and keeps it; the server gives it the next free number on its first
+  sale (owner's choice, 2026-12-24). A refused order uses up neither.
+- **A wrong order is voided, never edited.** `OrderVoid` is a row beside the order
+  with who, when and why. The order's prices, tax and costs do not change, and it
+  can be voided once, on any day. `sales.void_ticket` guards it.
 - The server prices each order. The client's `expected_total` only has to match.
 
 ## Consequences
@@ -28,4 +36,7 @@ must not move with it, and an order must keep the figures it was sold with.
   Until then the margin absorbs it, and Costing shows both prices.
 - An order can be sold while parameters are missing; it then has no cost, and
   says so. It is never filled in afterwards.
+- Clearing a browser's data makes it a new device with the next number.
+- Anything that adds up sales must leave out orders that have a void.
+- Voiding does not return stock, because selling does not take any yet.
 - Frozen cost and margin are per unit before the ticket's discount.

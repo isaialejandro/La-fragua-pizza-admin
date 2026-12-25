@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: la-fragua\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 20:48-0600\n"
+"POT-Creation-Date: 2026-12-24 23:37-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -421,7 +421,7 @@ msgid "An ingredient is required to convert a quantity."
 msgstr "Se requiere un ingrediente para convertir una cantidad."
 
 #: apps/catalog/serializers.py:154 apps/core/units.py:215
-#: apps/inventory/serializers.py:78 apps/sales/serializers.py:182
+#: apps/inventory/serializers.py:78 apps/sales/serializers.py:197
 msgid "This quantity is out of range."
 msgstr "Esta cantidad está fuera de rango."
 
@@ -483,7 +483,7 @@ msgstr "Envía un encabezado Idempotency-Key."
 msgid "This key was already used for a different request."
 msgstr "Esta llave ya se usó en una solicitud distinta."
 
-#: apps/core/api/lists.py:146
+#: apps/core/api/lists.py:152
 msgid "That filter is not valid."
 msgstr "Ese filtro no es válido."
 
@@ -596,6 +596,7 @@ msgid "Can start and stop the infrastructure"
 msgstr "Puede encender y apagar la infraestructura"
 
 #: apps/core/models.py:184 apps/inventory/models.py:253
+#: apps/sales/models.py:384
 msgid "reason"
 msgstr "motivo"
 
@@ -749,7 +750,7 @@ msgstr "Puede ver los costos de las existencias"
 msgid "Can reverse and correct stock movements"
 msgstr "Puede revertir y corregir movimientos de existencias"
 
-#: apps/inventory/models.py:165
+#: apps/inventory/models.py:165 apps/sales/models.py:339
 msgid "folio"
 msgstr "folio"
 
@@ -870,7 +871,7 @@ msgstr "Esa presentación es de otro ingrediente."
 msgid "How many packages?"
 msgstr "¿Cuántas presentaciones?"
 
-#: apps/inventory/serializers.py:67 apps/sales/serializers.py:171
+#: apps/inventory/serializers.py:67 apps/sales/serializers.py:186
 msgid "Give a quantity and its unit."
 msgstr "Indica una cantidad y su unidad."
 
@@ -1187,115 +1188,123 @@ msgstr "opción del menú"
 msgid "menu options"
 msgstr "opciones del menú"
 
-#: apps/sales/models.py:313
+#: apps/sales/models.py:328
 msgid "Table"
 msgstr "Mesa"
 
-#: apps/sales/models.py:314
+#: apps/sales/models.py:329
 msgid "To go"
 msgstr "Para llevar"
 
-#: apps/sales/models.py:315
+#: apps/sales/models.py:330
 msgid "Delivery"
 msgstr "A domicilio"
 
-#: apps/sales/models.py:318
+#: apps/sales/models.py:333
 msgid "Cash"
 msgstr "Efectivo"
 
-#: apps/sales/models.py:319
+#: apps/sales/models.py:334
 msgid "Card"
 msgstr "Tarjeta"
 
-#: apps/sales/models.py:320
+#: apps/sales/models.py:335
 msgid "Transfer"
 msgstr "Transferencia"
 
-#: apps/sales/models.py:340
+#: apps/sales/models.py:358
 msgid "order"
 msgstr "comanda"
 
-#: apps/sales/models.py:341
+#: apps/sales/models.py:359
 msgid "orders"
 msgstr "comandas"
 
-#: apps/sales/models.py:345
+#: apps/sales/models.py:363
 msgid "Can take orders and see them"
 msgstr "Puede tomar comandas y verlas"
 
-#: apps/sales/models.py:346
+#: apps/sales/models.py:364
 msgid "Can discount an order"
 msgstr "Puede aplicar descuentos a una comanda"
 
-#: apps/sales/serializers.py:59
+#: apps/sales/models.py:365
+msgid "Can void a registered order"
+msgstr "Puede anular una comanda registrada"
+
+#: apps/sales/serializers.py:60 apps/sales/serializers.py:91
 msgid "This name is already in use."
 msgstr "Este nombre ya está en uso."
 
-#: apps/sales/serializers.py:152
+#: apps/sales/serializers.py:167
 msgid "Each cost needs its kind and basis."
 msgstr "Cada costo necesita su clase y su base."
 
-#: apps/sales/serializers.py:155
+#: apps/sales/serializers.py:170
 msgid "Choose the expense type."
 msgstr "Elige el tipo de gasto."
 
-#: apps/sales/serializers.py:166
+#: apps/sales/serializers.py:181
 msgid "Give the amount."
 msgstr "Indica el importe."
 
-#: apps/sales/serializers.py:168
+#: apps/sales/serializers.py:183
 msgid "Describe this cost."
 msgstr "Describe este costo."
 
-#: apps/sales/serializers.py:234
+#: apps/sales/serializers.py:249
 msgid "That ingredient is inactive."
 msgstr "Ese ingrediente está inactivo."
 
-#: apps/sales/serializers.py:236
+#: apps/sales/serializers.py:251
 msgid "That expense type is inactive."
 msgstr "Ese tipo de gasto está inactivo."
 
-#: apps/sales/serializers.py:297
+#: apps/sales/serializers.py:316
 msgid "A value cannot start in the past."
 msgstr "Un valor no puede empezar en el pasado."
 
-#: apps/sales/serializers.py:302
+#: apps/sales/serializers.py:321
 msgid "A default needs a value."
 msgstr "Un valor predeterminado no puede quedar en blanco."
 
-#: apps/sales/serializers.py:307
+#: apps/sales/serializers.py:326
 #, python-format
 msgid "Use a value from %(low)s to %(high)s."
 msgstr "Usa un valor de %(low)s a %(high)s."
 
-#: apps/sales/serializers.py:397
+#: apps/sales/serializers.py:437
 msgid "Those options do not go with this product."
 msgstr "Esas opciones no corresponden a este producto."
 
-#: apps/sales/serializers.py:422
+#: apps/sales/serializers.py:464
 msgid "Choose a table."
 msgstr "Elige una mesa."
 
-#: apps/sales/serializers.py:424
+#: apps/sales/serializers.py:466
 msgid "Delivery needs an address."
 msgstr "La entrega a domicilio necesita una dirección."
 
-#: apps/sales/serializers.py:427
+#: apps/sales/serializers.py:469
 msgid "You may not apply discounts."
 msgstr "No puedes aplicar descuentos."
 
-#: apps/sales/services.py:164
+#: apps/sales/services.py:170
 msgid "Fill in the missing calculation parameters first."
 msgstr "Primero completa los parámetros de cálculo que faltan."
 
-#: apps/sales/services.py:168
+#: apps/sales/services.py:174
 msgid "The computed price has changed. Review it and publish again."
 msgstr "El precio calculado cambió. Revísalo y publica de nuevo."
 
-#: apps/sales/services.py:170
+#: apps/sales/services.py:176
 msgid "This price is out of range. Review the product's costs."
 msgstr "Este precio está fuera de rango. Revisa los costos del producto."
 
-#: apps/sales/services.py:218
+#: apps/sales/services.py:239
+msgid "This order is already void."
+msgstr "Esta comanda ya está anulada."
+
+#: apps/sales/services.py:268
 msgid "Prices changed while you were taking the order. Review the total."
 msgstr "Los precios cambiaron mientras tomabas la comanda. Revisa el total."

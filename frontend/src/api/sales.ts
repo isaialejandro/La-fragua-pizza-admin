@@ -13,6 +13,8 @@ import {
   type UseMutationResult,
 } from "@tanstack/react-query";
 
+import { toListParams, type ListView } from "@/lib/listState";
+
 import { client, resolve, resolvePage } from "./client";
 import type { ApiError } from "./errors";
 import type { components } from "./schema";
@@ -44,8 +46,7 @@ export const CATEGORIES: readonly MenuCategory[] = [
   "dessert",
 ];
 
-const PAGE_SIZE = 25;
-// shortcut: one page of the server's maximum; page the costing tables past 200 products.
+// shortcut: one page of the server's maximum, for the short lists of options and expense types.
 const ALL = 200;
 
 export function useMenu() {
@@ -55,18 +56,16 @@ export function useMenu() {
   });
 }
 
-export function useOrders(page: number) {
+export function useOrders(view: ListView) {
+  const query = toListParams(view);
   return useQuery({
-    queryKey: ["orders", page],
+    queryKey: ["orders", "list", query],
     placeholderData: keepPreviousData,
-    queryFn: () =>
-      resolvePage<Order>(
-        client.GET("/api/v1/orders/", { params: { query: { page, page_size: PAGE_SIZE } } }),
-      ),
+    queryFn: () => resolvePage<Order>(client.GET("/api/v1/orders/", { params: { query } })),
   });
 }
 
-export function useOrderCosts(id: number, enabled: boolean) {
+export function useOrderCosts(id: string, enabled: boolean) {
   return useQuery({
     queryKey: ["orders", "costs", id],
     enabled,
@@ -75,13 +74,13 @@ export function useOrderCosts(id: number, enabled: boolean) {
   });
 }
 
-export function useSaleProducts() {
+export function useSaleProducts(view: ListView) {
+  const query = toListParams(view);
   return useQuery({
-    queryKey: ["costing", "products"],
+    queryKey: ["costing", "products", query],
+    placeholderData: keepPreviousData,
     queryFn: () =>
-      resolvePage<SaleProduct>(
-        client.GET("/api/v1/costing/products/", { params: { query: { page_size: ALL } } }),
-      ),
+      resolvePage<SaleProduct>(client.GET("/api/v1/costing/products/", { params: { query } })),
   });
 }
 
@@ -149,11 +148,22 @@ function useWrite<V, R>(run: (input: V) => Promise<R>): UseMutationResult<R, Api
   });
 }
 
-/** The caller makes the key when it opens the payment, so a retry cannot sell twice. */
+/** The order's own id is the key, so sending it again cannot sell it twice. */
 export function useCreateOrder() {
-  return useWrite(({ key, body }: { key: string; body: OrderInput }) =>
+  return useWrite((body: OrderInput) =>
     resolve<Order>(
-      client.POST("/api/v1/orders/", { params: { header: { "Idempotency-Key": key } }, body }),
+      client.POST("/api/v1/orders/", { params: { header: { "Idempotency-Key": body.id } }, body }),
+    ),
+  );
+}
+
+export function useVoidOrder() {
+  return useWrite(({ id, key, note }: { id: string; key: string; note: string }) =>
+    resolve<Order>(
+      client.POST("/api/v1/orders/{id}/void/", {
+        params: { path: { id }, header: { "Idempotency-Key": key } },
+        body: { note },
+      }),
     ),
   );
 }

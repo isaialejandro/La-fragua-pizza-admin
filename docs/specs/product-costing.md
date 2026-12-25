@@ -108,7 +108,9 @@ One app, `sales`:
 | `CostLine` | product, kind `base\|expense`, basis `unit\|batch`; pesos, or ingredient and quantity | an ingredient line follows the ingredient's current cost |
 | `PricePublication` | product, price, breakdown, actor | append-only; the latest is the menu price |
 | `MenuOption` | category, kind `size\|extra`, name, price, cost | what it adds to price and to cost |
-| `Order`, `OrderLine` | the ticket as sold | no cost columns, no update or delete |
+| `Device` | a browser that sells: its id, number and folio count | numbered on its first sale |
+| `Order`, `OrderLine` | the ticket as sold, with ids minted by the client | no cost columns, no update or delete |
+| `OrderVoid` | who voided an order, when and why | one per order, append-only |
 | `OrderLineCost` | breakdown and parameters (jsonb) | separate table, so order queries never load cost |
 
 A rate change writes a new `ParameterValue`. It changes the *computed* price an
@@ -123,7 +125,10 @@ admin sees, not the published price, and never an existing order.
 3. **Expense types**: extensible list, "+" from the profile form (ADR-0012).
 4. **Order registration** (`/pos`): menu comes from published products; prices
    include IVA; the ticket shows subtotal, discount, IVA included, tip, total.
-5. **Registered orders** (`/orders`): admins open the frozen cost breakdown.
+5. **Registered orders** (`/orders`): admins open the frozen cost breakdown and
+   void a ticket that was a mistake. It stays listed as **Anulada**.
+
+Orders and sale products use the shared list base (ADR-0015).
 
 The server recomputes every order total; the client's figures are never trusted.
 
@@ -134,6 +139,7 @@ The server recomputes every order total; the client's figures are never trusted.
 | `sales.view_menu` | menu: price, IVA | ✓ | ✓ | ✓ |
 | `sales.create_order` | register and see orders | ✓ | ✓ | ✓ |
 | `sales.apply_discount` | discount a ticket | ✓ | ✓ | — |
+| `sales.void_ticket` | void a registered ticket, with a reason | ✓ | ✓ | — |
 | `sales.view_costing` | breakdowns, parameters, order costs | ✓ | ✓ | — |
 | `sales.manage_costing` | products, options, expense types, parameters (IVA too) | ✓ | ✓ | — |
 | `sales.manage_prices` | publish the menu price | ✓ | ✓ | — |
@@ -143,6 +149,7 @@ The server recomputes every order total; the client's figures are never trusted.
 | `GET menu/` | view_menu |
 | `GET, POST orders/`, `GET orders/{id}/` | create_order |
 | `GET orders/{id}/costs/` | view_costing |
+| `POST orders/{id}/void/` | void_ticket |
 | `costing/products/`, `costing/options/`, `costing/expense-types/`, `costing/parameters/` | view_costing; to write, manage_costing as well |
 | `POST costing/products/preview/` | view_costing; stores nothing |
 | `POST costing/products/{id}/publish/` | view_costing and manage_prices |
@@ -168,7 +175,10 @@ kWh, price of water, markup and rounding step.
 | MT-08 | Change a parameter, reopen the old ticket | Same figures |
 | MT-09 | Publish a new price while a ticket is open, then charge it | Refused, repriced; the second charge goes through |
 | MT-10 | Enter yield 0 or a negative amount | Inline error, not saved |
-| MT-11 | Phone width, dark mode, English | No overflow, labels translated |
+| MT-11 | Charge from a second browser | Its folio starts with the next number (`T2-00001`) |
+| MT-12 | Open a ticket as Administrador, **Anular**, give a reason | Listed as Anulada with who and why; same figures. Cajero sees no **Anular** |
+| MT-13 | Search a folio, filter by day and by **Anulada**, reload | Same list; the address holds it |
+| MT-14 | Phone width, dark mode, English | No overflow, labels translated |
 
 ## 9. Decisions and open points
 
@@ -185,12 +195,9 @@ Still open:
 5. Whether Gerente de Ventas should change IVA and publish prices, or only
    Administrador.
 
-Required before commit (not built yet):
-
-- UUID identity for `Order` and `OrderLine`, and device-prefixed folios (plan §3).
-- Orders and costing products on the shared list base (ADR-0015).
-- Voiding a registered ticket. The owner wants it (2026-12-24): the order is kept,
-  with who voided it and why; `sales.void_ticket` guards it.
+Decided on 2026-12-24 while building: each device takes the next free number on its
+first sale, with no setup. A ticket may be voided on any day (not confirmed by the
+owner).
 
 Deferred by the owner on 2026-12-24 to a later related slice: stock depletion on sale.
 

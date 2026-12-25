@@ -25,6 +25,7 @@ from apps.sales.models import (
     MenuOption,
     Order,
     OrderLine,
+    OrderVoid,
     ParameterValue,
     SaleProduct,
 )
@@ -361,9 +362,26 @@ class OrderLineSerializer(serializers.ModelSerializer[OrderLine]):
         read_only_fields = fields
 
 
+class OrderVoidSerializer(serializers.ModelSerializer[OrderVoid]):
+    voided_at = serializers.DateTimeField(source="occurred_at", read_only=True)
+    voided_by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = OrderVoid
+        fields = ["reason", "business_date", "voided_at", "voided_by_name"]
+        read_only_fields = fields
+
+    def get_voided_by_name(self, void: OrderVoid) -> str:
+        return void.actor.full_name or void.actor.username
+
+
+class VoidRequestSerializer(serializers.Serializer[Any]):
+    note = serializers.CharField(max_length=200, help_text="Why the order is voided.")
+
+
 class OrderSerializer(serializers.ModelSerializer[Order]):
-    folio = serializers.CharField(read_only=True)
     lines = OrderLineSerializer(many=True, read_only=True)
+    void = OrderVoidSerializer(read_only=True, allow_null=True)
 
     class Meta:
         model = Order
@@ -387,11 +405,13 @@ class OrderSerializer(serializers.ModelSerializer[Order]):
             "tip",
             "total",
             "lines",
+            "void",
         ]
         read_only_fields = fields
 
 
 class NewOrderLineSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField(help_text="Minted by the client.")
     product = serializers.PrimaryKeyRelatedField(queryset=SaleProduct.objects.none())
     options = serializers.PrimaryKeyRelatedField(
         queryset=MenuOption.objects.filter(active=True), many=True, required=False
@@ -420,6 +440,8 @@ class NewOrderLineSerializer(serializers.Serializer[Any]):
 
 
 class OrderCreateSerializer(serializers.Serializer[Any]):
+    id = serializers.UUIDField(help_text="Minted by the client.")
+    device_id = serializers.UUIDField(help_text="Minted once by each device and kept there.")
     order_type = serializers.ChoiceField(choices=Order.Type.choices)
     table = serializers.CharField(max_length=10, required=False, allow_blank=True)
     customer_name = serializers.CharField(max_length=100, required=False, allow_blank=True)
@@ -450,6 +472,7 @@ class OrderCreateSerializer(serializers.Serializer[Any]):
     def create(self, validated_data: dict[str, Any]) -> Order:
         lines = [
             services.NewLine(
+                id=line["id"],
                 product=line["product"],
                 options=line.get("options", []),
                 quantity=line["quantity"],

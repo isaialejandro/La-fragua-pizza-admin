@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any
+from functools import partial
+from typing import Any, cast
 
 from django.db.models import QuerySet
 from drf_spectacular.utils import extend_schema, extend_schema_view
@@ -14,7 +15,9 @@ from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 from rest_framework.views import APIView
 
-from apps.core.api.idempotency import IdempotentCreateMixin
+from apps.accounts.models import User
+from apps.core.api.idempotency import IDEMPOTENCY_KEY, IdempotentCreateMixin, idempotent
+from apps.core.api.lists import BaseListMixin
 from apps.core.api.mixins import EnvelopeMixin
 from apps.core.api.permissions import RequiresPermission, RequiresPermissionMixin
 from apps.sales import services
@@ -39,6 +42,7 @@ from apps.sales.serializers import (
     PreviewSerializer,
     PublishSerializer,
     SaleProductSerializer,
+    VoidRequestSerializer,
 )
 
 _MENU = "sales.view_menu"
@@ -46,6 +50,7 @@ _ORDER = "sales.create_order"
 _COSTS = "sales.view_costing"
 _MANAGE = "sales.manage_costing"
 _PUBLISH = "sales.manage_prices"
+_VOID = "sales.void_ticket"
 
 
 class _SeesCosts(BasePermission):
@@ -91,6 +96,7 @@ class MenuView(EnvelopeMixin, RequiresPermissionMixin, APIView):
     partial_update=extend_schema(summary="Update a product"),
 )
 class SaleProductViewSet(
+    BaseListMixin,
     EnvelopeMixin,
     _CostingMixin,
     mixins.ListModelMixin,
@@ -103,9 +109,16 @@ class SaleProductViewSet(
 
     serializer_class = SaleProductSerializer
     http_method_names = ["get", "post", "patch", "head", "options"]
-    filterset_fields = ["category", "active"]
-    search_fields = ["name"]
-    ordering_fields = ["name"]
+    search_fields = ["name__fold"]
+    filter_fields = {
+        "name": "text",
+        "category": "choice",
+        "available": "boolean",
+        "active": "boolean",
+    }
+    ordering_fields = ["name", "category", "price"]
+    nullable_ordering = ["price"]
+    ordering = ["name"]
     permission_map = {**_MASTER_DATA, "preview": _COSTS, "publish": _PUBLISH}
 
     def get_queryset(self) -> QuerySet[SaleProduct]:
@@ -225,6 +238,7 @@ class ParameterViewSet(EnvelopeMixin, _CostingMixin, viewsets.GenericViewSet[Par
     retrieve=extend_schema(summary="Retrieve a registered order"),
 )
 class OrderViewSet(
+    BaseListMixin,
     EnvelopeMixin,
     RequiresPermissionMixin,
     mixins.ListModelMixin,
@@ -232,14 +246,49 @@ class OrderViewSet(
     IdempotentCreateMixin,
     viewsets.GenericViewSet[Order],
 ):
-    """No update and no delete: an order is a record of what was sold."""
+    """No update and no delete: an order is a record of what was sold. A wrong one is voided."""
 
-    queryset = Order.objects.prefetch_related("lines")
-    filterset_fields = ["business_date"]
-    permission_map = {"list": _ORDER, "retrieve": _ORDER, "create": _ORDER, "costs": _COSTS}
+    search_fields = ["folio__fold", "customer_name__fold"]
+    filter_fields = {
+        "business_date": "day",
+        "customer_name": "text",
+        "order_type": "choice",
+        "payment_method": "choice",
+        "voided": "boolean",
+    }
+    ordering_fields = ["occurred_at", "customer_name", "total"]
+    ordering = ["-occurred_at"]
+    permission_map = {
+        "list": _ORDER,
+        "retrieve": _ORDER,
+        "create": _ORDER,
+        "costs": _COSTS,
+        "void": _VOID,
+    }
+
+    def get_queryset(self) -> QuerySet[Order]:
+        return services.orders()
 
     def get_serializer_class(self) -> type[BaseSerializer[Any]]:
         return OrderCreateSerializer if self.action == "create" else OrderSerializer
+
+    @extend_schema(
+        summary="Void an order; its figures stay as sold",
+        parameters=[IDEMPOTENCY_KEY],
+        request=VoidRequestSerializer,
+        responses={200: OrderSerializer},
+    )
+    @action(detail=True, methods=["post"])
+    def void(self, request: Request, pk: str) -> Response:
+        return idempotent(request, partial(self._void, request))
+
+    def _void(self, request: Request) -> Response:
+        body = VoidRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        order = services.void_order(
+            self.get_object(), reason=body.validated_data["note"], actor=cast(User, request.user)
+        )
+        return Response(OrderSerializer(order).data)
 
     @extend_schema(summary="What each line cost when it was sold", responses=OrderCostsSerializer)
     @action(detail=True)

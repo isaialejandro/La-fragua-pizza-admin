@@ -155,7 +155,7 @@ data.
 | `/reset-password/<key>` | Set a new password, from the emailed link. Public, and good for 15 minutes |
 | `/` | **Resumen** — the day at a glance: takings, ticket count, average ticket, open tickets, sales by hour, how people paid. *Preview*, except **Costo de mermas** (last 30 days, by reason), which is real and shown to whoever may see costs |
 | `/pos` | **Punto de venta** — the register: products with a published price, a running ticket with IVA included, and a payment dialog that works out the change. **Real** |
-| `/orders` | **Comandas** — registered tickets, each one openable. **Real** |
+| `/orders` | **Comandas** — registered tickets, each one openable and voidable. Works as in [Lists](#lists). **Real** |
 | `/kitchen` | **Cocina** — the rail: waiting, in the oven, ready, with anything past 15 minutes marked late. *Preview* |
 | `/tables` | **Mesas** — the floor plan, each table free, seated, waiting to pay or needing cleaning. *Preview* |
 | `/catalog/ingredients` | Ingredients: list, search, filter, sort, and the forms. See below. **Real** |
@@ -349,9 +349,11 @@ when you save.
 
 ### Lists
 
-**Existencias** and **Ingredientes** share the same controls:
+**Existencias**, **Ingredientes**, **Comandas** and the products in **Costeo y
+precios** share the same controls:
 
 - **Buscar** finds part of a name from 3 letters, ignoring accents and capitals.
+  In **Comandas** it looks at the folio and the customer.
 - **Agregar filtro** picks a field, a condition and a value. Each filter becomes
   a label: press it to change it, or × to remove it. Several filters must all
   match; several values in one filter match any of them. Amounts are typed in
@@ -377,7 +379,7 @@ The platform was built before the features. As of today:
   oversight: a client-side permission check against a codename no endpoint
   enforces would look like access control and be none. When those screens get
   a server, they get their permissions with it, and not before.
-- **A registered ticket cannot be cancelled or edited**, and selling does not take
+- **A registered ticket cannot be edited**, only voided, and selling does not take
   ingredients out of stock. The table numbers at the register are fixed.
 - **No saved views.** Search, filters and sort live in the address, so a link is
   the way to keep one.

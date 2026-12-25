@@ -348,3 +348,27 @@ def test_records_name_themselves(margherita: SaleProduct) -> None:
         "iva_percent default 2014-01-01",
     ]
     assert str(ExpenseType.objects.get()) == "Gas"
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ({}, ["Agua", "Jalapeña", "Margherita"]),
+        ({"ordering": "-name"}, ["Margherita", "Jalapeña", "Agua"]),
+        ({"ordering": "price"}, ["Margherita", "Agua", "Jalapeña"]),
+        ({"ordering": "-price"}, ["Margherita", "Agua", "Jalapeña"]),
+        ({"search": "JALAPENA"}, ["Jalapeña"]),
+        ({"filter": "category:in:drink"}, ["Agua"]),
+        ({"filter": "active:is:false"}, ["Jalapeña"]),
+        ({"filter": "name:contains:marg"}, ["Margherita"]),
+    ],
+)
+def test_the_server_searches_filters_and_sorts_products(
+    manager: APIClient, margherita: SaleProduct, query: dict[str, str], expected: list[str]
+) -> None:
+    SaleProduct.objects.create(name="Agua", category="drink")
+    SaleProduct.objects.create(name="Jalapeña", category="pizza", active=False)
+
+    rows = manager.get("/api/v1/costing/products/", query).data["data"]
+
+    assert [row["name"] for row in rows] == expected

@@ -15,6 +15,7 @@
  * per line; the tip is on the discounted amount before tax.
  */
 
+import { newUuid } from "@/lib/identity";
 import { fromCents, includedTax, lineTotal, sumCents, toCents } from "@/lib/money";
 import type { Menu, MenuProduct } from "@/api/sales";
 
@@ -27,6 +28,8 @@ export interface LineOption {
 }
 
 export interface CartLine {
+  /** The order line's id, minted here so sending the ticket again sends the same one. */
+  id: string;
   /** Identifies a line: the same product with the same options and note is one line. */
   key: string;
   itemId: number;
@@ -111,7 +114,16 @@ export function addItem(
 
   return [
     ...lines,
-    { key, itemId: item.id, name: item.name, unitPrice: item.price, options, note, quantity },
+    {
+      id: newUuid(),
+      key,
+      itemId: item.id,
+      name: item.name,
+      unitPrice: item.price,
+      options,
+      note,
+      quantity,
+    },
   ];
 }
 

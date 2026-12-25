@@ -587,11 +587,11 @@ export interface paths {
     };
     /**
      * List registered orders
-     * @description No update and no delete: an order is a record of what was sold.
+     * @description No update and no delete: an order is a record of what was sold. A wrong one is voided.
      */
     get: operations["orders_list"];
     put?: never;
-    /** @description No update and no delete: an order is a record of what was sold. */
+    /** @description No update and no delete: an order is a record of what was sold. A wrong one is voided. */
     post: operations["orders_create"];
     delete?: never;
     options?: never;
@@ -608,7 +608,7 @@ export interface paths {
     };
     /**
      * Retrieve a registered order
-     * @description No update and no delete: an order is a record of what was sold.
+     * @description No update and no delete: an order is a record of what was sold. A wrong one is voided.
      */
     get: operations["orders_retrieve"];
     put?: never;
@@ -628,11 +628,31 @@ export interface paths {
     };
     /**
      * What each line cost when it was sold
-     * @description No update and no delete: an order is a record of what was sold.
+     * @description No update and no delete: an order is a record of what was sold. A wrong one is voided.
      */
     get: operations["orders_costs_retrieve"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orders/{id}/void/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Void an order; its figures stay as sold
+     * @description No update and no delete: an order is a record of what was sold. A wrong one is voided.
+     */
+    post: operations["orders_void_create"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1465,6 +1485,10 @@ export interface components {
       /** Activo */
       active?: boolean;
     };
+    /**
+     * @description Blank ``price_fields`` for anyone who may not see them, and ignore them on
+     *     write: that person's form holds no price, so it would save a blank over one.
+     */
     Ingredient: {
       readonly id: number;
       name: string;
@@ -1531,6 +1555,10 @@ export interface components {
       active?: boolean;
       readonly purchase_packages: components["schemas"]["PurchasePackage"][];
     };
+    /**
+     * @description Blank ``price_fields`` for anyone who may not see them, and ignore them on
+     *     write: that person's form holds no price, so it would save a blank over one.
+     */
     IngredientRequest: {
       name: string;
       /** Categoría */
@@ -1768,12 +1796,22 @@ export interface components {
      */
     MovementTypeEnum: "purchase_receive" | "waste" | "count_adjust" | "correction";
     NewOrderLine: {
+      /**
+       * Format: uuid
+       * @description Minted by the client.
+       */
+      id: string;
       product: number;
       options?: number[];
       quantity: number;
       note?: string;
     };
     NewOrderLineRequest: {
+      /**
+       * Format: uuid
+       * @description Minted by the client.
+       */
+      id: string;
       product: number;
       options?: number[];
       quantity: number;
@@ -1782,7 +1820,8 @@ export interface components {
     /** @enum {unknown} */
     NullEnum: null;
     Order: {
-      readonly id: number;
+      /** Format: uuid */
+      readonly id: string;
       readonly folio: string;
       /**
        * Fecha de operación
@@ -1817,6 +1856,7 @@ export interface components {
       /** Format: decimal */
       readonly total: string;
       readonly lines: components["schemas"]["OrderLine"][];
+      readonly void: components["schemas"]["OrderVoid"] | null;
     };
     OrderCostLine: {
       name: string;
@@ -1830,6 +1870,16 @@ export interface components {
       lines: components["schemas"]["OrderCostLine"][];
     };
     OrderCreate: {
+      /**
+       * Format: uuid
+       * @description Minted by the client.
+       */
+      id: string;
+      /**
+       * Format: uuid
+       * @description Minted once by each device and kept there.
+       */
+      device_id: string;
       order_type: components["schemas"]["OrderTypeEnum"];
       table?: string;
       customer_name?: string;
@@ -1848,6 +1898,16 @@ export interface components {
       expected_total: string;
     };
     OrderCreateRequest: {
+      /**
+       * Format: uuid
+       * @description Minted by the client.
+       */
+      id: string;
+      /**
+       * Format: uuid
+       * @description Minted once by each device and kept there.
+       */
+      device_id: string;
       order_type: components["schemas"]["OrderTypeEnum"];
       table?: string;
       customer_name?: string;
@@ -1866,7 +1926,8 @@ export interface components {
       expected_total: string;
     };
     OrderLine: {
-      readonly id: number;
+      /** Format: uuid */
+      readonly id: string;
       readonly name: string;
       readonly options: components["schemas"]["OrderedOption"][];
       readonly note: string;
@@ -1881,6 +1942,19 @@ export interface components {
      * @enum {string}
      */
     OrderTypeEnum: "table" | "togo" | "delivery";
+    OrderVoid: {
+      /** Motivo */
+      readonly reason: string;
+      /**
+       * Fecha de operación
+       * Format: date
+       * @description Día de venta al que pertenece, que no siempre es el día del calendario.
+       */
+      readonly business_date: string;
+      /** Format: date-time */
+      readonly voided_at: string;
+      readonly voided_by_name: string;
+    };
     OrderedOption: {
       name: string;
       /** Format: decimal */
@@ -2445,6 +2519,10 @@ export interface components {
       /** Activo */
       active?: boolean;
     };
+    /**
+     * @description Blank ``price_fields`` for anyone who may not see them, and ignore them on
+     *     write: that person's form holds no price, so it would save a blank over one.
+     */
     PatchedIngredientRequest: {
       name?: string;
       /** Categoría */
@@ -2696,6 +2774,10 @@ export interface components {
        */
       price: string;
     };
+    /**
+     * @description Blank ``price_fields`` for anyone who may not see them, and ignore them on
+     *     write: that person's form holds no price, so it would save a blank over one.
+     */
     PurchasePackage: {
       readonly id: number;
       /** Ingrediente */
@@ -2727,6 +2809,10 @@ export interface components {
        */
       readonly unit_cost_base: string;
     };
+    /**
+     * @description Blank ``price_fields`` for anyone who may not see them, and ignore them on
+     *     write: that person's form holds no price, so it would save a blank over one.
+     */
     PurchasePackageRequest: {
       /** Ingrediente */
       ingredient: number;
@@ -3207,6 +3293,10 @@ export interface components {
      * @enum {string}
      */
     UnitEnum: "mg" | "g" | "kg" | "oz" | "lb" | "ml" | "cl" | "l" | "fl_oz" | "each" | "dozen";
+    VoidRequestRequest: {
+      /** @description Why the order is voided. */
+      note: string;
+    };
     Waste: {
       readonly id: number;
       ingredient: number;
@@ -4245,15 +4335,8 @@ export interface operations {
   costing_products_list: {
     parameters: {
       query?: {
-        active?: boolean;
-        /**
-         * @description * `pizza` - Pizza
-         *     * `starter` - Entrada
-         *     * `pasta` - Pasta
-         *     * `drink` - Bebida
-         *     * `dessert` - Postre
-         */
-        category?: "dessert" | "drink" | "pasta" | "pizza" | "starter";
+        /** @description field:operator:value, repeated; all must match. */
+        filter?: string[];
         /** @description Qué campo usar para ordenar los resultados. */
         ordering?: string;
         /** @description Un número de página dentro del conjunto de resultados paginado. */
@@ -4910,7 +4993,8 @@ export interface operations {
   orders_list: {
     parameters: {
       query?: {
-        business_date?: string;
+        /** @description field:operator:value, repeated; all must match. */
+        filter?: string[];
         /** @description Qué campo usar para ordenar los resultados. */
         ordering?: string;
         /** @description Un número de página dentro del conjunto de resultados paginado. */
@@ -4990,8 +5074,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este comanda. */
-        id: number;
+        /** @description Un Cadena UUID que identifique este comanda. */
+        id: string;
       };
       cookie?: never;
     };
@@ -5033,8 +5117,8 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        /** @description Un valor de entero único que identifique este comanda. */
-        id: number;
+        /** @description Un Cadena UUID que identifique este comanda. */
+        id: string;
       };
       cookie?: never;
     };
@@ -5049,6 +5133,58 @@ export interface operations {
             /** @example true */
             success: boolean;
             data: components["schemas"]["OrderCosts"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  orders_void_create: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Unique per operation. Repeating it returns the first answer. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        /** @description Un Cadena UUID que identifique este comanda. */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["VoidRequestRequest"];
+        "application/x-www-form-urlencoded": components["schemas"]["VoidRequestRequest"];
+        "multipart/form-data": components["schemas"]["VoidRequestRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["Order"];
             error: {
               /**
                * @description Stable machine identifier. Safe to branch on; it is never reworded.

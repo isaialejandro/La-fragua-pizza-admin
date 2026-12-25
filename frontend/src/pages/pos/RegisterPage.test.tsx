@@ -13,6 +13,7 @@ import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
 
+import { deviceId } from "@/lib/identity";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { API, failJson, makeMe, makeMenu, makeOrder, okJson, server } from "@/test/server";
 
@@ -207,9 +208,14 @@ describe("taking payment", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Transferencia" }));
     await userEvent.click(within(dialog).getByRole("button", { name: "Confirmar cobro" }));
 
-    expect(await screen.findByText("Comanda C-00012 registrada.")).toBeInTheDocument();
+    expect(await screen.findByText("Comanda T1-00012 registrada.")).toBeInTheDocument();
     expect(sent).toHaveLength(1);
-    expect(sent[0]?.key).toMatch(/^[0-9a-f]{32}$/);
+    expect(sent[0]?.key).toMatch(/^[0-9a-f-]{36}$/);
+    expect(sent[0]?.body).toMatchObject({
+      id: sent[0]?.key,
+      device_id: deviceId(),
+      lines: [{ id: expect.stringMatching(/^[0-9a-f-]{36}$/) as string }],
+    });
     expect(sent[0]?.body).toMatchObject({
       order_type: "table",
       table: "7",
@@ -224,9 +230,11 @@ describe("taking payment", () => {
 
   it("reuses the ticket's key after a lost answer, so it cannot sell twice", async () => {
     const keys: (string | null)[] = [];
+    const bodies: unknown[] = [];
     server.use(
-      http.post(API.orders, ({ request }) => {
+      http.post(API.orders, async ({ request }) => {
         keys.push(request.headers.get("Idempotency-Key"));
+        bodies.push(await request.json());
         return keys.length === 1
           ? HttpResponse.error()
           : failJson(409, "idempotency_key_reused", "x");
@@ -243,6 +251,7 @@ describe("taking payment", () => {
     expect(await within(again).findByText(/ya quedó registrada/)).toBeInTheDocument();
     expect(keys).toHaveLength(2);
     expect(keys[0]).toBe(keys[1]);
+    expect(bodies[0]).toEqual(bodies[1]);
   });
 
   it("keeps the ticket and reprices it when the server refuses the total", async () => {

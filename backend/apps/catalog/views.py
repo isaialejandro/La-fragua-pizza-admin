@@ -80,7 +80,7 @@ class BrandViewSet(EnvelopeMixin, RequiresPermissionMixin, viewsets.ModelViewSet
     list=extend_schema(summary="List ingredients"),
     retrieve=extend_schema(summary="Retrieve an ingredient"),
 )
-class IngredientViewSet(  # type: ignore[misc]  # the mixin replaces filter_backends
+class IngredientViewSet(
     BaseListMixin, EnvelopeMixin, RequiresPermissionMixin, viewsets.ModelViewSet[Ingredient]
 ):
     serializer_class = IngredientSerializer
