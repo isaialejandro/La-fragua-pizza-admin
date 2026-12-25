@@ -769,13 +769,8 @@ paths:
     get:
       operationId: ingredients_list
       description: |-
-        Wrap every response body in the project envelope.
-
-        Paginated list responses and error responses are already enveloped by
-        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-        handler, so they pass through untouched. Everything else -- retrieve,
-        create, update -- gets wrapped here, which is what keeps the generated
-        TypeScript client's response type uniform.
+        A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+        ``ordering_fields``; paging comes from the default pagination.
       summary: List ingredients
       parameters:
       - in: query
@@ -805,6 +800,16 @@ paths:
         name: category
         schema:
           type: integer
+      - name: filter
+        in: query
+        required: false
+        description: field:operator:value, repeated; all must match.
+        schema:
+          type: array
+          items:
+            type: string
+        style: form
+        explode: true
       - in: query
         name: is_produced
         schema:
@@ -851,13 +856,8 @@ paths:
     post:
       operationId: ingredients_create
       description: |-
-        Wrap every response body in the project envelope.
-
-        Paginated list responses and error responses are already enveloped by
-        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-        handler, so they pass through untouched. Everything else -- retrieve,
-        create, update -- gets wrapped here, which is what keeps the generated
-        TypeScript client's response type uniform.
+        A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+        ``ordering_fields``; paging comes from the default pagination.
       tags:
       - ingredients
       requestBody:
@@ -924,13 +924,8 @@ paths:
     get:
       operationId: ingredients_retrieve
       description: |-
-        Wrap every response body in the project envelope.
-
-        Paginated list responses and error responses are already enveloped by
-        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-        handler, so they pass through untouched. Everything else -- retrieve,
-        create, update -- gets wrapped here, which is what keeps the generated
-        TypeScript client's response type uniform.
+        A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+        ``ordering_fields``; paging comes from the default pagination.
       summary: Retrieve an ingredient
       parameters:
       - in: path
@@ -992,13 +987,8 @@ paths:
     put:
       operationId: ingredients_update
       description: |-
-        Wrap every response body in the project envelope.
-
-        Paginated list responses and error responses are already enveloped by
-        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-        handler, so they pass through untouched. Everything else -- retrieve,
-        create, update -- gets wrapped here, which is what keeps the generated
-        TypeScript client's response type uniform.
+        A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+        ``ordering_fields``; paging comes from the default pagination.
       parameters:
       - in: path
         name: id
@@ -1071,13 +1061,8 @@ paths:
     patch:
       operationId: ingredients_partial_update
       description: |-
-        Wrap every response body in the project envelope.
-
-        Paginated list responses and error responses are already enveloped by
-        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-        handler, so they pass through untouched. Everything else -- retrieve,
-        create, update -- gets wrapped here, which is what keeps the generated
-        TypeScript client's response type uniform.
+        A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+        ``ordering_fields``; paging comes from the default pagination.
       parameters:
       - in: path
         name: id
@@ -1149,13 +1134,8 @@ paths:
     delete:
       operationId: ingredients_destroy
       description: |-
-        Wrap every response body in the project envelope.
-
-        Paginated list responses and error responses are already enveloped by
-        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-        handler, so they pass through untouched. Everything else -- retrieve,
-        create, update -- gets wrapped here, which is what keeps the generated
-        TypeScript client's response type uniform.
+        A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+        ``ordering_fields``; paging comes from the default pagination.
       parameters:
       - in: path
         name: id
@@ -1965,19 +1945,24 @@ paths:
     get:
       operationId: stock_list
       description: |-
-        Wrap every response body in the project envelope.
-
-        Paginated list responses and error responses are already enveloped by
-        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-        handler, so they pass through untouched. Everything else -- retrieve,
-        create, update -- gets wrapped here, which is what keeps the generated
-        TypeScript client's response type uniform.
+        A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+        ``ordering_fields``; paging comes from the default pagination.
       summary: List stock on hand
       parameters:
       - in: query
         name: category
         schema:
           type: integer
+      - name: filter
+        in: query
+        required: false
+        description: field:operator:value, repeated; all must match.
+        schema:
+          type: array
+          items:
+            type: string
+        style: form
+        explode: true
       - name: ordering
         required: false
         in: query
@@ -2002,6 +1987,20 @@ paths:
         description: Un término de búsqueda.
         schema:
           type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - below_par
+          - low
+          - ok
+          - out
+        description: |-
+          * `out` - out
+          * `low` - low
+          * `below_par` - below_par
+          * `ok` - ok
       tags:
       - stock
       security:
@@ -3091,13 +3090,8 @@ paths:
     get:
       operationId: stock_retrieve
       description: |-
-        Wrap every response body in the project envelope.
-
-        Paginated list responses and error responses are already enveloped by
-        :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-        handler, so they pass through untouched. Everything else -- retrieve,
-        create, update -- gets wrapped here, which is what keeps the generated
-        TypeScript client's response type uniform.
+        A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+        ``ordering_fields``; paging comes from the default pagination.
       summary: Stock on hand for one ingredient
       parameters:
       - in: path
@@ -3127,6 +3121,63 @@ paths:
                     example: true
                   data:
                     $ref: '#/components/schemas/Stock'
+                  error:
+                    type: object
+                    nullable: true
+                    required:
+                    - code
+                    - message
+                    - details
+                    properties:
+                      code:
+                        type: string
+                        description: Stable machine identifier. Safe to branch on;
+                          it is never reworded.
+                        example: validation_failed
+                      message:
+                        type: string
+                        description: Operator-facing and translated. Do not branch
+                          on this.
+                      details:
+                        type: object
+                        additionalProperties: true
+                        description: Per-field errors, keyed by field name.
+                  meta:
+                    type: object
+                    nullable: true
+                    properties:
+                      correlation_id:
+                        type: string
+                        description: Also returned in the X-Correlation-ID header.
+          description: ''
+  /api/v1/stock/summary/:
+    get:
+      operationId: stock_summary_retrieve
+      description: |-
+        A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+        ``ordering_fields``; paging comes from the default pagination.
+      summary: Stock rows by status
+      tags:
+      - stock
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - error
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/StockSummary'
                   error:
                     type: object
                     nullable: true
@@ -5665,6 +5716,23 @@ components:
       - reverses
       - source
       - unit_cost_base
+    StockSummary:
+      type: object
+      description: How many tracked ingredients are in each state.
+      properties:
+        out:
+          type: integer
+        low:
+          type: integer
+        below_par:
+          type: integer
+        ok:
+          type: integer
+      required:
+      - below_par
+      - low
+      - ok
+      - out
     UnitEnum:
       enum:
       - mg

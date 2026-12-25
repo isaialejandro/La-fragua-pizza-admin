@@ -209,24 +209,14 @@ export interface paths {
     };
     /**
      * List ingredients
-     * @description Wrap every response body in the project envelope.
-     *
-     *     Paginated list responses and error responses are already enveloped by
-     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-     *     handler, so they pass through untouched. Everything else -- retrieve,
-     *     create, update -- gets wrapped here, which is what keeps the generated
-     *     TypeScript client's response type uniform.
+     * @description A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+     *     ``ordering_fields``; paging comes from the default pagination.
      */
     get: operations["ingredients_list"];
     put?: never;
     /**
-     * @description Wrap every response body in the project envelope.
-     *
-     *     Paginated list responses and error responses are already enveloped by
-     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-     *     handler, so they pass through untouched. Everything else -- retrieve,
-     *     create, update -- gets wrapped here, which is what keeps the generated
-     *     TypeScript client's response type uniform.
+     * @description A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+     *     ``ordering_fields``; paging comes from the default pagination.
      */
     post: operations["ingredients_create"];
     delete?: never;
@@ -244,46 +234,26 @@ export interface paths {
     };
     /**
      * Retrieve an ingredient
-     * @description Wrap every response body in the project envelope.
-     *
-     *     Paginated list responses and error responses are already enveloped by
-     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-     *     handler, so they pass through untouched. Everything else -- retrieve,
-     *     create, update -- gets wrapped here, which is what keeps the generated
-     *     TypeScript client's response type uniform.
+     * @description A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+     *     ``ordering_fields``; paging comes from the default pagination.
      */
     get: operations["ingredients_retrieve"];
     /**
-     * @description Wrap every response body in the project envelope.
-     *
-     *     Paginated list responses and error responses are already enveloped by
-     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-     *     handler, so they pass through untouched. Everything else -- retrieve,
-     *     create, update -- gets wrapped here, which is what keeps the generated
-     *     TypeScript client's response type uniform.
+     * @description A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+     *     ``ordering_fields``; paging comes from the default pagination.
      */
     put: operations["ingredients_update"];
     post?: never;
     /**
-     * @description Wrap every response body in the project envelope.
-     *
-     *     Paginated list responses and error responses are already enveloped by
-     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-     *     handler, so they pass through untouched. Everything else -- retrieve,
-     *     create, update -- gets wrapped here, which is what keeps the generated
-     *     TypeScript client's response type uniform.
+     * @description A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+     *     ``ordering_fields``; paging comes from the default pagination.
      */
     delete: operations["ingredients_destroy"];
     options?: never;
     head?: never;
     /**
-     * @description Wrap every response body in the project envelope.
-     *
-     *     Paginated list responses and error responses are already enveloped by
-     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-     *     handler, so they pass through untouched. Everything else -- retrieve,
-     *     create, update -- gets wrapped here, which is what keeps the generated
-     *     TypeScript client's response type uniform.
+     * @description A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+     *     ``ordering_fields``; paging comes from the default pagination.
      */
     patch: operations["ingredients_partial_update"];
     trace?: never;
@@ -500,13 +470,8 @@ export interface paths {
     };
     /**
      * List stock on hand
-     * @description Wrap every response body in the project envelope.
-     *
-     *     Paginated list responses and error responses are already enveloped by
-     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-     *     handler, so they pass through untouched. Everything else -- retrieve,
-     *     create, update -- gets wrapped here, which is what keeps the generated
-     *     TypeScript client's response type uniform.
+     * @description A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+     *     ``ordering_fields``; paging comes from the default pagination.
      */
     get: operations["stock_list"];
     put?: never;
@@ -807,15 +772,31 @@ export interface paths {
     };
     /**
      * Stock on hand for one ingredient
-     * @description Wrap every response body in the project envelope.
-     *
-     *     Paginated list responses and error responses are already enveloped by
-     *     :class:`~apps.core.api.pagination.DefaultPagination` and the exception
-     *     handler, so they pass through untouched. Everything else -- retrieve,
-     *     create, update -- gets wrapped here, which is what keeps the generated
-     *     TypeScript client's response type uniform.
+     * @description A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+     *     ``ordering_fields``; paging comes from the default pagination.
      */
     get: operations["stock_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/stock/summary/": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Stock rows by status
+     * @description A list declares ``filter_fields``, ``search_fields`` (``x__fold``) and
+     *     ``ordering_fields``; paging comes from the default pagination.
+     */
+    get: operations["stock_summary_retrieve"];
     put?: never;
     post?: never;
     delete?: never;
@@ -2137,6 +2118,13 @@ export interface components {
       readonly source:
         (components["schemas"]["SourceEnum"] | components["schemas"]["NullEnum"]) | null;
     };
+    /** @description How many tracked ingredients are in each state. */
+    StockSummary: {
+      out: number;
+      low: number;
+      below_par: number;
+      ok: number;
+    };
     /**
      * @description * `mg` - mg
      *     * `g` - g
@@ -2723,6 +2711,8 @@ export interface operations {
         base_unit?: "each" | "g" | "ml";
         brand?: number;
         category?: number;
+        /** @description field:operator:value, repeated; all must match. */
+        filter?: string[];
         is_produced?: boolean;
         is_tracked?: boolean;
         /** @description Qué campo usar para ordenar los resultados. */
@@ -3458,6 +3448,8 @@ export interface operations {
     parameters: {
       query?: {
         category?: number;
+        /** @description field:operator:value, repeated; all must match. */
+        filter?: string[];
         /** @description Qué campo usar para ordenar los resultados. */
         ordering?: string;
         /** @description Un número de página dentro del conjunto de resultados paginado. */
@@ -3466,6 +3458,13 @@ export interface operations {
         page_size?: number;
         /** @description Un término de búsqueda. */
         search?: string;
+        /**
+         * @description * `out` - out
+         *     * `low` - low
+         *     * `below_par` - below_par
+         *     * `ok` - ok
+         */
+        status?: "below_par" | "low" | "ok" | "out";
       };
       header?: never;
       path?: never;
@@ -4182,6 +4181,46 @@ export interface operations {
             /** @example true */
             success: boolean;
             data: components["schemas"]["Stock"];
+            error: {
+              /**
+               * @description Stable machine identifier. Safe to branch on; it is never reworded.
+               * @example validation_failed
+               */
+              code: string;
+              /** @description Operator-facing and translated. Do not branch on this. */
+              message: string;
+              /** @description Per-field errors, keyed by field name. */
+              details: {
+                [key: string]: unknown;
+              };
+            } | null;
+            meta: {
+              /** @description Also returned in the X-Correlation-ID header. */
+              correlation_id?: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  stock_summary_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @example true */
+            success: boolean;
+            data: components["schemas"]["StockSummary"];
             error: {
               /**
                * @description Stable machine identifier. Safe to branch on; it is never reworded.

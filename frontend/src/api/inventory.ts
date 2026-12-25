@@ -5,6 +5,7 @@
  * inventory list: one movement changes stock, lots, history and costs at once.
  */
 
+import { toListParams, type ListView } from "@/lib/listState";
 import {
   keepPreviousData,
   useMutation,
@@ -31,14 +32,24 @@ export type StockCount = Schemas["StockCount"];
 export type CountLineInput = Schemas["CountLineRequest"];
 
 const PAGE_SIZE = 25;
-// shortcut: one page holds every ingredient of a single pizzeria; page it past 200.
+export type StockSummary = Record<Stock["status"], number>;
+
+// shortcut: the picker shows one page; phase 5 replaces it with EntityPicker.
 const ALL = 200;
 
-export function useStock() {
+export function useStock(view: ListView) {
+  const query = toListParams(view);
   return useQuery({
-    queryKey: ["stock"],
-    queryFn: () =>
-      resolvePage<Stock>(client.GET("/api/v1/stock/", { params: { query: { page_size: ALL } } })),
+    queryKey: ["stock", "list", query],
+    queryFn: () => resolvePage<Stock>(client.GET("/api/v1/stock/", { params: { query } })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useStockSummary() {
+  return useQuery({
+    queryKey: ["stock", "summary"],
+    queryFn: () => resolve<StockSummary>(client.GET("/api/v1/stock/summary/", {})),
   });
 }
 

@@ -18,6 +18,7 @@ from rest_framework.serializers import BaseSerializer
 from apps.accounts.models import User
 from apps.catalog.models import Ingredient
 from apps.core.api.idempotency import IDEMPOTENCY_KEY, IdempotentCreateMixin, idempotent
+from apps.core.api.lists import BaseListMixin
 from apps.core.api.mixins import EnvelopeMixin
 from apps.core.api.permissions import RequiresPermissionMixin
 from apps.core.business_date import business_date_for
@@ -33,6 +34,7 @@ from apps.inventory.serializers import (
     StockLotSerializer,
     StockMovementSerializer,
     StockSerializer,
+    StockSummarySerializer,
     WasteSerializer,
     WasteSummarySerializer,
 )
@@ -94,21 +96,49 @@ class StockLotViewSet(
         return StockLotCreateSerializer if self.action == "create" else StockLotSerializer
 
 
+class StockFilter(django_filters.FilterSet):
+    status = django_filters.ChoiceFilter(
+        choices=[(value, value) for value in ("out", "low", "below_par", "ok")]
+    )
+
+    class Meta:
+        model = Ingredient
+        fields = ["category"]
+
+
 @extend_schema_view(
     list=extend_schema(summary="List stock on hand"),
     retrieve=extend_schema(summary="Stock on hand for one ingredient"),
 )
-class StockViewSet(
-    EnvelopeMixin, RequiresPermissionMixin, viewsets.ReadOnlyModelViewSet[Ingredient]
+class StockViewSet(  # type: ignore[misc]  # the mixin replaces filter_backends
+    BaseListMixin,
+    EnvelopeMixin,
+    RequiresPermissionMixin,
+    viewsets.ReadOnlyModelViewSet[Ingredient],
 ):
     serializer_class = StockSerializer
-    filterset_fields = ["category"]
-    search_fields = ["name_es__unaccent"]
+    filterset_class = StockFilter
+    search_fields = ["name_es__fold"]
+    filter_fields = {
+        "name_es": "text",
+        "category": "record",
+        "brand": "record",
+        "base_unit": "choice",
+        "status": "choice",
+        "on_hand": "quantity",
+        "min_on_hand_base": "quantity",
+        "par_qty_base": "quantity",
+    }
     ordering_fields = ["name_es", "on_hand"]
-    permission_map = {"list": _READ, "retrieve": _READ}
+    permission_map = {"list": _READ, "retrieve": _READ, "summary": _READ}
 
     def get_queryset(self) -> QuerySet[Ingredient]:
-        return services.tracked_stock()
+        return services.with_status(services.tracked_stock())
+
+    @extend_schema(summary="Stock rows by status", responses={200: StockSummarySerializer})
+    @action(detail=False, pagination_class=None, filterset_class=None)
+    def summary(self, request: Request) -> Response:
+        return Response(StockSummarySerializer(services.status_counts()).data)
 
 
 @extend_schema_view(

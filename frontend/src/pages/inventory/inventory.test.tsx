@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { STOCK_LIST } from "@/lib/listSpecs";
+import { toListView } from "@/lib/listState";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http } from "msw";
@@ -56,6 +59,7 @@ function signIn(permissions = ALL) {
   server.use(
     http.get(API.me, () => okJson(makeMe({ permissions }))),
     http.get(URL.stock, () => okJson([flour, oil], page)),
+    http.get(`${URL.stock}summary/`, () => okJson({ out: 0, low: 1, below_par: 0, ok: 1 })),
   );
 }
 
@@ -91,19 +95,75 @@ const movement = (extra: Partial<Movement>): Movement =>
     ...extra,
   }) as Movement;
 
+/** Holds the list state the route keeps in the URL. */
+function Stockroom() {
+  const [view, setView] = useState(() => toListView({}, STOCK_LIST));
+  return (
+    <StockPage view={view} onViewChange={(change) => setView((was) => ({ ...was, ...change }))} />
+  );
+}
+
 describe("stock", () => {
-  it("warns about what is low and filters by status and name", async () => {
+  it("warns about what is low and asks the server to filter", async () => {
     signIn();
+    const asked: URLSearchParams[] = [];
+    server.use(
+      http.get(URL.stock, ({ request }) => {
+        const params = new globalThis.URL(request.url).searchParams;
+        asked.push(params);
+        return okJson(params.get("filter") === "status:in:ok" ? [oil] : [flour, oil], page);
+      }),
+    );
     const user = userEvent.setup();
-    const { container } = renderWithProviders(<StockPage />);
+    const { container } = renderWithProviders(<Stockroom />);
 
     expect(await screen.findByText(/1 por debajo del mínimo/)).toBeInTheDocument();
-    expect(screen.getAllByText("5 kg")).toHaveLength(2);
+    expect(await screen.findByText("Harina")).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
 
-    await user.selectOptions(screen.getByLabelText("Estado"), "ok");
-    expect(screen.queryByText("Harina")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Agregar filtro" }));
+    await user.selectOptions(screen.getByLabelText("Campo"), "status");
+    await user.click(screen.getByRole("button", { name: "Aplicar" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Elige o escribe un valor.");
+    await user.click(screen.getByLabelText("Suficiente"));
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(screen.getByRole("button", { name: "Aplicar" }));
+    await waitFor(() => expect(screen.queryByText("Harina")).not.toBeInTheDocument());
     expect(screen.getByText("Aceite")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Ordenar por Existencia" }));
+    await waitFor(() => expect(asked.at(-1)?.get("ordering")).toBe("on_hand"));
+    expect(asked.at(-1)?.get("filter")).toBe("status:in:ok");
+
+    await user.click(screen.getByRole("button", { name: /^Quitar filtro: Estado/ }));
+    expect(await screen.findByText("Harina")).toBeInTheDocument();
+  });
+
+  it("says when the search text is too short to search", async () => {
+    signIn();
+    const user = userEvent.setup();
+    renderWithProviders(<Stockroom />);
+
+    await user.type(await screen.findByLabelText("Buscar"), "ha");
+
+    expect(screen.getByText("Escribe al menos 3 letras para buscar.")).toBeInTheDocument();
+  });
+
+  it("reaches rows past the first page", async () => {
+    signIn();
+    const asked: (string | null)[] = [];
+    server.use(
+      http.get(URL.stock, ({ request }) => {
+        asked.push(new globalThis.URL(request.url).searchParams.get("page"));
+        return okJson([flour], { total: 120, page: 1, pages: 3 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<Stockroom />);
+
+    expect(await screen.findByText("120 en total")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "3" }));
+    await waitFor(() => expect(asked.at(-1)).toBe("3"));
   });
 
   it("shows the history and reverses a movement with a reason", async () => {
@@ -119,7 +179,7 @@ describe("stock", () => {
     );
     const sent = capture("post", URL.reverse);
     const user = userEvent.setup();
-    renderWithProviders(<StockPage />);
+    renderWithProviders(<Stockroom />);
 
     await user.click(await screen.findByRole("button", { name: "Historial de Harina" }));
     expect(await screen.findByText("Revertido")).toBeInTheDocument();

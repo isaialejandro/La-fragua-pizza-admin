@@ -20,6 +20,7 @@ from apps.catalog.serializers import (
     PurchasePackageSerializer,
     PurchasePackageWriteSerializer,
 )
+from apps.core.api.lists import BaseListMixin
 from apps.core.api.mixins import EnvelopeMixin
 from apps.core.api.permissions import RequiresPermissionMixin
 
@@ -79,11 +80,24 @@ class BrandViewSet(EnvelopeMixin, RequiresPermissionMixin, viewsets.ModelViewSet
     list=extend_schema(summary="List ingredients"),
     retrieve=extend_schema(summary="Retrieve an ingredient"),
 )
-class IngredientViewSet(EnvelopeMixin, RequiresPermissionMixin, viewsets.ModelViewSet[Ingredient]):
+class IngredientViewSet(  # type: ignore[misc]  # the mixin replaces filter_backends
+    BaseListMixin, EnvelopeMixin, RequiresPermissionMixin, viewsets.ModelViewSet[Ingredient]
+):
     serializer_class = IngredientSerializer
 
     filterset_fields = ["category", "brand", "base_unit", "active", "is_tracked", "is_produced"]
-    search_fields = ["name_es__unaccent"]
+    search_fields = ["name_es__fold"]
+    filter_fields = {
+        "name_es": "text",
+        "category": "record",
+        "brand": "record",
+        "base_unit": "choice",
+        "active": "boolean",
+        "is_tracked": "boolean",
+        "par_qty_base": "quantity",
+        "min_on_hand_base": "quantity",
+        "updated_at": "date",
+    }
     ordering_fields = [
         "name_es",
         "base_unit",

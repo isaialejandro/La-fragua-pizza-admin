@@ -161,7 +161,7 @@ data.
 | `/catalog/ingredients` | Ingredients: list, search, filter, sort, and the forms. See below. **Real** |
 | `/catalog/categories` | The groups ingredients belong to. Same controls, fewer columns. **Real** |
 | `/catalog/brands` | Ingredient brands. Same screen as categories. **Real** |
-| `/inventory/stock` | **Existencias** — what is on the shelves against minimum and par, with each ingredient's history. **Real** |
+| `/inventory/stock` | **Existencias** — what is on the shelves against minimum and par, with each ingredient's history. Works as in [Lists](#lists). **Real** |
 | `/inventory/receipts` | **Compras y facturas** — supplier bills that bring stock in. **Real** |
 | `/inventory/waste` | **Mermas** — what was thrown away and why. **Real** |
 | `/inventory/counts` | **Conteo físico** — count, submit, approve. **Real** |
@@ -325,6 +325,22 @@ month, Enter picks and Escape closes.
 
 A form checks a field when you change it and leave it, and checks every field
 when you save.
+
+### Lists
+
+**Existencias** and **Ingredientes** share the same controls:
+
+- **Buscar** finds part of a name from 3 letters, ignoring accents and capitals.
+- **Agregar filtro** picks a field, a condition and a value. Each filter becomes
+  a label: press it to change it, or × to remove it. Several filters must all
+  match; several values in one filter match any of them. Amounts are typed in
+  kg, L or pieces.
+- **Columnas** hides, shows and reorders columns. The name always stays.
+- Press a heading to sort; on a phone, use **Ordenar**.
+- 25 to 200 rows per page.
+
+The address keeps all of it, so a bookmark or a shared link opens the same list.
+Saving a view under a name is not there yet.
 
 ## 5. What the app does not do yet
 

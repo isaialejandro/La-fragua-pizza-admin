@@ -388,12 +388,12 @@ describe("App", () => {
       return seen;
     }
 
-    it("sends search, category, status and ordering from the URL", async () => {
+    it("sends search, filters and ordering from the URL", async () => {
       const seen = recordQuery();
       window.history.replaceState(
         null,
         "",
-        "/catalog/ingredients?search=harina&category=3&status=inactive&ordering=-current_unit_cost",
+        `/catalog/ingredients?search=harina&ordering=-current_unit_cost&filter=${encodeURIComponent('["category:in:3","active:is:false"]')}`,
       );
 
       renderWithProviders(<App />);
@@ -401,20 +401,19 @@ describe("App", () => {
 
       const query = seen[seen.length - 1];
       expect(query?.get("search")).toBe("harina");
-      expect(query?.get("category")).toBe("3");
-      expect(query?.get("active")).toBe("false");
+      expect(query?.getAll("filter")).toEqual(["category:in:3", "active:is:false"]);
       expect(query?.get("ordering")).toBe("-current_unit_cost");
     });
 
-    it("drops a category that is not an id instead of asking the API for it", async () => {
+    it("drops a filter that cannot be right instead of asking the API for it", async () => {
       /** A hand-edited URL should not produce a 400 the user cannot fix. */
       const seen = recordQuery();
-      window.history.replaceState(null, "", "/catalog/ingredients?category=abc");
+      window.history.replaceState(null, "", "/catalog/ingredients?filter=category:in:abc");
 
       renderWithProviders(<App />);
       await screen.findByText("Harina 000");
 
-      expect(seen[seen.length - 1]?.has("category")).toBe(false);
+      expect(seen[seen.length - 1]?.has("filter")).toBe(false);
     });
 
     it("puts a sort into the URL when a column header is clicked", async () => {

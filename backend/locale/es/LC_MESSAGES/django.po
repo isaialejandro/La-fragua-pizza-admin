@@ -999,3 +999,7 @@ msgid "%(name)s has less stock than the count found missing. Count it again."
 msgstr ""
 "%(name)s tiene menos existencias que el faltante encontrado. Cuéntalo de "
 "nuevo."
+
+#: apps/core/api/lists.py
+msgid "That filter is not valid."
+msgstr "Ese filtro no es válido."

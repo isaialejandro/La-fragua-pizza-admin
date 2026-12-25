@@ -118,8 +118,10 @@ export function useIngredientsById(ids: readonly number[]): readonly Ingredient[
 
 export function useCategories(
   params?: CategoryListParams,
+  { enabled = true } = {},
 ): UseQueryResult<Page<Category>, ApiError> {
   return useQuery({
+    enabled,
     queryKey: queryKeys.categories(params),
     placeholderData: keepPreviousData,
     queryFn: () =>
@@ -131,8 +133,12 @@ export function useCategories(
   });
 }
 
-export function useBrands(params?: BrandListParams): UseQueryResult<Page<Brand>, ApiError> {
+export function useBrands(
+  params?: BrandListParams,
+  { enabled = true } = {},
+): UseQueryResult<Page<Brand>, ApiError> {
   return useQuery({
+    enabled,
     queryKey: queryKeys.brands(params),
     placeholderData: keepPreviousData,
     queryFn: () =>

@@ -12,7 +12,18 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from django.db import IntegrityError, transaction
-from django.db.models import DecimalField, F, QuerySet, Sum, Value
+from django.db.models import (
+    Case,
+    CharField,
+    Count,
+    DecimalField,
+    F,
+    Q,
+    QuerySet,
+    Sum,
+    Value,
+    When,
+)
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -65,6 +76,29 @@ def stock_status(on_hand: Decimal, *, minimum: Decimal, par: Decimal) -> str:
     if on_hand < minimum:
         return "low"
     return "below_par" if on_hand < par else "ok"
+
+
+def with_status(stock: QuerySet[Ingredient]) -> QuerySet[Ingredient]:
+    """:func:`stock_status` in SQL, so a long list can be filtered and counted."""
+    return stock.annotate(
+        status=Case(
+            When(on_hand__lte=0, then=Value("out")),
+            When(on_hand__lt=F("min_on_hand_base"), then=Value("low")),
+            When(on_hand__lt=F("par_qty_base"), then=Value("below_par")),
+            default=Value("ok"),
+            output_field=CharField(),
+        )
+    )
+
+
+def status_counts() -> dict[str, int]:
+    counts: dict[str, int] = with_status(tracked_stock()).aggregate(
+        **{
+            status: Count("pk", filter=Q(status=status))
+            for status in ("out", "low", "below_par", "ok")
+        }
+    )
+    return counts
 
 
 def balance(**scope: Any) -> Decimal:

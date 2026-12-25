@@ -295,6 +295,15 @@ class StockSerializer(serializers.ModelSerializer[Ingredient]):
         )
 
 
+class StockSummarySerializer(serializers.Serializer[Any]):
+    """How many tracked ingredients are in each state."""
+
+    out = serializers.IntegerField()
+    low = serializers.IntegerField()
+    below_par = serializers.IntegerField()
+    ok = serializers.IntegerField()
+
+
 # ── receipts ──────────────────────────────────────────────────────────────
 
 #: Larger than this does not fit the unit cost column.

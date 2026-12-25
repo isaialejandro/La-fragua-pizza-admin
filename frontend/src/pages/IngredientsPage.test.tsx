@@ -1,3 +1,5 @@
+import { INGREDIENT_LIST } from "@/lib/listSpecs";
+import { toListView } from "@/lib/listState";
 import { screen } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
@@ -9,7 +11,7 @@ import { API, failJson, makeIngredient, makeMe, okJson, server } from "@/test/se
 import { IngredientsPage } from "./IngredientsPage";
 
 /** The URL state this screen reads, with everything at its default. */
-const DEFAULT_VIEW = { page: 1, search: "", category: "", status: "", ordering: "" };
+const DEFAULT_VIEW = toListView({}, INGREDIENT_LIST);
 
 function renderPage(page = 1, onViewChange = vi.fn()) {
   return renderWithProviders(

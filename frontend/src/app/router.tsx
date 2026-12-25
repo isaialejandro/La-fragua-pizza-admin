@@ -12,6 +12,8 @@
  * four rewrites of the same plumbing.
  */
 
+import { INGREDIENT_LIST, STOCK_LIST } from "@/lib/listSpecs";
+import { toListSearch, toListView, type ListSearch as DataListSearch } from "@/lib/listState";
 import {
   createRootRoute,
   createRoute,
@@ -29,7 +31,7 @@ import { CategoriesPage } from "@/pages/catalog/CategoriesPage";
 import { CustomersPage } from "@/pages/customers/CustomersPage";
 import { DashboardPage } from "@/pages/dashboard/DashboardPage";
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
-import { IngredientsPage, type IngredientsView } from "@/pages/IngredientsPage";
+import { IngredientsPage } from "@/pages/IngredientsPage";
 import { CountsPage } from "@/pages/inventory/CountsPage";
 import { ReceiptsPage } from "@/pages/inventory/ReceiptsPage";
 import { StockPage } from "@/pages/inventory/StockPage";
@@ -162,15 +164,11 @@ const reportsRoute = createRoute({
  * to the default instead of throwing -- a hand-edited URL should not blank
  * the screen.
  *
- * Shared by both catalogue lists, because "what the URL may carry" is one
- * rule, not one per screen.
+ * Categories and brands only; the lists on `DataList` use lib/listState.ts.
  */
 interface ListSearch {
   page?: number;
   search?: string;
-  category?: string;
-  status?: string;
-  ordering?: string;
 }
 
 /** `undefined`, never an empty object: a route's search is merged with what it
@@ -182,60 +180,39 @@ function validateListSearch(raw: Record<string, unknown>): ListSearch {
     const asString = typeof value === "string" ? value.trim() : "";
     return asString === "" ? undefined : asString;
   };
-  const status = text(raw.status);
 
   return {
     page: Number.isInteger(page) && page > 1 ? page : undefined,
     search: text(raw.search),
-    // A category is an id. A hand-typed `?category=abc` is dropped rather than
-    // sent on to the API, which would answer 400 for something the user cannot
-    // see or fix.
-    // The router parses `?category=3` into a number, so both forms arrive.
-    category: /^\d+$/.test(
-      typeof raw.category === "number" ? String(raw.category) : (text(raw.category) ?? ""),
-    )
-      ? String(raw.category)
-      : undefined,
-    status: status === "active" || status === "inactive" ? status : undefined,
-    ordering: text(raw.ordering),
   };
 }
 
 /** The URL's optional keys, widened into the shape a page component wants. */
-function toView(search: ListSearch): IngredientsView {
-  return {
-    page: search.page ?? 1,
-    search: search.search ?? "",
-    category: search.category ?? "",
-    status: search.status ?? "",
-    ordering: search.ordering ?? "",
-  };
+function toView(search: ListSearch): { page: number; search: string } {
+  return { page: search.page ?? 1, search: search.search ?? "" };
 }
 
-/** Blank back to `undefined`, so a cleared filter leaves the URL clean. */
-function toSearch(view: IngredientsView): ListSearch {
+/** Blank back to `undefined`, so a cleared search leaves the URL clean. */
+function toSearch(view: { page: number; search: string }): ListSearch {
   return {
     page: view.page > 1 ? view.page : undefined,
     search: view.search === "" ? undefined : view.search,
-    category: view.category === "" ? undefined : view.category,
-    status: view.status === "" ? undefined : view.status,
-    ordering: view.ordering === "" ? undefined : view.ordering,
   };
 }
 
 const ingredientsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/catalog/ingredients",
-  validateSearch: validateListSearch,
+  validateSearch: (raw: Record<string, unknown>): DataListSearch =>
+    toListSearch(toListView(raw, INGREDIENT_LIST)),
   component: function IngredientsRoute() {
-    const search = ingredientsRoute.useSearch();
+    const view = toListView(ingredientsRoute.useSearch(), INGREDIENT_LIST);
     const navigate = ingredientsRoute.useNavigate();
-    const view = toView(search);
 
     return (
       <IngredientsPage
         view={view}
-        onViewChange={(next) => void navigate({ search: toSearch({ ...view, ...next }) })}
+        onViewChange={(change) => void navigate({ search: toListSearch({ ...view, ...change }) })}
       />
     );
   },
@@ -288,7 +265,19 @@ const brandsRoute = createRoute({
 const stockRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/inventory/stock",
-  component: StockPage,
+  validateSearch: (raw: Record<string, unknown>): DataListSearch =>
+    toListSearch(toListView(raw, STOCK_LIST)),
+  component: function StockRoute() {
+    const view = toListView(stockRoute.useSearch(), STOCK_LIST);
+    const navigate = stockRoute.useNavigate();
+
+    return (
+      <StockPage
+        view={view}
+        onViewChange={(change) => void navigate({ search: toListSearch({ ...view, ...change }) })}
+      />
+    );
+  },
 });
 
 const receiptsRoute = createRoute({

@@ -2250,6 +2250,17 @@ input[type="file"]::file-selector-button:hover {
   flex: 1 1 12rem;
   max-width: 20rem;
 }
+/* Out of the flow, so the fields beside it stay in line. */
+.filters > .field:has(.search) {
+  position: relative;
+}
+/* Stacked on a phone, it can stay in the flow. */
+@media (min-width: 768px) {
+  .filters .search + .hint {
+    position: absolute;
+    top: 100%;
+  }
+}
 .search-clear {
   position: absolute;
   right: 0;
@@ -2278,7 +2289,7 @@ th[aria-sort="ascending"] .th-sort,
 th[aria-sort="descending"] .th-sort {
   color: var(--action);
 }
-.field.sort-field {
+.sort-field {
   display: none;
 }
 .cell-sub {
@@ -2292,6 +2303,95 @@ th[aria-sort="descending"] .th-sort {
   justify-content: center;
   align-items: center;
   gap: var(--space-3);
+}
+.filter-bar,
+.filter-form {
+  display: grid;
+  gap: var(--space-3);
+}
+.filter-chips,
+.filter-form-actions,
+.column-move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.filter-chip {
+  display: inline-flex;
+  max-width: 100%;
+}
+.filter-chip .chip {
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.filter-form,
+.column-chooser[open] {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.filter-form {
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  align-items: start;
+}
+.filter-form > .err,
+.filter-form-actions,
+.filter-options {
+  grid-column: 1 / -1;
+}
+.filter-form > .err {
+  color: var(--state-err-text);
+}
+.filter-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+  max-height: 16rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* Open, it takes a row of its own under the search. */
+.column-chooser[open] {
+  flex: 1 0 100%;
+  order: 1;
+}
+.column-chooser ul {
+  max-width: 28rem;
+}
+.column-chooser summary {
+  width: max-content;
+  list-style: none;
+}
+.column-chooser summary::-webkit-details-marker {
+  display: none;
+}
+.column-chooser ul {
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+.column-chooser li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+.column-move [aria-disabled="true"] {
+  opacity: 0.5;
+}
+.list-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+.pager .btn {
+  min-width: var(--touch-min);
 }
 .iconbtn.danger {
   color: var(--state-err-text);
@@ -2315,7 +2415,7 @@ th[aria-sort="descending"] .th-sort {
 }
 @media (max-width: 767px) {
   /* Card rows hide the header, so sorting moves into a select. */
-  .field.sort-field {
+  .sort-field {
     display: grid;
   }
   .filters > .field {

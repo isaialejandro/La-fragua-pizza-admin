@@ -142,6 +142,20 @@ Rules:
 | 4 | Categories, Brands, Receipts, Waste, Counts, dialog lists, in that order | No hand-built table on real data |
 | 5 | `<EntityPicker>` in every record select | No select depends on a first page |
 
+### Estimated time
+Claude's own working time, not counting the owner's review. Phase 1 took about
+20 minutes; the rest are rough estimates from it.
+
+| Phase | Estimate | Owner stop |
+|---|---|---|
+| 1 | done | Approved 2026-12-24 |
+| 2 | done | |
+| 3 | 60 min | Approve on the running app |
+| 4 | 45 min | |
+| 5 | 20 min | |
+
+Total remaining: about 2 hours.
+
 Each phase keeps the app working: one list moves at a time, its existing tests must still pass, and the old code goes only after the new one is verified. The owner approves on the running app after phases 1 and 3.
 
 ## 8. Acceptance

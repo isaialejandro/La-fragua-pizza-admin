@@ -20,9 +20,11 @@ export interface SearchInputProps {
   value: string;
   placeholder?: string;
   onChange: (value: string) => void;
+  /** Says so while the text is too short for the server to search. */
+  minLength?: number;
 }
 
-export function SearchInput({ value, placeholder, onChange }: SearchInputProps) {
+export function SearchInput({ value, placeholder, onChange, minLength = 0 }: SearchInputProps) {
   const t = useT();
   const id = useId();
   const [typed, setTyped] = useState(value);
@@ -68,6 +70,9 @@ export function SearchInput({ value, placeholder, onChange }: SearchInputProps) 
           </button>
         )}
       </div>
+      {typed !== "" && typed.trim().length < minLength ? (
+        <span className="hint">{t("combo.more", { min: minLength })}</span>
+      ) : null}
     </div>
   );
 }

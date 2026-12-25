@@ -28,10 +28,12 @@ import {
   server,
 } from "@/test/server";
 
+import { INGREDIENT_LIST } from "@/lib/listSpecs";
+import { toListView } from "@/lib/listState";
 import { CategoriesPage } from "./CategoriesPage";
 import { IngredientsPage } from "../IngredientsPage";
 
-const DEFAULT_VIEW = { page: 1, search: "", category: "", status: "", ordering: "" };
+const DEFAULT_VIEW = toListView({}, INGREDIENT_LIST);
 
 const READ_ONLY = ["catalog.view_catalog"];
 const MANAGER = ["catalog.view_catalog", "catalog.manage_products", "catalog.manage_categories"];
@@ -162,7 +164,7 @@ describe("editing an ingredient", () => {
 
     renderIngredients();
     await screen.findByText("Harina 000");
-    expect(within(screen.getByRole("table")).getByText("Lacteos")).toBeInTheDocument();
+    expect(await within(screen.getByRole("table")).findByText("Lacteos")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Editar: Harina 000" }));
     await userEvent.click(await screen.findByRole("button", { name: "Guardar" }));
 
